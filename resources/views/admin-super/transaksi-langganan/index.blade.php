@@ -1,262 +1,21 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mengelola Transaksi Langganan — Kosin Aja</title>
+@extends('layouts.admin-super')
+@section('title', 'Transaksi Langganan � Kosin Aja')
+@section('active_menu', 'transaksi-langganan')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+@push('styles')
+<style>
+    .hero-dark-card {
+        background: radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.20) 0%, rgba(15, 23, 42, 0) 55%),
+                    linear-gradient(155deg, #0E1525 0%, #141E36 58%, #0B1120 100%);
+    }
+    .subtle-card {
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
+    }
+</style>
+@endpush
 
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        },
-                    },
-                },
-            };
-        </script>
-    @endif
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #F4F6FA;
-            color: #0F172A;
-            -webkit-font-smoothing: antialiased;
-        }
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
-        .hero-dark-card {
-            background: radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.20) 0%, rgba(15, 23, 42, 0) 55%),
-                        linear-gradient(155deg, #0E1525 0%, #141E36 58%, #0B1120 100%);
-        }
-        .subtle-card {
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
-        }
-        @media print {
-            aside, header, #toast-notice, #invoice-modal { display: none !important; }
-            body { background: #fff !important; }
-        }
-    </style>
-</head>
-<body class="bg-[#F4F6FA] text-slate-900 min-h-screen">
-@php
-    $transactions = [
-        [
-            'invoice' => '#INV-SUB-2026-142',
-            'tanggal' => '01 Des 2026',
-            'nama' => 'Budi Santoso',
-            'properti' => 'Kos Melati Residence',
-            'paket' => 'Paket Pro',
-            'paket_class' => 'bg-[#EEF4FF] text-[#2563EB]',
-            'masa' => '01 Des – 31 Des 2026',
-            'nominal' => 'Rp 349.000',
-            'metode' => 'QRIS DANA',
-            'status' => 'Aktif',
-            'status_key' => 'aktif',
-        ],
-        [
-            'invoice' => '#INV-SUB-2026-141',
-            'tanggal' => '30 Nov 2026',
-            'nama' => 'Siti Rahmawati',
-            'properti' => 'Griya Asri Setiabudi',
-            'paket' => 'Paket Enterprise',
-            'paket_class' => 'bg-indigo-50 text-indigo-700',
-            'masa' => '30 Nov – 30 Des 2026',
-            'nominal' => 'Rp 799.000',
-            'metode' => 'QRIS DANA',
-            'status' => 'Aktif',
-            'status_key' => 'aktif',
-        ],
-        [
-            'invoice' => '#INV-SUB-2026-140',
-            'tanggal' => '28 Nov 2026',
-            'nama' => 'Hendra Wijaya',
-            'properti' => 'Pavilion Dago Suites',
-            'paket' => 'Paket Pro',
-            'paket_class' => 'bg-[#EEF4FF] text-[#2563EB]',
-            'masa' => '28 Nov – 28 Des 2026',
-            'nominal' => 'Rp 349.000',
-            'metode' => 'QRIS DANA',
-            'status' => 'Aktif',
-            'status_key' => 'aktif',
-        ],
-        [
-            'invoice' => '#INV-SUB-2026-139',
-            'tanggal' => '25 Okt 2026',
-            'nama' => 'Dewi Lestari',
-            'properti' => 'Kos Putri Anggrek',
-            'paket' => 'Paket Starter',
-            'paket_class' => 'bg-slate-100 text-slate-600',
-            'masa' => '25 Okt – 25 Nov 2026',
-            'nominal' => 'Rp 149.000',
-            'metode' => 'QRIS DANA',
-            'status' => 'Berakhir',
-            'status_key' => 'berakhir',
-        ],
-        [
-            'invoice' => '#INV-SUB-2026-138',
-            'tanggal' => '24 Nov 2026',
-            'nama' => 'Ahmad Fauzi',
-            'properti' => 'Apartemen & Kos Menteng',
-            'paket' => 'Paket Enterprise',
-            'paket_class' => 'bg-indigo-50 text-indigo-700',
-            'masa' => '24 Nov – 24 Des 2026',
-            'nominal' => 'Rp 799.000',
-            'metode' => 'QRIS DANA',
-            'status' => 'Aktif',
-            'status_key' => 'aktif',
-        ],
-        [
-            'invoice' => '#INV-SUB-2026-137',
-            'tanggal' => '21 Nov 2026',
-            'nama' => 'Rina Kusuma',
-            'properti' => 'Kos Harmoni Kemang',
-            'paket' => 'Paket Starter',
-            'paket_class' => 'bg-slate-100 text-slate-600',
-            'masa' => '21 Nov – 21 Des 2026',
-            'nominal' => 'Rp 149.000',
-            'metode' => 'QRIS DANA',
-            'status' => 'Aktif',
-            'status_key' => 'aktif',
-        ],
-    ];
-@endphp
-
-<div class="min-h-screen flex bg-[#F4F6FA]">
-    {{-- Mobile Backdrop --}}
-    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-30 hidden lg:hidden"></div>
-
-    {{-- Sidebar --}}
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[248px] shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
-        <div>
-            {{-- Brand Header --}}
-            <div class="px-5 pt-5 pb-4 flex items-center justify-between">
-                <a href="{{ route('admin-super.dashboard') }}" class="flex items-center gap-2.5">
-                    <div class="text-[20px] font-extrabold tracking-tight text-slate-900 leading-[1.05]">
-                        Kosin<br>Aja
-                    </div>
-                    <span class="inline-flex items-center justify-center rounded-lg bg-[#EEF4FF] text-[#2563EB] px-2.5 py-1 text-[10px] font-extrabold tracking-wider uppercase">
-                        SUPER
-                    </span>
-                </a>
-                <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Tutup Menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            {{-- Navigation --}}
-            <nav class="px-3.5 mt-2 space-y-1">
-                <a href="{{ route('admin-super.dashboard') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-
-                <a href="{{ route('admin-super.admin-kos.index') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1m-6 4h1m4 0h1m-5 8v-4h4v4"/>
-                    </svg>
-                    <span>Data Admin Kos</span>
-                </a>
-
-                <a href="{{ route('admin-super.paket-langganan.index') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L3 7.5 12 12l9-4.5L12 3z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/>
-                    </svg>
-                    <span>Paket Berlangganan</span>
-                </a>
-
-                <a href="{{ route('admin-super.verifikasi-pembayaran.index') }}"
-                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <span class="flex items-center gap-3">
-                        <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 8h2v2H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h2v2h-2z"/>
-                        </svg>
-                        <span>Verifikasi Pembayaran</span>
-                    </span>
-                    <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold tabular-nums">4</span>
-                </a>
-
-                <a href="{{ route('admin-super.transaksi-langganan') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#0B0F19] text-white text-[13px] font-semibold shadow-sm transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h10a2 2 0 012 2v16l-3-2-3 2-3-2-3 2V5a2 2 0 012-2z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3"/>
-                    </svg>
-                    <span>Transaksi Langganan</span>
-                </a>
-
-                <a href="{{ route('admin-super.notifikasi') }}"
-                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <span class="flex items-center gap-3">
-                        <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                        </svg>
-                        <span>Notifikasi</span>
-                    </span>
-                    <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold tabular-nums">3</span>
-                </a>
-
-                <a href="{{ route('admin-super.pengaturan-platform') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3c.4-1.7 2.9-1.7 3.4 0a1.7 1.7 0 002.6 1.1c1.5-.9 3.3.9 2.4 2.4a1.7 1.7 0 001.1 2.6c1.7.4 1.7 2.9 0 3.4a1.7 1.7 0 00-1.1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 00-2.6 1.1c-.4 1.7-2.9 1.7-3.4 0a1.7 1.7 0 00-2.6-1.1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 00-1.1-2.6c-1.7-.4-1.7-2.9 0-3.4a1.7 1.7 0 001.1-2.6c-.9-1.5.9-3.3 2.4-2.4 1 .6 2.3.1 2.6-1.1z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                    <span>Pengaturan Platform</span>
-                </a>
-            </nav>
-        </div>
-
-        {{-- Sidebar Footer --}}
-        <div class="p-4 border-t border-slate-100 space-y-3">
-            <a href="{{ route('admin-super.profil') }}" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-slate-50 transition">
-                <div class="w-9 h-9 rounded-full bg-[#0B0F19] text-white flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <div class="text-[13px] font-bold text-slate-900 truncate">Rafka Julian</div>
-                    <div class="text-[11px] text-slate-500 truncate">Admin Super</div>
-                </div>
-            </a>
-
-            <a href="{{ route('login') }}"
-               class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-[13px] font-semibold transition">
-                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
-                </svg>
-                <span>Keluar</span>
-            </a>
-        </div>
-    </aside>
-
-    {{-- Main Wrapper --}}
-    <div class="flex-1 min-w-0 flex flex-col">
-        {{-- Top Header Bar --}}
+@section('content')
+{{-- Top Header Bar --}}
         <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/80">
             <div class="px-4 sm:px-6 lg:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
@@ -475,7 +234,7 @@
                             </tr>
                         </thead>
                         <tbody id="tx-table-body" class="divide-y divide-slate-100 text-[12.5px]">
-                            @foreach ($transactions as $tx)
+                            @foreach ($transactions ?? [] as $tx)
                                 <tr class="hover:bg-slate-50/70 transition tx-row"
                                     data-status="{{ $tx['status_key'] }}"
                                     data-paket="{{ strtolower($tx['paket']) }}"
@@ -572,9 +331,9 @@
                 </div>
             </section>
         </main>
-    </div>
-</div>
+@endsection
 
+@section('overlays')
 {{-- Invoice Modal --}}
 <div id="invoice-modal"
      onclick="if (event.target.id === 'invoice-modal') closeInvoiceModal()"
@@ -621,23 +380,11 @@
     </div>
 </div>
 
-{{-- Toast --}}
-<div id="toast-notice" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0B0F19] text-white text-[12px] font-semibold shadow-lg">
-    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"/>
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-    </svg>
-    <span id="toast-message">Berhasil.</span>
-</div>
+@endsection
 
+@push('scripts')
 <script>
     let activeTxStatus = 'all';
-
-    function toggleSidebar(open) {
-        const sidebar = document.getElementById('sidebar');
-        const backdrop = document.getElementById('sidebar-backdrop');
-        if (!sidebar || !backdrop) return;
-        sidebar.classList.toggle('-translate-x-full', !open);
         backdrop.classList.toggle('hidden', !open);
     }
 
@@ -737,5 +484,4 @@
         if (e.key === 'Escape') closeInvoiceModal();
     });
 </script>
-</body>
-</html>
+@endpush

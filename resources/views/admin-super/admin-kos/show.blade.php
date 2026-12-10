@@ -1,184 +1,24 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Detail Profil &amp; Status Akun Admin Kos — Kosin Aja</title>
+@extends('layouts.admin-super')
+@section('title', 'Detail Profil &amp; Status Akun Admin Kos � Kosin Aja')
+@section('active_menu', 'admin-kos')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+@push('styles')
+<style>
+    .hero-dark-card {
+        background: radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.20) 0%, rgba(15, 23, 42, 0) 55%),
+                    linear-gradient(155deg, #0E1525 0%, #141E36 58%, #0B1120 100%);
+    }
+    .subtle-card {
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
+    }
+</style>
+@endpush
 
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        },
-                    },
-                },
-            };
-        </script>
-    @endif
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #F4F6FA;
-            color: #0F172A;
-            -webkit-font-smoothing: antialiased;
-        }
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
-        .hero-dark-card {
-            background: radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.20) 0%, rgba(15, 23, 42, 0) 55%),
-                        linear-gradient(155deg, #0E1525 0%, #141E36 58%, #0B1120 100%);
-        }
-        .subtle-card {
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
-        }
-    </style>
-</head>
-<body class="bg-[#F4F6FA] text-slate-900 min-h-screen overflow-hidden">
+@section('content')
 @php
-    $mitraList = [
-        'mitra-01' => [
-            'kode' => '#ADM-001',
-            'terdaftar' => '12 Oktober 2026',
-            'nama' => 'Budi Santoso',
-            'email' => 'budi.melati@gmail.com',
-            'wa' => '+62 812-3456-7890',
-            'wa_link' => '6281234567890',
-            'properti' => 'Kos Melati Residence',
-            'alamat' => 'Jl. Talagasari No. 35, Kawali (24 Kamar)',
-            'paket' => 'Paket Pro • Maks. 50 Kamar',
-            'masa_berlaku' => '01 Des 2026 – 31 Des 2026',
-            'status' => 'Aktif',
-        ],
-        'mitra-02' => [
-            'kode' => '#ADM-002',
-            'terdaftar' => '14 November 2025',
-            'nama' => 'Hj. Siti Rahmawati',
-            'email' => 'siti.rahma@kosinaja.id',
-            'wa' => '+62 813-9876-5432',
-            'wa_link' => '6281398765432',
-            'properti' => 'Wisma Asri Panorama',
-            'alamat' => 'Jl. Gejayan No. 12, Sleman (42 Kamar)',
-            'paket' => 'Paket Juragan • Maks. 50 Kamar',
-            'masa_berlaku' => '15 Okt 2026 – 14 Nov 2026',
-            'status' => 'Aktif',
-        ],
-        'mitra-03' => [
-            'kode' => '#ADM-003',
-            'terdaftar' => '02 Desember 2026',
-            'nama' => 'Hendrawan Putra',
-            'email' => 'hendra.dago@yahoo.com',
-            'wa' => '+62 857-2233-4455',
-            'wa_link' => '6285722334455',
-            'properti' => "D'Kost Singgah Dago",
-            'alamat' => 'Jl. Ir. H. Djuanda No. 88, Bandung (65 Kamar)',
-            'paket' => 'Paket Sultan • 100+ Kamar',
-            'masa_berlaku' => 'Menunggu Pembayaran QRIS',
-            'status' => 'Menunggu Aktivasi',
-        ],
-        'mitra-04' => [
-            'kode' => '#ADM-004',
-            'terdaftar' => '10 Juni 2026',
-            'nama' => 'Drs. Bambang Wijaya',
-            'email' => 'bambang.wijaya@outlook.com',
-            'wa' => '+62 819-4455-6677',
-            'wa_link' => '6281944556677',
-            'properti' => 'Kencana Indah Kost',
-            'alamat' => 'Jl. Sukarno Hatta No. 102, Malang (18 Kamar)',
-            'paket' => 'Paket Pemula • Maks. 15 Kamar',
-            'masa_berlaku' => 'Expired: 10 Des 2026',
-            'status' => 'Nonaktif',
-        ],
-        'mitra-05' => [
-            'kode' => '#ADM-005',
-            'terdaftar' => '28 Agustus 2026',
-            'nama' => 'dr. Amanda Clarissa',
-            'email' => 'amanda.clara@gmail.com',
-            'wa' => '+62 821-8899-0011',
-            'wa_link' => '6282188990011',
-            'properti' => 'The Green Pavillion BSD',
-            'alamat' => 'Boulevard BSD Timur No. 4, Tangerang (36 Kamar)',
-            'paket' => 'Paket Pro • Maks. 50 Kamar',
-            'masa_berlaku' => '01 Des 2026 – 28 Feb 2027',
-            'status' => 'Aktif',
-        ],
-        'mitra-06' => [
-            'kode' => '#ADM-006',
-            'terdaftar' => '19 Oktober 2025',
-            'nama' => 'Reza Syahputra',
-            'email' => 'reza.putra@gmail.com',
-            'wa' => '+62 811-7766-5544',
-            'wa_link' => '6281177665544',
-            'properti' => 'Griya Pratama UI Depok',
-            'alamat' => 'Jl. Margonda Raya No. 201, Depok (50 Kamar)',
-            'paket' => 'Paket Juragan • Maks. 50 Kamar',
-            'masa_berlaku' => '20 Sep 2026 – 19 Okt 2026',
-            'status' => 'Aktif',
-        ],
-    ];
-
-    $selectedId = $id ?? 'mitra-01';
-    $mitra = $mitraList[$selectedId] ?? $mitraList['mitra-01'];
-
-    $tableRows = [
-        ['initials' => 'BS', 'bg' => 'bg-[#0F172A]', 'nama' => 'Budi Santoso', 'kontak' => 'budi.melati@gmail.com • 0812-3456-7890', 'properti' => 'Kos Melati Residence', 'alamat' => 'Jl. Talagasari No. 35, Kawali (24 Kamar)', 'paket' => 'Paket Pro', 'masa' => 's/d 31 Des 2026', 'status' => 'Aktif'],
-        ['initials' => 'SR', 'bg' => 'bg-purple-600', 'nama' => 'Hj. Siti Rahmawati', 'kontak' => 'siti.rahma@kosinaja.id • 0813-9876-5432', 'properti' => 'Wisma Asri Panorama', 'alamat' => 'Jl. Gejayan No. 12, Sleman (42 Kamar)', 'paket' => 'Paket Juragan', 'masa' => 's/d 14 Nov 2026', 'status' => 'Aktif'],
-        ['initials' => 'HP', 'bg' => 'bg-blue-700', 'nama' => 'Hendrawan Putra', 'kontak' => 'hendra.dago@yahoo.com • 0857-2233-4455', 'properti' => "D'Kost Singgah Dago", 'alamat' => 'Jl. Ir. H. Djuanda No. 88, Bandung (65 Kamar)', 'paket' => 'Paket Sultan', 'masa' => 'Menunggu Pembayaran QRIS', 'status' => 'Menunggu Aktivasi'],
-        ['initials' => 'BW', 'bg' => 'bg-slate-400', 'nama' => 'Drs. Bambang Wijaya', 'kontak' => 'bambang.wijaya@outlook.com • 0819-4455-6677', 'properti' => 'Kencana Indah Kost', 'alamat' => 'Jl. Sukarno Hatta No. 102, Malang (18 Kamar)', 'paket' => 'Paket Pemula', 'masa' => 'Expired: 10 Des 2026', 'status' => 'Nonaktif'],
-        ['initials' => 'AC', 'bg' => 'bg-emerald-700', 'nama' => 'dr. Amanda Clarissa', 'kontak' => 'amanda.clara@gmail.com • 0821-8899-0011', 'properti' => 'The Green Pavillion BSD', 'alamat' => 'Boulevard BSD Timur No. 4, Tangerang (36 Kamar)', 'paket' => 'Paket Pro', 'masa' => 's/d 28 Feb 2027', 'status' => 'Aktif'],
-        ['initials' => 'RS', 'bg' => 'bg-indigo-800', 'nama' => 'Reza Syahputra', 'kontak' => 'reza.putra@gmail.com • 0811-7766-5544', 'properti' => 'Griya Pratama UI Depok', 'alamat' => 'Jl. Margonda Raya No. 201, Depok (50 Kamar)', 'paket' => 'Paket Juragan', 'masa' => 's/d 19 Okt 2026', 'status' => 'Aktif'],
-    ];
+    $mitra = $mitra ?? ['id' => $id ?? '1', 'nama' => '-', 'owner' => '-', 'email' => '-', 'telepon' => '-', 'kota' => '-', 'paket' => '-', 'status' => 'Aktif', 'kamar_total' => 0, 'kamar_terisi' => 0, 'bergabung' => '-', 'kode' => '-', 'inisial' => 'MK', 'properti' => '-', 'alamat' => '-', 'tagihan_terakhir' => '-', 'terdaftar' => '-', 'wa' => '-', 'masa_berlaku' => '-', 'wa_link' => '#'];
 @endphp
-
-{{-- Background Data Admin Kos Page (for realistic modal context) --}}
-<div class="min-h-screen flex bg-[#F4F6FA] pointer-events-none select-none" aria-hidden="true">
-    <aside class="hidden lg:flex w-[248px] shrink-0 bg-white border-r border-slate-200/80 flex-col justify-between">
-        <div>
-            <div class="px-5 pt-5 pb-4 flex items-center gap-2.5">
-                <div class="text-[20px] font-extrabold tracking-tight text-slate-900 leading-[1.05]">Kosin<br>Aja</div>
-                <span class="inline-flex items-center justify-center rounded-lg bg-[#EEF4FF] text-[#2563EB] px-2.5 py-1 text-[10px] font-extrabold tracking-wider uppercase">SUPER</span>
-            </div>
-            <nav class="px-3.5 mt-2 space-y-1 text-[13px]">
-                <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Dashboard</div>
-                <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#0B0F19] text-white font-semibold">Data Admin Kos</div>
-                <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Paket Berlangganan</div>
-                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">
-                    <span>Verifikasi Pembayaran</span>
-                    <span class="px-1.5 py-0.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">4</span>
-                </div>
-                <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Transaksi Langganan</div>
-                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">
-                    <span>Notifikasi</span>
-                    <span class="px-1.5 py-0.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">3</span>
-                </div>
-                <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Pengaturan Platform</div>
-            </nav>
-        </div>
-        <div class="p-4 border-t border-slate-100 space-y-3">
-            <div class="flex items-center gap-3 p-1.5">
-                <div class="w-9 h-9 rounded-full bg-[#0B0F19] text-white flex items-center justify-center"></div>
-                <div>
-                    <div class="text-[13px] font-bold text-slate-900">Rafka Julian</div>
-                    <div class="text-[11px] text-slate-500">Admin Super</div>
-                </div>
-            </div>
-            <div class="w-full py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-center text-slate-700 text-[13px] font-semibold">Keluar</div>
-        </div>
-    </aside>
-
-    <div class="flex-1 min-w-0 flex flex-col">
-        <header class="bg-white border-b border-slate-200/80 px-7 py-3.5 flex items-center justify-between">
+<header class="bg-white border-b border-slate-200/80 px-7 py-3.5 flex items-center justify-between">
             <div>
                 <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">DASHBOARD &rsaquo; DATA ADMIN KOS</p>
                 <h1 class="text-[21px] font-bold text-slate-900">Mengelola Data Admin Kos</h1>
@@ -216,7 +56,7 @@
 
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5">
                 <div class="divide-y divide-slate-100">
-                    @foreach ($tableRows as $row)
+                    @foreach ($tableRows ?? [] as $row)
                         <div class="py-3.5 flex items-center justify-between gap-4 text-[12.5px]">
                             <div class="flex items-center gap-3">
                                 <div class="w-9 h-9 rounded-full {{ $row['bg'] }} text-white text-[11px] font-bold flex items-center justify-center">{{ $row['initials'] }}</div>
@@ -399,15 +239,9 @@
     </div>
 </div>
 
-{{-- Toast --}}
-<div id="toast-notice" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0B0F19] text-white text-[12px] font-semibold shadow-lg">
-    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"/>
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-    </svg>
-    <span id="toast-message">Status akun berhasil diperbarui.</span>
-</div>
+@endsection
 
+@push('scripts')
 <script>
     function handleBackdropClick(e) {
         if (e.target && e.target.id === 'detail-modal-backdrop') {
@@ -473,6 +307,5 @@
         }
     });
 </script>
-</body>
-</html>
+@endpush
 

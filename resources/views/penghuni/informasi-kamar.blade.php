@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informasi Kamar & Tata Tertib Kos - Kosin Aja</title>
+@extends('layouts.penghuni')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/penghuni.css') }}">
+@section('title', 'Informasi Kamar & Tata Tertib Kos - Kosin Aja')
+@section('active_menu', 'informasi-kamar')
 
+@push('styles')
     <style>
         .btn-outline-top svg { color: var(--blue); }
 
@@ -302,11 +296,9 @@
             .room-heading-row { flex-direction: column; align-items: flex-start; }
         }
     </style>
-</head>
-<body>
-    @include('components.sidebar-penghuni', ['activeMenu' => 'informasi-kamar'])
+@endpush
 
-    <div class="main-wrapper">
+@section('content')
         <header class="topbar">
             <div class="topbar-left">
                 <button type="button" class="mobile-toggle-btn" onclick="toggleSidebar(true)" aria-label="Buka Sidebar">
@@ -564,8 +556,9 @@
                 </div>
             </div>
         </main>
-    </div>
+@endsection
 
+@section('overlays')
     <!-- MODAL: LAPORKAN KERUSAKAN KAMAR -->
     <div id="damageModal" class="modal-overlay" onclick="handleBackdropClose(event, 'damageModal')">
         <div class="modal-card">
@@ -641,12 +634,9 @@
         </div>
     </div>
 
-    <div id="toast" class="toast" role="status" aria-live="polite">
-        <svg width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-        <span id="toastText">Berhasil</span>
-    </div>
+@endsection
 
-    <script src="{{ asset('js/penghuni.js') }}"></script>
+@push('scripts')
     <script>
         function submitDamageReport(event) {
             event.preventDefault();
@@ -663,5 +653,4 @@
             showToast('Pesan berhasil dikirim ke Admin Kos (Budi Santoso)');
         }
     </script>
-</body>
-</html>
+@endpush

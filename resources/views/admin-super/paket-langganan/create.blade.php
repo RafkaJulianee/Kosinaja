@@ -1,87 +1,21 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tambah / Edit Paket Berlangganan â€” Kosin Aja</title>
+@extends('layouts.admin-super')
+@section('title', 'Tambah Paket Berlangganan — Kosin Aja')
+@section('active_menu', 'paket-langganan')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+@push('styles')
+<style>
+    .hero-dark-card {
+        background: radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.20) 0%, rgba(15, 23, 42, 0) 55%),
+                    linear-gradient(155deg, #0E1525 0%, #141E36 58%, #0B1120 100%);
+    }
+    .subtle-card {
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
+    }
+</style>
+@endpush
 
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        },
-                    },
-                },
-            };
-        </script>
-    @endif
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #F4F6FA;
-            color: #0F172A;
-            -webkit-font-smoothing: antialiased;
-        }
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
-        .hero-dark-card {
-            background: radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.22) 0%, rgba(15, 23, 42, 0) 55%),
-                        linear-gradient(155deg, #0E1525 0%, #141E36 58%, #0B1120 100%);
-        }
-    </style>
-</head>
-<body class="bg-[#F4F6FA] text-slate-900 min-h-screen overflow-hidden">
-
-{{-- Background Manajemen Paket Berlangganan (for modal backdrop context) --}}
-<div class="min-h-screen flex bg-[#F4F6FA] pointer-events-none select-none" aria-hidden="true">
-    <aside class="hidden lg:flex w-[248px] shrink-0 bg-white border-r border-slate-200/80 flex-col justify-between">
-        <div>
-            <div class="px-5 pt-5 pb-4 flex items-center gap-2">
-                <span class="text-[20px] font-extrabold tracking-tight text-slate-900">Kosin Aja</span>
-                <span class="rounded-lg bg-[#EEF4FF] text-[#2563EB] px-2 py-0.5 text-[10px] font-extrabold">Admin Super</span>
-            </div>
-            <nav class="px-3.5 mt-2 space-y-1 text-[13px]">
-                <div class="px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Dashboard</div>
-                <div class="px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Data Admin Kos</div>
-                <div class="px-3.5 py-2.5 rounded-xl bg-[#0B0F19] text-white font-semibold">Paket Berlangganan</div>
-                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">
-                    <span>Verifikasi Pembayaran</span>
-                    <span class="px-1.5 py-0.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">4</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Transaksi Langganan</div>
-                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">
-                    <span>Notifikasi</span>
-                    <span class="px-1.5 py-0.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">3</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Pengaturan Platform</div>
-            </nav>
-        </div>
-        <div class="p-4 border-t border-slate-100 space-y-3">
-            <div class="flex items-center gap-3 p-1.5">
-                <div class="w-9 h-9 rounded-full bg-[#0B0F19]"></div>
-                <div>
-                    <div class="text-[13px] font-bold text-slate-900">Rafka Julian</div>
-                    <div class="text-[11px] text-slate-500">Admin Super</div>
-                </div>
-            </div>
-            <div class="w-full py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-center text-slate-700 text-[13px] font-semibold">Keluar</div>
-        </div>
-    </aside>
-
-    <div class="flex-1 min-w-0 flex flex-col">
-        <header class="bg-white border-b border-slate-200/80 px-7 py-3 flex items-center justify-between">
+@section('content')
+<header class="bg-white border-b border-slate-200/80 px-7 py-3 flex items-center justify-between">
             <div class="flex items-center gap-2 text-[12px]">
                 <span class="px-3 py-1.5 rounded-lg bg-[#0B0F19] text-white font-bold">Paket</span>
                 <span class="px-3 py-1.5 text-slate-600 font-semibold">Transaksi</span>
@@ -277,14 +211,9 @@
 </div>
 
 {{-- Toast --}}
-<div id="toast-notice" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0B0F19] text-white text-[12px] font-semibold shadow-lg">
-    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"/>
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-    </svg>
-    <span id="toast-message">Paket berhasil disimpan.</span>
-</div>
+@endsection
 
+@push('scripts')
 <script>
     const indexUrl = @json(route('admin-super.paket-langganan.index'));
 
@@ -320,6 +249,5 @@
         }
     });
 </script>
-</body>
-</html>
+@endpush
 

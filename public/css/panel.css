@@ -1,0 +1,29 @@
+/* ==========================================================================
+   KosinAja - Panel Styles (Admin Kos & Admin Super)
+   Style dasar bersama untuk layout berbasis Tailwind.
+   ========================================================================== */
+
+body {
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    background-color: #F4F6FA;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}

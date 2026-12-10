@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kontrak Sewa Digital - Kosin Aja</title>
+@extends('layouts.penghuni')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/penghuni.css') }}">
+@section('title', 'Kontrak Sewa Digital - Kosin Aja')
+@section('active_menu', 'kontrak-sewa')
 
+@push('styles')
     <style>
         .contract-layout-grid {
             display: grid;
@@ -200,11 +194,9 @@
             .paper-doc { border: 1px solid #cbd5e1; box-shadow: none; }
         }
     </style>
-</head>
-<body>
-    @include('components.sidebar-penghuni', ['activeMenu' => 'kontrak-sewa'])
+@endpush
 
-    <div class="main-wrapper">
+@section('content')
         <header class="topbar">
             <div class="topbar-left">
                 <button type="button" class="mobile-toggle-btn" onclick="toggleSidebar(true)" aria-label="Buka Sidebar">
@@ -359,19 +351,13 @@
                 </section>
             </div>
         </main>
-    </div>
+@endsection
 
-    <div id="toast" class="toast" role="status" aria-live="polite">
-        <svg width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-        <span id="toastText">Berhasil</span>
-    </div>
-
-    <script src="{{ asset('js/penghuni.js') }}"></script>
+@push('scripts')
     <script>
         function downloadContractPdf() {
             showToast('Menyiapkan dokumen Kontrak_KTR-2026-021_Raka.pdf...');
             setTimeout(() => window.print(), 350);
         }
     </script>
-</body>
-</html>
+@endpush

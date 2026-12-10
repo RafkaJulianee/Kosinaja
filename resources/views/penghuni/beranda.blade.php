@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beranda Penghuni - Kosin Aja</title>
+@extends('layouts.penghuni')
 
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+@section('title', 'Beranda Penghuni - Kosin Aja')
+@section('active_menu', 'beranda')
 
+@push('styles')
     <style>
         :root {
             --bg-page: #f4f7fb;
@@ -1278,14 +1272,9 @@
             }
         }
     </style>
-</head>
-<body>
+@endpush
 
-    @include('components.sidebar-penghuni', ['activeMenu' => 'beranda'])
-
-    <!-- ==================== MAIN CONTENT ==================== -->
-    <div class="main-wrapper">
-
+@section('content')
         <!-- TOP HEADER -->
         <header class="topbar">
             <div class="topbar-left">
@@ -1602,8 +1591,9 @@
             </section>
 
         </main>
-    </div>
+@endsection
 
+@section('overlays')
     <!-- ==================== MODAL 1: BAYAR QRIS DANA ==================== -->
     <div id="qrisModal" class="modal-overlay" onclick="handleBackdropClose(event, 'qrisModal')">
         <div class="modal-qris-box">
@@ -1823,14 +1813,10 @@
         </div>
     </div>
 
-    <!-- TOAST -->
-    <div id="toast" class="toast">
-        <span style="color:#10b981;">●</span>
-        <span id="toastText">Notifikasi</span>
-    </div>
+@endsection
 
+@push('scripts')
     <!-- ==================== VANILLA JS ==================== -->
-    <script src="{{ asset('js/penghuni.js') }}"></script>
     <script>
         let keluhanCount = 0;
 
@@ -1906,5 +1892,4 @@
             showToast('Simulasi keluhan berhasil diajukan ke pengelola');
         }
     </script>
-</body>
-</html>
+@endpush

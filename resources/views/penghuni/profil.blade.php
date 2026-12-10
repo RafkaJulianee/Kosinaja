@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mengelola Profil Penghuni - Kosin Aja</title>
+@extends('layouts.penghuni')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/penghuni.css') }}">
+@section('title', 'Mengelola Profil Penghuni - Kosin Aja')
+@section('active_menu', 'profil')
 
+@push('styles')
     <style>
         .subaction-bar {
             display: flex;
@@ -180,11 +174,9 @@
         @media (max-width: 1080px) { .profile-grid { grid-template-columns: 1fr; } }
         @media (max-width: 680px) { .form-grid-2 { grid-template-columns: 1fr; } }
     </style>
-</head>
-<body>
-    @include('components.sidebar-penghuni', ['activeMenu' => 'profil'])
+@endpush
 
-    <div class="main-wrapper">
+@section('content')
         <header class="topbar">
             <div class="topbar-left">
                 <button type="button" class="mobile-toggle-btn" onclick="toggleSidebar(true)" aria-label="Buka Sidebar">
@@ -382,14 +374,9 @@
                 </section>
             </div>
         </main>
-    </div>
+@endsection
 
-    <div id="toast" class="toast" role="status" aria-live="polite">
-        <svg width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-        <span id="toastText">Berhasil</span>
-    </div>
-
-    <script src="{{ asset('js/penghuni.js') }}"></script>
+@push('scripts')
     <script>
         const initialEmail = 'raka.p@gmail.com';
         const initialPhone = '0857-2211-8899';
@@ -428,5 +415,4 @@
             showToast('Perubahan profil penghuni berhasil disimpan');
         }
     </script>
-</body>
-</html>
+@endpush

@@ -1,181 +1,17 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mengelola Platform &amp; QRIS Resmi â€” Kosin Aja</title>
+@extends('layouts.admin-super')
+@section('title', 'Mengelola Platform &amp; QRIS Resmi — Kosin Aja')
+@section('active_menu', 'pengaturan')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+@push('styles')
+<style>
+    .subtle-card {
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
+    }
+</style>
+@endpush
 
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        },
-                    },
-                },
-            };
-        </script>
-    @endif
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #F4F6FA;
-            color: #0F172A;
-            -webkit-font-smoothing: antialiased;
-        }
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
-        .subtle-card {
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
-        }
-    </style>
-</head>
-<body class="bg-[#F4F6FA] text-slate-900 min-h-screen">
-<div class="min-h-screen flex bg-[#F4F6FA]">
-    {{-- Mobile Backdrop --}}
-    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-30 hidden lg:hidden"></div>
-
-    {{-- Sidebar --}}
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[248px] shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
-        <div>
-            {{-- Brand Header --}}
-            <div class="px-5 pt-5 pb-4 flex items-center justify-between">
-                <a href="{{ route('admin-super.dashboard') }}" class="flex items-center gap-2.5">
-                    <div class="text-[20px] font-extrabold tracking-tight text-slate-900 leading-[1.05]">
-                        Kosin<br>Aja
-                    </div>
-                    <span class="inline-flex flex-col items-center justify-center rounded-lg bg-slate-50 border border-slate-200 text-slate-600 px-2 py-1 text-[9.5px] font-extrabold tracking-wider leading-[1.15] uppercase">
-                        <span>ADMIN</span>
-                        <span>SUPER</span>
-                    </span>
-                </a>
-                <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Tutup Menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="px-5 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
-                MENU OPERASIONAL
-            </div>
-
-            {{-- Navigation --}}
-            <nav class="px-3.5 space-y-1">
-                <a href="{{ route('admin-super.dashboard') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-
-                <a href="{{ route('admin-super.admin-kos.index') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 19v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1"/>
-                        <circle cx="9" cy="7" r="3"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M22 19v-1a4 4 0 00-3-3.87M16 4.13a3 3 0 010 5.74"/>
-                    </svg>
-                    <span>Data Admin Kos</span>
-                </a>
-
-                <a href="{{ route('admin-super.paket-langganan.index') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <rect x="3" y="5" width="18" height="12" rx="2"/>
-                        <path stroke-linecap="round" d="M8 21h8M12 17v4"/>
-                    </svg>
-                    <span>Paket Berlangganan</span>
-                </a>
-
-                <a href="{{ route('admin-super.verifikasi-pembayaran.index') }}"
-                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <span class="flex items-center gap-3">
-                        <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                        </svg>
-                        <span>Verifikasi Pembayaran</span>
-                    </span>
-                    <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#2563EB] text-white text-[11px] font-bold tabular-nums">4</span>
-                </a>
-
-                <a href="{{ route('admin-super.transaksi-langganan') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h10a2 2 0 012 2v16l-3-2-3 2-3-2-3 2V5a2 2 0 012-2z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3"/>
-                    </svg>
-                    <span>Transaksi Langganan</span>
-                </a>
-
-                <a href="{{ route('admin-super.notifikasi') }}"
-                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition">
-                    <span class="flex items-center gap-3">
-                        <svg class="w-[18px] h-[18px] shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                        </svg>
-                        <span>Notifikasi</span>
-                    </span>
-                    <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-rose-100 text-rose-600 text-[11px] font-bold tabular-nums">3</span>
-                </a>
-
-                <a href="{{ route('admin-super.pengaturan-platform') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#0B0F19] text-white text-[13px] font-semibold shadow-sm transition">
-                    <svg class="w-[18px] h-[18px] shrink-0 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
-                        <circle cx="8" cy="6" r="2" fill="currentColor"/>
-                        <circle cx="16" cy="12" r="2" fill="currentColor"/>
-                        <circle cx="10" cy="18" r="2" fill="currentColor"/>
-                    </svg>
-                    <span>Pengaturan Platform</span>
-                </a>
-            </nav>
-        </div>
-
-        {{-- Sidebar Footer --}}
-        <div class="p-4 border-t border-slate-100">
-            <div class="rounded-xl border border-slate-200/80 p-2.5 flex items-center justify-between gap-2 bg-white">
-                <a href="{{ route('admin-super.profil') }}" class="flex items-center gap-2.5 min-w-0 group">
-                    <div class="w-9 h-9 rounded-full bg-[#0B0F19] text-white flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-[12.5px] font-bold text-slate-900 group-hover:text-[#2563EB] truncate transition">Super Admin</div>
-                        <div class="text-[11px] text-slate-400 truncate">root@kosinaja.id</div>
-                    </div>
-                </a>
-                <a href="{{ route('login') }}"
-                   class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
-                   title="Keluar">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
-                    </svg>
-                </a>
-            </div>
-        </div>
-    </aside>
-
-    {{-- Main Wrapper --}}
-    <div class="flex-1 min-w-0 flex flex-col">
-        {{-- Top Header Bar --}}
+@section('content')
+{{-- Top Header Bar --}}
         <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/80">
             <div class="px-4 sm:px-6 lg:px-7 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
@@ -607,26 +443,10 @@
                 </div>
             </section>
         </main>
-    </div>
-</div>
+@endsection
 
-{{-- Toast --}}
-<div id="toast-notice" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0B0F19] text-white text-[12px] font-semibold shadow-lg">
-    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"/>
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-    </svg>
-    <span id="toast-message">Pengaturan disimpan.</span>
-</div>
-
+@push('scripts')
 <script>
-    function toggleSidebar(open) {
-        const sidebar = document.getElementById('sidebar');
-        const backdrop = document.getElementById('sidebar-backdrop');
-        if (!sidebar || !backdrop) return;
-        sidebar.classList.toggle('-translate-x-full', !open);
-        backdrop.classList.toggle('hidden', !open);
-    }
 
     function toggleQuickActions() {
         const menu = document.getElementById('quick-actions-menu');
@@ -718,5 +538,4 @@
 
     updateCharCount();
 </script>
-</body>
-</html>
+@endpush

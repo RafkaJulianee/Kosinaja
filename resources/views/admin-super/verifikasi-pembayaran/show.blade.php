@@ -1,226 +1,25 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tinjau Bukti Pembayaran Langganan — Kosin Aja</title>
+@extends('layouts.admin-super')
+@section('title', 'Detail Verifikasi Pembayaran � Kosin Aja')
+@section('active_menu', 'verifikasi-pembayaran')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+@push('styles')
+<style>
+    .hero-dark-card {
+        background: radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.20) 0%, rgba(15, 23, 42, 0) 55%),
+                    linear-gradient(155deg, #0E1525 0%, #141E36 58%, #0B1120 100%);
+    }
+    .subtle-card {
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
+    }
+</style>
+@endpush
 
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        },
-                    },
-                },
-            };
-        </script>
-    @endif
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #F4F6FA;
-            color: #0F172A;
-            -webkit-font-smoothing: antialiased;
-        }
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
-        .hero-dark-card {
-            background: radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.20) 0%, rgba(15, 23, 42, 0) 55%),
-                        linear-gradient(155deg, #0E1525 0%, #141E36 58%, #0B1120 100%);
-        }
-    </style>
-</head>
-<body class="bg-[#F4F6FA] text-slate-900 min-h-screen overflow-hidden">
+@section('content')
 @php
-    $records = [
-        'PAY-2026-089' => [
-            'kode' => '#PAY-2026-089',
-            'nama' => 'Budi Santoso',
-            'properti' => 'Kos Melati Residence',
-            'wa' => '+62 812-3456-7890',
-            'paket' => 'Paket Pro • 30 Hari',
-            'nominal' => 'Rp 349.000',
-            'waktu_upload' => '01 Des 2026, 09:20 WIB',
-            'waktu_bayar' => '01 Des 2026, 09:20:18 WIB',
-            'ref' => 'REF-DANA-20261201092044',
-            'status' => 'Menunggu Verifikasi',
-        ],
-        'PAY-2026-088' => [
-            'kode' => '#PAY-2026-088',
-            'nama' => 'Hendrawan Putra',
-            'properti' => "D'Kost Singgah Dago",
-            'wa' => '+62 857-2233-4455',
-            'paket' => 'Enterprise • 30 Hari',
-            'nominal' => 'Rp 799.000',
-            'waktu_upload' => '01 Des 2026, 08:45 WIB',
-            'waktu_bayar' => '01 Des 2026, 08:44:52 WIB',
-            'ref' => 'REF-DANA-20261201084452',
-            'status' => 'Menunggu Verifikasi',
-        ],
-        'PAY-2026-087' => [
-            'kode' => '#PAY-2026-087',
-            'nama' => 'Hj. Siti Rahmawati',
-            'properti' => 'Wisma Asri Panorama',
-            'wa' => '+62 813-9876-5432',
-            'paket' => 'Paket Pro • 30 Hari',
-            'nominal' => 'Rp 349.000',
-            'waktu_upload' => '30 Nov 2026, 16:12 WIB',
-            'waktu_bayar' => '30 Nov 2026, 16:11:39 WIB',
-            'ref' => 'REF-DANA-20261130161139',
-            'status' => 'Disetujui',
-        ],
-        'PAY-2026-086' => [
-            'kode' => '#PAY-2026-086',
-            'nama' => 'Drs. Bambang Wijaya',
-            'properti' => 'Kencana Indah Kost',
-            'wa' => '+62 819-4455-6677',
-            'paket' => 'Starter • 30 Hari',
-            'nominal' => 'Rp 149.000',
-            'waktu_upload' => '30 Nov 2026, 14:05 WIB',
-            'waktu_bayar' => '30 Nov 2026, 14:04:11 WIB',
-            'ref' => 'REF-DANA-20261130140411',
-            'status' => 'Ditolak',
-        ],
-        'PAY-2026-085' => [
-            'kode' => '#PAY-2026-085',
-            'nama' => 'dr. Amanda Clarissa',
-            'properti' => 'The Green Pavillion BSD',
-            'wa' => '+62 821-8899-0011',
-            'paket' => 'Paket Pro • 30 Hari',
-            'nominal' => 'Rp 349.000',
-            'waktu_upload' => '29 Nov 2026, 19:30 WIB',
-            'waktu_bayar' => '29 Nov 2026, 19:29:45 WIB',
-            'ref' => 'REF-DANA-20261129192945',
-            'status' => 'Disetujui',
-        ],
-        'PAY-2026-084' => [
-            'kode' => '#PAY-2026-084',
-            'nama' => 'Reza Syahputra',
-            'properti' => 'Griya Pratama UI Depok',
-            'wa' => '+62 811-7766-5544',
-            'paket' => 'Starter • 30 Hari',
-            'nominal' => 'Rp 149.000',
-            'waktu_upload' => '29 Nov 2026, 11:15 WIB',
-            'waktu_bayar' => '29 Nov 2026, 11:14:27 WIB',
-            'ref' => 'REF-DANA-20261129111427',
-            'status' => 'Disetujui',
-        ],
-        'TX-202612-0041' => [
-            'kode' => '#TX-202612-0041',
-            'nama' => 'Bpk. Bambang',
-            'properti' => 'Kos Griya Pratama',
-            'wa' => '+62 812-7700-1122',
-            'paket' => 'Paket Juragan (50 Kamar)',
-            'nominal' => 'Rp 350.000',
-            'waktu_upload' => '10 menit lalu',
-            'waktu_bayar' => '19 Des 2026, 15:32:10 WIB',
-            'ref' => 'REF-DANA-20261219153210',
-            'status' => 'Menunggu Verifikasi',
-        ],
-        'TX-202612-0040' => [
-            'kode' => '#TX-202612-0040',
-            'nama' => 'Ibu Ratna',
-            'properti' => "D'Kost Singgah Dago",
-            'wa' => '+62 857-2233-4455',
-            'paket' => 'Paket Sultan (100+ Kamar)',
-            'nominal' => 'Rp 600.000',
-            'waktu_upload' => '24 menit lalu',
-            'waktu_bayar' => '19 Des 2026, 15:18:04 WIB',
-            'ref' => 'REF-DANA-20261219151804',
-            'status' => 'Menunggu Verifikasi',
-        ],
-        'TX-202612-0039' => [
-            'kode' => '#TX-202612-0039',
-            'nama' => 'Ibu Sri',
-            'properti' => 'Wisma Melati UI',
-            'wa' => '+62 813-6611-8899',
-            'paket' => 'Paket Pemula (15 Kamar)',
-            'nominal' => 'Rp 150.000',
-            'waktu_upload' => '42 menit lalu',
-            'waktu_bayar' => '19 Des 2026, 15:00:49 WIB',
-            'ref' => 'REF-DANA-20261219150049',
-            'status' => 'Menunggu Verifikasi',
-        ],
-        'TX-202612-0038' => [
-            'kode' => '#TX-202612-0038',
-            'nama' => 'Bpk. Kevin',
-            'properti' => 'Kost Residence BSD',
-            'wa' => '+62 821-4433-2211',
-            'paket' => 'Paket Juragan (50 Kamar)',
-            'nominal' => 'Rp 350.000',
-            'waktu_upload' => '1 jam lalu',
-            'waktu_bayar' => '19 Des 2026, 14:41:20 WIB',
-            'ref' => 'REF-DANA-20261219144120',
-            'status' => 'Menunggu Verifikasi',
-        ],
-        'TX-202612-0037' => [
-            'kode' => '#TX-202612-0037',
-            'nama' => 'Bpk. Aris',
-            'properti' => 'Kencana Indah Kost',
-            'wa' => '+62 819-4455-6677',
-            'paket' => 'Paket Juragan (50 Kamar)',
-            'nominal' => 'Rp 350.000',
-            'waktu_upload' => '2 jam lalu',
-            'waktu_bayar' => '19 Des 2026, 13:38:15 WIB',
-            'ref' => 'REF-DANA-20261219133815',
-            'status' => 'Disetujui',
-        ],
-    ];
-
-    $selectedId = ltrim($id ?? 'PAY-2026-089', '#');
-    $payment = $records[$selectedId] ?? $records['PAY-2026-089'];
+    $selectedId = $selectedId ?? ($id ?? '1');
+    $payment = $payment ?? ['id' => $id ?? '1', 'kode' => '-', 'properti' => '-', 'owner' => '-', 'paket' => '-', 'nominal' => '-', 'metode' => '-', 'waktu' => '-', 'status' => 'Menunggu', 'bukti' => '', 'ref' => '-', 'bank' => '-', 'rekening' => '-', 'catatan' => '-', 'waktu_bayar' => '-', 'nama' => '-', 'email' => '-', 'wa' => '-', 'waktu_upload' => '-'];
 @endphp
-
-{{-- Background Memverifikasi Pembayaran Langganan (modal context) --}}
-<div class="min-h-screen flex bg-[#F4F6FA] pointer-events-none select-none" aria-hidden="true">
-    <aside class="hidden lg:flex w-[248px] shrink-0 bg-white border-r border-slate-200/80 flex-col justify-between">
-        <div>
-            <div class="px-5 pt-5 pb-4 flex items-center gap-2.5">
-                <div class="text-[20px] font-extrabold tracking-tight text-slate-900 leading-[1.05]">Kosin<br>Aja</div>
-                <span class="rounded-lg bg-[#EEF4FF] text-[#2563EB] px-2.5 py-1 text-[10px] font-extrabold uppercase">SUPER</span>
-            </div>
-            <nav class="px-3.5 mt-2 space-y-1 text-[13px]">
-                <div class="px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Dashboard</div>
-                <div class="px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Data Admin Kos</div>
-                <div class="px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Paket Berlangganan</div>
-                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0B0F19] text-white font-semibold">
-                    <span>Verifikasi Pembayaran</span>
-                    <span class="px-1.5 py-0.5 rounded-md bg-[#2563EB] text-white text-[11px] font-bold">4</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Transaksi Langganan</div>
-                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">
-                    <span>Notifikasi</span>
-                    <span class="px-1.5 py-0.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">3</span>
-                </div>
-                <div class="px-3.5 py-2.5 rounded-xl text-slate-600 font-medium">Pengaturan Platform</div>
-            </nav>
-        </div>
-        <div class="p-4 border-t border-slate-100 space-y-3">
-            <div class="flex items-center gap-3 p-1.5">
-                <div class="w-9 h-9 rounded-full bg-[#0B0F19]"></div>
-                <div>
-                    <div class="text-[13px] font-bold text-slate-900">Rafka Julian</div>
-                    <div class="text-[11px] text-slate-500">Admin Super</div>
-                </div>
-            </div>
-            <div class="w-full py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-center text-slate-700 text-[13px] font-semibold">Keluar</div>
-        </div>
-    </aside>
-
-    <div class="flex-1 min-w-0 flex flex-col">
-        <header class="bg-white border-b border-slate-200/80 px-7 py-3.5 flex items-center justify-between">
+<header class="bg-white border-b border-slate-200/80 px-7 py-3.5 flex items-center justify-between">
             <div>
                 <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">DASHBOARD &rsaquo; VERIFIKASI PEMBAYARAN</p>
                 <h1 class="text-[21px] font-bold text-slate-900">Memverifikasi Pembayaran Langganan</h1>
@@ -524,15 +323,9 @@
     </div>
 </div>
 
-{{-- Toast --}}
-<div id="toast-notice" class="fixed bottom-5 right-5 z-[70] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0B0F19] text-white text-[12px] font-semibold shadow-lg">
-    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"/>
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-    </svg>
-    <span id="toast-message">Berhasil.</span>
-</div>
+@endsection
 
+@push('scripts')
 <script>
     const indexUrl = @json(route('admin-super.verifikasi-pembayaran.index'));
 
@@ -617,5 +410,4 @@
         }
     });
 </script>
-</body>
-</html>
+@endpush

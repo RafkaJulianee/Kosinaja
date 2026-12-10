@@ -1,73 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tindak Lanjut Laporan Pengaduan - KosinAja Admin Kos</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-            background-color: #F4F6FA;
-            color: #0F172A;
-            -webkit-font-smoothing: antialiased;
-        }
-    </style>
-</head>
-<body class="min-h-screen bg-[#F4F6FA] text-slate-900 overflow-hidden">
+@extends('layouts.admin-kos')
+@section('title', 'Tindak Lanjut Laporan Pengaduan - KosinAja Admin Kos')
+@section('active_menu', 'pengaduan')
 
-    <!-- Blurred Background (Pengaduan Index Page) -->
-    <div aria-hidden="true" class="min-h-screen flex blur-[3px] opacity-80 pointer-events-none select-none">
-        <!-- Sidebar Backdrop -->
-        <aside class="hidden lg:flex w-[240px] shrink-0 bg-white border-r border-slate-200/80 flex-col justify-between p-4">
-            <div>
-                <div class="flex items-center justify-center gap-2.5 pt-1 pb-4">
-                    <div class="text-[20px] font-bold leading-[1.08] text-slate-900 text-center">Kosin<br>Aja</div>
-                    <span class="px-2.5 py-1 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] text-[11px] font-semibold leading-[1.15] text-center">Admin<br>Kos</span>
-                </div>
-                <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 mb-4">
-                    <p class="text-[13px] font-semibold text-slate-800 truncate">Kos Melati Residence</p>
-                    <span class="text-emerald-600 text-[11px] font-semibold mt-1 inline-block">&bull; Paket Pro &bull; Aktif</span>
-                </div>
-                <nav class="space-y-1 text-[13.5px] font-medium text-slate-600">
-                    <div class="px-3.5 py-2.5 rounded-xl">Dashboard</div>
-                    <div class="px-3.5 py-2.5 rounded-xl">Profil &amp; Fasilitas Kos</div>
-                    <div class="px-3.5 py-2.5 rounded-xl">Data Kamar</div>
-                    <div class="px-3.5 py-2.5 rounded-xl flex justify-between"><span>Booking &amp; Penghuni</span><span class="w-5 h-5 rounded-md bg-blue-50 text-blue-600 text-[11px] flex items-center justify-center">2</span></div>
-                    <div class="px-3.5 py-2.5 rounded-xl">Kontrak Sewa</div>
-                    <div class="px-3.5 py-2.5 rounded-xl flex justify-between"><span>Tagihan &amp; Verifikasi</span><span class="w-5 h-5 rounded-md bg-blue-50 text-blue-600 text-[11px] flex items-center justify-center">3</span></div>
-                    <div class="px-3.5 py-2.5 rounded-xl bg-[#0B1220] text-white flex justify-between"><span>Pengaduan</span><span class="w-5 h-5 rounded-md bg-[#1D5BF5] text-white text-[11px] flex items-center justify-center">2</span></div>
-                    <div class="px-3.5 py-2.5 rounded-xl">Laporan Keuangan</div>
-                    <div class="px-3.5 py-2.5 rounded-xl">Notifikasi</div>
-                </nav>
-            </div>
-            <div class="pt-4 border-t border-slate-200/80">
-                <div class="flex items-center gap-3 mb-3">
-                    <div class="w-9 h-9 rounded-full bg-[#0B1220]"></div>
-                    <div>
-                        <p class="text-[13px] font-semibold text-slate-900">Budi Santoso</p>
-                        <p class="text-[11.5px] text-slate-500">Admin Kos</p>
-                    </div>
-                </div>
-                <div class="w-full py-2 rounded-xl border border-slate-200 text-center text-[13px] font-medium text-slate-700">Keluar</div>
-            </div>
-        </aside>
-
-        <!-- Main Backdrop -->
+@section('content')
+<!-- Main Backdrop -->
         <div class="flex-1 px-6 py-5">
             <div class="flex items-center justify-between mb-5">
                 <div>
@@ -317,9 +253,11 @@
         </svg>
         <span>Status pengaduan berhasil disimpan!</span>
     </div>
+@endsection
 
-    <script>
-        let selectedStatus = 'Diproses';
+@push('scripts')
+<script>
+let selectedStatus = 'Diproses';
 
         const complaintMap = {
             'ADU-2026-014': {
@@ -391,6 +329,5 @@
                 window.location.href = "{{ route('admin.pengaduan.index') }}";
             }, 1000);
         }
-    </script>
-</body>
-</html>
+</script>
+@endpush
