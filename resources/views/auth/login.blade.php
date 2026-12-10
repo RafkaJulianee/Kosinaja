@@ -196,8 +196,29 @@
                 <!-- Feedback Banner (Frontend Preview Notification) -->
                 <div id="loginFeedback" class="mt-4 hidden rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
 
-                <!-- Login Form (Frontend Only) -->
-                <form id="loginForm" class="mt-7 space-y-4" novalidate>
+                <!-- Login Form (Frontend Demo: Penghuni & Admin Kos) -->
+                <form id="loginForm" class="mt-6 space-y-4" novalidate>
+                    <!-- Pilihan Peran Demo -->
+                    <div>
+                        <span class="mb-1.5 block text-xs font-semibold text-navy-900">Masuk Sebagai (Mode Demo)</span>
+                        <div class="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                            <button
+                                type="button"
+                                data-role-tab="penghuni"
+                                class="rounded-lg bg-navy-900 py-2 text-xs font-bold text-white shadow-xs transition"
+                            >
+                                Penghuni Kos
+                            </button>
+                            <button
+                                type="button"
+                                data-role-tab="admin_kos"
+                                class="rounded-lg py-2 text-xs font-semibold text-slate-600 transition hover:text-navy-900"
+                            >
+                                Admin Kos
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Alamat Email -->
                     <div>
                         <label for="emailInput" class="mb-1.5 block text-xs font-semibold text-navy-900">
@@ -404,12 +425,40 @@
                 });
             }
 
-            // 4. Frontend-Only Demo Auth & Redirect ke Portal Penghuni
+            // 4. Frontend-Only Demo Auth & Redirect (Penghuni & Admin Kos)
             const loginForm = document.getElementById('loginForm');
             const feedback = document.getElementById('loginFeedback');
             const rememberCheckbox = document.getElementById('rememberCheckbox');
             const submitLoginText = document.getElementById('submitLoginText');
+            const roleTabs = document.querySelectorAll('[data-role-tab]');
             const urlParams = new URLSearchParams(window.location.search);
+            let selectedRole = 'penghuni';
+
+            function setSelectedRole(role) {
+                selectedRole = role === 'admin_kos' ? 'admin_kos' : 'penghuni';
+                roleTabs.forEach(function (tab) {
+                    const active = tab.getAttribute('data-role-tab') === selectedRole;
+                    tab.className = active
+                        ? 'rounded-lg bg-navy-900 py-2 text-xs font-bold text-white shadow-xs transition'
+                        : 'rounded-lg py-2 text-xs font-semibold text-slate-600 transition hover:text-navy-900';
+                });
+                if (emailInput) {
+                    emailInput.placeholder = selectedRole === 'admin_kos'
+                        ? 'budi.admin@kosinaja.id'
+                        : 'raka.p@gmail.com';
+                }
+            }
+
+            roleTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    setSelectedRole(tab.getAttribute('data-role-tab'));
+                });
+            });
+
+            const requestedRedirect = urlParams.get('redirect') || '';
+            if (urlParams.get('role') === 'admin_kos' || requestedRedirect.startsWith('/admin')) {
+                setSelectedRole('admin_kos');
+            }
 
             function showFeedback(message, type) {
                 if (!feedback) return;
@@ -424,9 +473,11 @@
             }
 
             if (urlParams.get('need_login') === '1') {
-                showFeedback('Silakan masuk terlebih dahulu untuk mengakses Portal Penghuni.', 'info');
+                const labelPortal = selectedRole === 'admin_kos' ? 'Dashboard Admin Kos' : 'Portal Penghuni';
+                showFeedback('Silakan masuk terlebih dahulu untuk mengakses ' + labelPortal + '.', 'info');
             } else if (urlParams.get('logout') === '1') {
-                showFeedback('Anda telah keluar dari Portal Penghuni.', 'success');
+                const labelLogout = urlParams.get('role') === 'admin_kos' ? 'Dashboard Admin Kos' : 'Portal Penghuni';
+                showFeedback('Anda telah keluar dari ' + labelLogout + '.', 'success');
             }
 
             if (loginForm) {
@@ -446,27 +497,31 @@
                         return;
                     }
 
+                    const isAdminRole = selectedRole === 'admin_kos';
+                    const storageKey = isAdminRole ? 'kosinaja_demo_admin_kos' : 'kosinaja_demo_penghuni';
                     const demoPayload = JSON.stringify({
-                        role: 'penghuni',
+                        role: selectedRole,
                         email: email,
-                        name: 'Raka Pratama',
+                        name: isAdminRole ? 'Budi Santoso' : 'Raka Pratama',
                         loginAt: Date.now()
                     });
 
-                    sessionStorage.setItem('kosinaja_demo_penghuni', demoPayload);
+                    sessionStorage.setItem(storageKey, demoPayload);
                     if (rememberCheckbox && rememberCheckbox.checked) {
-                        localStorage.setItem('kosinaja_demo_penghuni', demoPayload);
+                        localStorage.setItem(storageKey, demoPayload);
                     } else {
-                        localStorage.removeItem('kosinaja_demo_penghuni');
+                        localStorage.removeItem(storageKey);
                     }
 
-                    if (submitLoginText) submitLoginText.textContent = 'Memproses...';
-                    showFeedback('Berhasil masuk! Mengalihkan ke Portal Penghuni...', 'success');
-
-                    const requestedRedirect = urlParams.get('redirect') || '';
-                    const safeDestination = requestedRedirect.startsWith('/penghuni')
+                    const defaultTarget = isAdminRole ? '/admin-kos/dashboard' : '/penghuni/beranda';
+                    const validPrefix = isAdminRole ? '/admin-kos' : '/penghuni';
+                    const safeDestination = requestedRedirect.startsWith(validPrefix)
                         ? requestedRedirect
-                        : '/penghuni/beranda';
+                        : defaultTarget;
+
+                    const portalName = isAdminRole ? 'Dashboard Admin Kos' : 'Portal Penghuni';
+                    if (submitLoginText) submitLoginText.textContent = 'Memproses...';
+                    showFeedback('Berhasil masuk! Mengalihkan ke ' + portalName + '...', 'success');
 
                     setTimeout(function () {
                         document.body.classList.add('page-leaving');
