@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\AdminKos;
+use App\Models\AdminSuper;
+use App\Models\Penghuni;
 use App\Models\User;
 
 return [
@@ -42,6 +45,18 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'admin_super' => [
+            'driver' => 'session',
+            'provider' => 'admin_supers',
+        ],
+        'admin_kos' => [
+            'driver' => 'session',
+            'provider' => 'admin_kos',
+        ],
+        'penghuni' => [
+            'driver' => 'session',
+            'provider' => 'penghunis',
+        ],
     ],
 
     /*
@@ -65,6 +80,18 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+        'admin_supers' => [
+            'driver' => 'eloquent',
+            'model' => AdminSuper::class,
+        ],
+        'admin_kos' => [
+            'driver' => 'eloquent',
+            'model' => AdminKos::class,
+        ],
+        'penghunis' => [
+            'driver' => 'eloquent',
+            'model' => Penghuni::class,
         ],
 
         // 'users' => [

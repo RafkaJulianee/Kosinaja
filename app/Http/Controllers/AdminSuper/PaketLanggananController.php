@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Http\Controllers\AdminSuper;
+
+use App\Http\Controllers\Controller;
+use App\Models\PaketLangganan;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class PaketLanggananController extends Controller
+{
+    public function index(): View
+    {
+        $paketList = PaketLangganan::withCount('langganan')->orderBy('harga')->paginate(15);
+
+        return view('admin-super.paket-langganan.index', compact('paketList'));
+    }
+
+    public function create(): View
+    {
+        return view('admin-super.paket-langganan.create');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_paket' => ['required', 'string', 'max:100'],
+            'harga' => ['required', 'numeric', 'min:0'],
+            'batas_kamar' => ['required', 'integer', 'min:1'],
+            'durasi' => ['required', 'integer', 'min:1'],
+            'fitur' => ['nullable', 'string'],
+        ]);
+
+        PaketLangganan::create($validated);
+
+        return redirect()->route('admin-super.paket-langganan.index')
+            ->with('success', 'Paket langganan berhasil ditambahkan.');
+    }
+
+    public function edit(PaketLangganan $paketLangganan): View
+    {
+        return view('admin-super.paket-langganan.edit', compact('paketLangganan'));
+    }
+
+    public function update(Request $request, PaketLangganan $paketLangganan): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_paket' => ['required', 'string', 'max:100'],
+            'harga' => ['required', 'numeric', 'min:0'],
+            'batas_kamar' => ['required', 'integer', 'min:1'],
+            'durasi' => ['required', 'integer', 'min:1'],
+            'fitur' => ['nullable', 'string'],
+        ]);
+
+        $paketLangganan->update($validated);
+
+        return redirect()->route('admin-super.paket-langganan.index')
+            ->with('success', 'Paket langganan berhasil diperbarui.');
+    }
+
+    public function destroy(PaketLangganan $paketLangganan): RedirectResponse
+    {
+        if ($paketLangganan->langganan()->exists()) {
+            return back()->with('error', 'Paket tidak dapat dihapus karena sedang digunakan oleh langganan.');
+        }
+
+        $paketLangganan->delete();
+
+        return redirect()->route('admin-super.paket-langganan.index')
+            ->with('success', 'Paket langganan berhasil dihapus.');
+    }
+}

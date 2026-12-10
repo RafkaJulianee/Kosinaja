@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers\AdminSuper;
+
+use App\Http\Controllers\Controller;
+use App\Models\AdminKos;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class AdminKosController extends Controller
+{
+
+    public function index(Request $request): View
+    {
+        $query = AdminKos::withCount('kos')->with(['langganan' => function ($q) {
+            $q->latest()->with('paket');
+        }]);
+
+        if ($request->filled('status_akun')) {
+            $query->where('status_akun', $request->string('status_akun'));
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->string('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $adminKosList = $query->latest()->paginate(15);
+
+        return view('admin-super.admin-kos.index', compact('adminKosList'));
+    }
+
+    public function show(AdminKos $adminKos): View
+    {
+        $adminKos->load(['kos.kamar', 'langganan.paket', 'langganan.pembayaranLangganan']);
+
+        return view('admin-super.admin-kos.show', compact('adminKos'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:100', 'unique:tb_admin_kos,email'],
+            'password' => ['required', 'string', 'min:8'],
+            'no_hp' => ['nullable', 'string', 'max:20'],
+            'status_akun' => ['required', 'in:pending,aktif,nonaktif'],
+        ]);
+
+        AdminKos::create($validated);
+
+        return redirect()->route('admin-super.admin-kos.index')
+            ->with('success', 'Data Admin Kos berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, AdminKos $adminKos): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:100', "unique:tb_admin_kos,email,{$adminKos->id_admin_kos},id_admin_kos"],
+            'no_hp' => ['nullable', 'string', 'max:20'],
+            'status_akun' => ['required', 'in:pending,aktif,nonaktif'],
+            'password' => ['nullable', 'string', 'min:8'],
+        ]);
+
+        if (empty($validated['password'])) {
+            unset($validated['password']);
+        }
+
+        $adminKos->update($validated);
+
+        return redirect()->route('admin-super.admin-kos.show', $adminKos)
+            ->with('success', 'Data Admin Kos berhasil diperbarui.');
+    }
+
+    public function updateStatus(Request $request, AdminKos $adminKos): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status_akun' => ['required', 'in:pending,aktif,nonaktif'],
+        ]);
+
+        $adminKos->update($validated);
+
+        return back()->with('success', 'Status akun Admin Kos berhasil diperbarui.');
+    }
+
+    public function destroy(AdminKos $adminKos): RedirectResponse
+    {
+        $adminKos->delete();
+
+        return redirect()->route('admin-super.admin-kos.index')
+            ->with('success', 'Data Admin Kos berhasil dihapus.');
+    }
+}

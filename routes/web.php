@@ -2,70 +2,22 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('penghuni.beranda');
-})->name('penghuni.beranda');
+// Landing Page & Login
+Route::view('/', 'public.landing')->name('public.landing');
+Route::view('/login', 'auth.login')->name('login');
 
-Route::get('/beranda', function () {
-    return view('penghuni.beranda');
-});
+// Portal Penghuni
+Route::redirect('/penghuni', '/penghuni/beranda');
 
-Route::get('/penghuni/beranda', function () {
-    return view('penghuni.beranda');
-});
-
-Route::get('/informasi-kamar', function () {
-    return view('penghuni.informasi-kamar');
-})->name('penghuni.informasi-kamar');
-
-Route::get('/penghuni/informasi-kamar', function () {
-    return view('penghuni.informasi-kamar');
-});
-
-Route::get('/kontrak-sewa', function () {
-    return view('penghuni.kontrak-sewa');
-})->name('penghuni.kontrak-sewa');
-
-Route::get('/penghuni/kontrak-sewa', function () {
-    return view('penghuni.kontrak-sewa');
-});
-
-Route::get('/tagihan-sewa', function () {
-    return view('penghuni.tagihan-sewa');
-})->name('penghuni.tagihan-sewa');
-
-Route::get('/penghuni/tagihan-sewa', function () {
-    return view('penghuni.tagihan-sewa');
-});
-
-Route::get('/riwayat-pembayaran', function () {
-    return view('penghuni.riwayat-pembayaran');
-})->name('penghuni.riwayat-pembayaran');
-
-Route::get('/penghuni/riwayat-pembayaran', function () {
-    return view('penghuni.riwayat-pembayaran');
-});
-
-Route::get('/profil', function () {
-    return view('penghuni.profil');
-})->name('penghuni.profil');
-
-Route::get('/penghuni/profil', function () {
-    return view('penghuni.profil');
-});
-
-Route::get('/pengaduan', function () {
-    return view('penghuni.pengaduan.index');
-})->name('penghuni.pengaduan');
-
-Route::get('/penghuni/pengaduan', function () {
-    return view('penghuni.pengaduan.index');
-});
-
-Route::get('/notifikasi', function () {
-    return view('penghuni.notifikasi');
-})->name('penghuni.notifikasi');
-
-Route::get('/penghuni/notifikasi', function () {
-    return view('penghuni.notifikasi');
-});
+Route::prefix('penghuni')
+    ->name('penghuni.')
+    ->group(function () {
+        Route::view('/beranda', 'penghuni.beranda')->name('beranda');
+        Route::view('/informasi-kamar', 'penghuni.informasi-kamar')->name('informasi-kamar');
+        Route::view('/kontrak-sewa', 'penghuni.kontrak-sewa')->name('kontrak-sewa');
+        Route::view('/tagihan-sewa', 'penghuni.tagihan-sewa')->name('tagihan-sewa');
+        Route::view('/riwayat-pembayaran', 'penghuni.riwayat-pembayaran')->name('riwayat-pembayaran');
+        Route::view('/pengaduan', 'penghuni.pengaduan.index')->name('pengaduan');
+        Route::view('/notifikasi', 'penghuni.notifikasi')->name('notifikasi');
+        Route::view('/profil', 'penghuni.profil')->name('profil');
+    });
