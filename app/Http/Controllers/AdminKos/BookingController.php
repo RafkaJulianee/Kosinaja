@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Http\Controllers\AdminKos;
+
+use App\Http\Controllers\Controller;
+use App\Models\Booking;
+use App\Models\KontrakSewa;
+use App\Models\Notifikasi;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class BookingController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $adminKosId = Auth::guard('admin_kos')->id();
+
+        $query = Booking::with(['kamar.kos', 'penghuni', 'kontrakSewa'])
+            ->whereHas('kamar.kos', fn ($q) => $q->where('id_admin_kos', $adminKosId));
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status'));
+        }
+
+        $bookingList = $query->latest('tanggal_booking')->paginate(15);
+
+        return view('admin-kos.booking.index', compact('bookingList'));
+    }
+
+    public function show(Booking $booking): View
+    {
+        $this->authorizeOwner($booking);
+        $booking->load(['kamar.kos', 'penghuni', 'kontrakSewa']);
+
+        return view('admin-kos.booking.show', compact('booking'));
+    }
+
+    public function setujui(Request $request, Booking $booking): RedirectResponse
+    {
+        $this->authorizeOwner($booking);
+
+        $validated = $request->validate([
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_berakhir' => ['nullable', 'date', 'after:tanggal_mulai'],
+            'total_harga' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $adminKosId = Auth::guard('admin_kos')->id();
+
+        DB::transaction(function () use ($validated, $booking, $adminKosId) {
+            $booking->update(['status' => 'disetujui']);
+            $booking->penghuni->update(['status_akun' => 'aktif']);
+            $booking->kamar->update(['status' => 'terisi']);
+
+            $tanggalMulai = $validated['tanggal_mulai'] ?? $booking->tanggal_masuk->toDateString();
+            $tanggalBerakhir = $validated['tanggal_berakhir'] ?? $booking->tanggal_masuk->copy()->addMonth()->toDateString();
+            $totalHarga = $validated['total_harga'] ?? $booking->kamar->harga;
+
+            KontrakSewa::create([
+                'id_booking' => $booking->id_booking,
+                'tanggal_mulai' => $tanggalMulai,
+                'tanggal_berakhir' => $tanggalBerakhir,
+                'total_harga' => $totalHarga,
+                'status' => 'aktif',
+            ]);
+
+            Notifikasi::create([
+                'id_admin_kos' => $adminKosId,
+                'id_penghuni' => $booking->id_penghuni,
+                'judul' => 'Booking Kamar Disetujui',
+                'pesan' => "Booking Anda untuk kamar {$booking->kamar->nama_kamar} telah disetujui. Akun Anda kini aktif dan kontrak sewa telah dibuat.",
+                'tanggal' => now(),
+                'status' => 'belum_dibaca',
+            ]);
+        });
+
+        return redirect()->route('admin-kos.booking.index')
+            ->with('success', 'Booking disetujui, akun penghuni diaktifkan, dan kontrak sewa berhasil dibuat.');
+    }
+
+    public function tolak(Request $request, Booking $booking): RedirectResponse
+    {
+        $this->authorizeOwner($booking);
+
+        $validated = $request->validate([
+            'alasan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $adminKosId = Auth::guard('admin_kos')->id();
+
+        DB::transaction(function () use ($validated, $booking, $adminKosId) {
+            $booking->update(['status' => 'ditolak']);
+
+            $alasan = $validated['alasan'] ?? 'Silakan hubungi pemilik kos untuk informasi lebih lanjut.';
+
+            Notifikasi::create([
+                'id_admin_kos' => $adminKosId,
+                'id_penghuni' => $booking->id_penghuni,
+                'judul' => 'Booking Kamar Ditolak',
+                'pesan' => "Mohon maaf, booking Anda untuk kamar {$booking->kamar->nama_kamar} ditolak. {$alasan}",
+                'tanggal' => now(),
+                'status' => 'belum_dibaca',
+            ]);
+        });
+
+        return redirect()->route('admin-kos.booking.index')
+            ->with('success', 'Booking telah ditolak.');
+    }
+
+    private function authorizeOwner(Booking $booking): void
+    {
+        abort_if($booking->kamar->kos->id_admin_kos !== Auth::guard('admin_kos')->id(), 403);
+    }
+}
