@@ -167,7 +167,7 @@
                     <span>Kembali ke Beranda</span>
                 </a>
 
-                <a href="/registrasi-mitra" data-nav-link class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-navy-900 shadow-xs transition hover:border-slate-300 hover:bg-slate-50">
+                <a href="/#paket-pemilik" data-nav-link class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-navy-900 shadow-xs transition hover:border-slate-300 hover:bg-slate-50">
                     <svg class="h-3.5 w-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 9.5L12 4l9 5.5M5 10.5V19a1 1 0 001 1h12a1 1 0 001-1v-8.5M9 20v-5h6v5" />
                     </svg>
@@ -259,7 +259,7 @@
                     <!-- Ingat Saya & Lupa Kata Sandi -->
                     <div class="flex items-center justify-between pt-0.5">
                         <label for="rememberCheckbox" class="inline-flex items-center gap-2.5 select-none">
-                            <input id="rememberCheckbox" name="remember" type="checkbox" checked class="custom-checkbox">
+                            <input id="rememberCheckbox" name="remember" type="checkbox" class="custom-checkbox">
                             <span class="text-xs font-medium text-slate-600">Ingat saya</span>
                         </label>
 
@@ -290,7 +290,7 @@
                         Booking Kamar (Penghuni)
                     </a>
                     <span class="mx-1 text-slate-300">&bull;</span>
-                    <a href="/registrasi-mitra" data-nav-link class="font-bold text-navy-900 transition hover:text-brand-600">
+                    <a href="/#paket-pemilik" data-nav-link class="font-bold text-navy-900 transition hover:text-brand-600">
                         Daftar Pemilik Kos
                     </a>
                 </div>
@@ -404,18 +404,29 @@
                 });
             }
 
-            // 4. Frontend-Only Form Validation & Preview Feedback
+            // 4. Frontend-Only Demo Auth & Redirect ke Portal Penghuni
             const loginForm = document.getElementById('loginForm');
             const feedback = document.getElementById('loginFeedback');
+            const rememberCheckbox = document.getElementById('rememberCheckbox');
+            const submitLoginText = document.getElementById('submitLoginText');
+            const urlParams = new URLSearchParams(window.location.search);
 
-            function showFeedback(message, isError) {
+            function showFeedback(message, type) {
                 if (!feedback) return;
                 feedback.textContent = message;
-                feedback.className = 'mt-4 rounded-xl border px-3.5 py-2.5 text-xs font-medium ' + (
-                    isError
-                        ? 'border-rose-200 bg-rose-50 text-rose-700'
-                        : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                );
+                let colorClass = 'border-emerald-200 bg-emerald-50 text-emerald-700';
+                if (type === 'error') {
+                    colorClass = 'border-rose-200 bg-rose-50 text-rose-700';
+                } else if (type === 'info') {
+                    colorClass = 'border-amber-200 bg-amber-50 text-amber-800';
+                }
+                feedback.className = 'mt-4 rounded-xl border px-3.5 py-2.5 text-xs font-medium ' + colorClass;
+            }
+
+            if (urlParams.get('need_login') === '1') {
+                showFeedback('Silakan masuk terlebih dahulu untuk mengakses Portal Penghuni.', 'info');
+            } else if (urlParams.get('logout') === '1') {
+                showFeedback('Anda telah keluar dari Portal Penghuni.', 'success');
             }
 
             if (loginForm) {
@@ -425,17 +436,44 @@
                     const password = passwordInput.value || '';
 
                     if (!emailRegex.test(email)) {
-                        showFeedback('Silakan masukkan alamat email yang valid.', true);
+                        showFeedback('Silakan masukkan alamat email yang valid.', 'error');
                         emailInput.focus();
                         return;
                     }
                     if (password.length < 4) {
-                        showFeedback('Kata sandi wajib diisi.', true);
+                        showFeedback('Kata sandi wajib diisi (minimal 4 karakter).', 'error');
                         passwordInput.focus();
                         return;
                     }
 
-                    showFeedback('Tampilan frontend siap. Integrasi autentikasi backend akan dihubungkan pada tahap berikutnya.', false);
+                    const demoPayload = JSON.stringify({
+                        role: 'penghuni',
+                        email: email,
+                        name: 'Raka Pratama',
+                        loginAt: Date.now()
+                    });
+
+                    sessionStorage.setItem('kosinaja_demo_penghuni', demoPayload);
+                    if (rememberCheckbox && rememberCheckbox.checked) {
+                        localStorage.setItem('kosinaja_demo_penghuni', demoPayload);
+                    } else {
+                        localStorage.removeItem('kosinaja_demo_penghuni');
+                    }
+
+                    if (submitLoginText) submitLoginText.textContent = 'Memproses...';
+                    showFeedback('Berhasil masuk! Mengalihkan ke Portal Penghuni...', 'success');
+
+                    const requestedRedirect = urlParams.get('redirect') || '';
+                    const safeDestination = requestedRedirect.startsWith('/penghuni')
+                        ? requestedRedirect
+                        : '/penghuni/beranda';
+
+                    setTimeout(function () {
+                        document.body.classList.add('page-leaving');
+                        setTimeout(function () {
+                            window.location.href = safeDestination;
+                        }, 160);
+                    }, 280);
                 });
             }
 
@@ -522,7 +560,7 @@
                 forgotForm.addEventListener('submit', function (e) {
                     e.preventDefault();
                     hideForgot();
-                    showFeedback('Tautan pemulihan kata sandi (simulasi frontend) telah dikirim ke email Anda.', false);
+                    showFeedback('Tautan pemulihan kata sandi (simulasi demo) telah dikirim ke email Anda.', 'success');
                 });
             }
             document.addEventListener('keydown', function (e) {

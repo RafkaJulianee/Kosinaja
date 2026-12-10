@@ -1,12 +1,34 @@
+<script>
+    (function () {
+        var hasDemoAuth = sessionStorage.getItem('kosinaja_demo_penghuni') || localStorage.getItem('kosinaja_demo_penghuni');
+        if (!hasDemoAuth) {
+            document.documentElement.style.visibility = 'hidden';
+            var currentPath = window.location.pathname || '/penghuni/beranda';
+            window.location.replace('/login?need_login=1&redirect=' + encodeURIComponent(currentPath));
+        }
+    })();
+
+    function demoLogoutPenghuni() {
+        sessionStorage.removeItem('kosinaja_demo_penghuni');
+        localStorage.removeItem('kosinaja_demo_penghuni');
+        if (typeof showToast === 'function') {
+            showToast('Keluar dari Portal Penghuni...');
+        }
+        setTimeout(function () {
+            window.location.replace('/login?logout=1');
+        }, 300);
+    }
+</script>
+
 <div id="mobileBackdrop" class="mobile-backdrop" onclick="toggleSidebar(false)"></div>
 
 <aside id="sidebar" class="sidebar">
     <div>
         <!-- Brand Header -->
-        <div class="sidebar-brand">
+        <a href="/" class="sidebar-brand" title="Kembali ke Landing Page">
             <div class="brand-text">Kosin<br>Aja</div>
             <div class="brand-pill">Portal<br>Penghuni</div>
-        </div>
+        </a>
 
         <!-- Room Info Box -->
         <a href="{{ route('penghuni.informasi-kamar') }}" class="room-mini-card" title="Lihat Informasi Kamar">
@@ -110,7 +132,7 @@
             </div>
         </a>
 
-        <button type="button" class="btn-keluar" onclick="showToast('Simulasi keluar dari Portal Penghuni')">
+        <button type="button" class="btn-keluar" onclick="demoLogoutPenghuni()">
             <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
             </svg>

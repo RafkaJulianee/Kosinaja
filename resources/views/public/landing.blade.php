@@ -926,7 +926,7 @@
                                 </ul>
                             </div>
 
-                            <a href="/registrasi-mitra" data-page-transition class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-navy-900 py-3 px-5 text-xs font-bold text-white transition hover:bg-slate-800">
+                            <a href="/login" data-page-transition class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-navy-900 py-3 px-5 text-xs font-bold text-white transition hover:bg-slate-800">
                                 <span>Pilih Paket Starter</span>
                                 <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-white">
                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
@@ -984,7 +984,7 @@
                                 </ul>
                             </div>
 
-                            <a href="/registrasi-mitra" data-page-transition class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-navy-900 py-3 px-5 text-xs font-bold text-white shadow-soft transition hover:bg-slate-800">
+                            <a href="/login" data-page-transition class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-navy-900 py-3 px-5 text-xs font-bold text-white shadow-soft transition hover:bg-slate-800">
                                 <span>Coba Gratis 14 Hari</span>
                                 <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-white">
                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
@@ -1036,7 +1036,7 @@
                                 </ul>
                             </div>
 
-                            <a href="/registrasi-mitra" data-page-transition class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-navy-900 py-3 px-5 text-xs font-bold text-white transition hover:bg-slate-800">
+                            <a href="/login" data-page-transition class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-navy-900 py-3 px-5 text-xs font-bold text-white transition hover:bg-slate-800">
                                 <span>Hubungi Tim Sales</span>
                                 <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-white">
                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
@@ -1084,7 +1084,7 @@
                             Untuk Pemilik Kos
                         </h3>
                         <ul class="mt-4 space-y-2.5 text-xs text-slate-400">
-                            <li><a href="/registrasi-mitra" data-page-transition class="transition hover:text-white">Daftarkan Properti</a></li>
+                            <li><a href="/login" data-page-transition class="transition hover:text-white">Daftarkan Properti</a></li>
                             <li><a href="#keunggulan" data-section-link="keunggulan" class="transition hover:text-white">Fitur Kelola Kos</a></li>
                             <li><a href="#paket-pemilik" data-section-link="paket-pemilik" class="transition hover:text-white">Paket Langganan</a></li>
                         </ul>
