@@ -13,7 +13,7 @@ Route::redirect('/admin', '/admin-kos/dashboard');
 
 Route::prefix('admin-kos')
     ->name('admin.')
-    ->middleware('demo.role:admin_kos')
+    ->middleware('role:admin_kos')
     ->group(function () {
         Route::view('/dashboard', 'admin-kos.dashboard')->name('dashboard');
         Route::view('/profil', 'admin-kos.profil')->name('profil');

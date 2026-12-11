@@ -12,7 +12,7 @@ Route::redirect('/penghuni', '/penghuni/beranda');
 
 Route::prefix('penghuni')
     ->name('penghuni.')
-    ->middleware('demo.role:penghuni')
+    ->middleware('role:penghuni')
     ->group(function () {
         Route::view('/beranda', 'penghuni.beranda')->name('beranda');
         Route::view('/informasi-kamar', 'penghuni.informasi-kamar')->name('informasi-kamar');

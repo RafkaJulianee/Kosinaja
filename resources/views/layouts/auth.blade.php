@@ -43,8 +43,6 @@
 
     @yield('content')
 
-    <script src="{{ asset('js/demo-auth.js') }}"></script>
-    <script src="{{ asset('js/login.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

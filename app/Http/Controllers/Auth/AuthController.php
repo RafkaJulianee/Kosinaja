@@ -44,7 +44,7 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin-kos.dashboard'));
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         $penghuni = Penghuni::where('email', $credentials['email'])->first();

@@ -97,24 +97,17 @@
                 </p>
 
                 <!-- Feedback Banner -->
-                <div id="loginFeedback" class="mt-4 hidden rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
-
-                <!-- Login Form (Demo Mode: Penghuni, Admin Kos & Admin Super) -->
-                <form id="loginForm" class="mt-6 space-y-4" novalidate>
-                    <div>
-                        <span class="mb-1.5 block text-xs font-semibold text-navy-900">Masuk Sebagai (Mode Demo)</span>
-                        <div class="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-                            <button type="button" data-role-tab="penghuni" class="rounded-lg bg-navy-900 py-2 text-[11.5px] font-bold text-white shadow-xs transition">
-                                Penghuni
-                            </button>
-                            <button type="button" data-role-tab="admin_kos" class="rounded-lg py-2 text-[11.5px] font-semibold text-slate-600 transition hover:text-navy-900">
-                                Admin Kos
-                            </button>
-                            <button type="button" data-role-tab="admin_super" class="rounded-lg py-2 text-[11.5px] font-semibold text-slate-600 transition hover:text-navy-900">
-                                Admin Super
-                            </button>
-                        </div>
+                @if ($errors->any())
+                    <div id="loginFeedback" class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                        {{ $errors->first() }}
                     </div>
+                @else
+                    <div id="loginFeedback" class="mt-4 hidden rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
+                @endif
+
+                <!-- Login Form -->
+                <form id="loginForm" method="POST" action="{{ route('login.submit') }}" class="mt-6 space-y-4">
+                    @csrf
 
                     <!-- Alamat Email -->
                     <div>
@@ -127,7 +120,8 @@
                                 name="email"
                                 type="email"
                                 autocomplete="email"
-                                placeholder="raka.p@gmail.com"
+                                value="{{ old('email') }}"
+                                placeholder="penghuni@gmail.com"
                                 required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-10 text-[13.5px] font-medium text-navy-900 placeholder-slate-400 transition focus:border-navy-900 focus:bg-white focus:outline-none"
                             >

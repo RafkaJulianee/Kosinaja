@@ -2,9 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\AdminKos;
+use App\Models\AdminSuper;
+use App\Models\Penghuni;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +18,30 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        AdminSuper::updateOrCreate(
+            ['email' => 'admin-super@gmail.com'],
+            [
+                'nama' => 'Admin Super',
+                'password' => Hash::make('123456'),
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        AdminKos::updateOrCreate(
+            ['email' => 'admin-kos@gmail.com'],
+            [
+                'nama' => 'Admin Kos',
+                'password' => Hash::make('123456'),
+                'status_akun' => 'aktif',
+            ]
+        );
+
+        Penghuni::updateOrCreate(
+            ['email' => 'penghuni@gmail.com'],
+            [
+                'nama' => 'Penghuni Kos',
+                'password' => Hash::make('123456'),
+                'status_akun' => 'aktif',
+            ]
+        );
     }
 }

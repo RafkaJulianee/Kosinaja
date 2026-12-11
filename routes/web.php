@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -9,7 +10,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::view('/', 'public.landing')->name('public.landing');
-Route::view('/login', 'auth.login')->name('login');
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/registrasi-mitra', function () {
     $path = resource_path('views/public/registrasi-mitra.blade.php');

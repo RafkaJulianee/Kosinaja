@@ -12,7 +12,7 @@ Route::redirect('/admin-super', '/admin-super/dashboard');
 
 Route::prefix('admin-super')
     ->name('admin-super.')
-    ->middleware('demo.role:admin_super')
+    ->middleware('role:admin_super')
     ->group(function () {
         Route::view('/dashboard', 'admin-super.dashboard')->name('dashboard');
 
