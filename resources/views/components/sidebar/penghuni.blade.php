@@ -5,9 +5,9 @@
 <aside id="sidebar" class="sidebar">
     <div>
         <!-- Brand Header -->
-        <a href="{{ route('public.landing') }}" class="sidebar-brand" title="Kembali ke Landing Page">
-            <div class="brand-text">Kosin<br>Aja</div>
-            <div class="brand-pill">Portal<br>Penghuni</div>
+        <a href="{{ route('public.landing') }}" class="sidebar-brand" style="justify-content:flex-start;gap:10px;padding:4px 6px 16px;" title="Kembali ke Landing Page">
+            <img src="{{ asset('images/Logo/remove bg/Logo Doang hitam.png') }}" alt="Kosin Aja" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;">
+            <div class="brand-text" style="font-size:18px;line-height:1.1;">Kosin<br>Aja</div>
         </a>
 
         <!-- Room Info Box -->

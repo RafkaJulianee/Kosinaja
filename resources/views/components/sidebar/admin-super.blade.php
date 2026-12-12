@@ -12,13 +12,10 @@
     <div>
         <div class="px-5 pt-5 pb-4 flex items-center justify-between">
             <a href="{{ route('admin-super.dashboard') }}" class="flex items-center gap-2.5 group">
-                <div class="text-[20px] font-extrabold tracking-tight text-slate-900 leading-[1.05]">
+                <img src="{{ asset('images/Logo/remove bg/Logo Doang hitam.png') }}" alt="Kosin Aja" class="w-12 h-12 object-contain shrink-0">
+                <div class="text-[18px] font-extrabold tracking-tight text-slate-900 leading-[1.1]">
                     Kosin<br>Aja
                 </div>
-                <span class="inline-flex flex-col items-center justify-center rounded-lg bg-[#EEF4FF] text-[#2563EB] px-2.5 py-1 text-[10px] font-extrabold tracking-wider leading-[1.15] uppercase">
-                    <span>ADMIN</span>
-                    <span>SUPER</span>
-                </span>
             </a>
             <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Tutup Menu">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>

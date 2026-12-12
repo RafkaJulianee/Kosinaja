@@ -10,13 +10,11 @@
 
 <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[240px] shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
     <div class="p-4 overflow-y-auto">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center gap-2.5 pt-1 pb-4">
-            <div class="text-[20px] font-bold leading-[1.08] tracking-tight text-slate-900 text-center">
+        <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-start gap-2.5 px-1.5 pt-1 pb-4">
+            <img src="{{ asset('images/Logo/remove bg/Logo Doang hitam.png') }}" alt="Kosin Aja" class="w-12 h-12 object-contain shrink-0">
+            <div class="text-[18px] font-extrabold leading-[1.1] tracking-tight text-slate-900">
                 Kosin<br>Aja
             </div>
-            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] text-[11px] font-semibold leading-[1.15] text-center">
-                Admin<br>Kos
-            </span>
         </a>
 
         <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 mb-4">
