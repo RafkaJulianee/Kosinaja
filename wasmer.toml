@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Aplikasi KosinAja Laravel"
 
 [dependencies]
-"php/php" = "^8.5"
+"php/php" = "^8.3"
 
 [fs]
 "/app" = "."
