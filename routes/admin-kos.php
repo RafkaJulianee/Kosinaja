@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\AdminKos\BookingController;
+use App\Http\Controllers\AdminKos\KamarController;
+use App\Http\Controllers\AdminKos\ProfilController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,11 +19,13 @@ Route::prefix('admin-kos')
     ->middleware('role:admin_kos')
     ->group(function () {
         Route::view('/dashboard', 'admin-kos.dashboard')->name('dashboard');
-        Route::view('/profil', 'admin-kos.profil')->name('profil');
-        Route::view('/kamar', 'admin-kos.kamar.index')->name('kamar.index');
+        Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+        Route::match(['put', 'post'], '/profil', [ProfilController::class, 'update'])->name('profil.update');
+        Route::resource('kamar', KamarController::class)->except(['show']);
 
-        Route::view('/booking', 'admin-kos.booking.index')->name('booking.index');
-        Route::view('/booking/detail', 'admin-kos.booking.show')->name('booking.show');
+        Route::get('/booking', [BookingController::class, 'index'])->name('booking.index');
+        Route::post('/booking/{booking}/setujui', [BookingController::class, 'setujui'])->name('booking.setujui');
+        Route::post('/booking/{booking}/tolak', [BookingController::class, 'tolak'])->name('booking.tolak');
 
         Route::view('/kontrak', 'admin-kos.kontrak.index')->name('kontrak.index');
 

@@ -1275,6 +1275,15 @@
 @endpush
 
 @section('content')
+@php
+    $pUser = $penghuni ?? \Illuminate\Support\Facades\Auth::guard('penghuni')->user();
+    $pNama = $pUser?->nama ?? 'Penghuni Kos';
+    $pKamar = $kontrakAktif?->booking?->kamar;
+    $pKos = $pKamar?->kos;
+    $pNamaKos = $pKos?->nama_kos ?? 'Belum Ada Kos Aktif';
+    $pNamaKamar = $pKamar?->nama_kamar ?? 'Belum Ada Kamar';
+    $pKamarHarga = $pKamar ? (int) $pKamar->harga : 0;
+@endphp
         <!-- TOP HEADER -->
         <header class="topbar">
             <div class="topbar-left">
@@ -1284,8 +1293,8 @@
                     </svg>
                 </button>
                 <div>
-                    <div class="topbar-eyebrow">PORTAL PENGHUNI • KOS MELATI RESIDENCE</div>
-                    <h1 class="topbar-title">Selamat Datang, Raka Pratama</h1>
+                    <div class="topbar-eyebrow">PORTAL PENGHUNI &bull; {{ strtoupper($pNamaKos) }}</div>
+                    <h1 class="topbar-title">Selamat Datang, {{ $pNama }}</h1>
                 </div>
             </div>
 
@@ -1347,7 +1356,7 @@
                         </span>
                     </div>
 
-                    <div class="stat-value">Kamar B-11</div>
+                    <div class="stat-value">{{ $pNamaKamar }}</div>
 
                     <div class="chip-active-green">
                         <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -1385,7 +1394,7 @@
                         <div class="card-head">
                             <div>
                                 <h2 class="card-title">Status Pengajuan Sewa & Kontrak Digital</h2>
-                                <p class="card-subtitle">Progres administrasi sewa kamar di Kos Melati Residence</p>
+                                <p class="card-subtitle">Progres administrasi sewa kamar di {{ $pNamaKos }}</p>
                             </div>
                             <span class="badge-verified">
                                 <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -1479,7 +1488,7 @@
                                 </div>
                                 <div>
                                     <div class="contact-label">LOKASI PROPERTI</div>
-                                    <div class="contact-value">Kos Melati Residence (Kawali)</div>
+                                    <div class="contact-value">{{ $pNamaKos }} (Kawali)</div>
                                 </div>
                             </div>
 
@@ -1610,7 +1619,7 @@
                     <!-- Left QRIS Panel -->
                     <div class="qris-panel">
                         <span class="qris-pill">QRIS DANA</span>
-                        <div class="qris-merchant">Kos Melati Residence</div>
+                        <div class="qris-merchant">{{ $pNamaKos }}</div>
                         <div class="qris-code-wrap">
                             <!-- Crisp SVG QR Code Preview -->
                             <svg width="146" height="146" viewBox="0 0 29 29" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
@@ -1650,7 +1659,7 @@
                             </div>
                             <div class="summary-row">
                                 <span class="summary-key">Nama penghuni</span>
-                                <span class="summary-val">Raka Pratama</span>
+                                <span class="summary-val">{{ $pNama }}</span>
                             </div>
                             <div class="summary-row">
                                 <span class="summary-key">Kamar / kontrak</span>
@@ -1699,7 +1708,7 @@
             <div class="modal-head">
                 <div>
                     <h3 class="modal-title">Ajukan Keluhan Fasilitas</h3>
-                    <p class="modal-subtitle">Laporkan kendala pada Kamar B-11 ke pengelola kos.</p>
+                    <p class="modal-subtitle">Laporkan kendala pada {{ $pNamaKamar }} ke pengelola kos.</p>
                 </div>
                 <button type="button" class="modal-close-btn" onclick="closeModal('complaintModal')">&times;</button>
             </div>
@@ -1745,11 +1754,11 @@
                 <div class="summary-grid" style="margin-bottom:0; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid var(--border-soft);">
                     <div class="summary-row">
                         <span class="summary-key">Penghuni</span>
-                        <span class="summary-val">Raka Pratama</span>
+                        <span class="summary-val">{{ $pNama }}</span>
                     </div>
                     <div class="summary-row">
                         <span class="summary-key">Unit Kamar</span>
-                        <span class="summary-val">Kamar B-11 (Kos Melati Residence)</span>
+                        <span class="summary-val">{{ $pNamaKamar }} ({{ $pNamaKos }})</span>
                     </div>
                     <div class="summary-row">
                         <span class="summary-key">Pengelola Kos</span>

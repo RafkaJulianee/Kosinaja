@@ -197,6 +197,15 @@
 @endpush
 
 @section('content')
+@php
+    $pUser = \Illuminate\Support\Facades\Auth::guard('penghuni')->user();
+    $pNama = $pUser?->nama ?? 'Penghuni Kos';
+    $pKamar = $kontrakAktif?->booking?->kamar;
+    $pKos = $pKamar?->kos;
+    $pNamaKos = $pKos?->nama_kos ?? 'Kos';
+    $pNamaKamar = $pKamar?->nama_kamar ?? '-';
+    $pAdminNama = $pKos?->adminKos?->nama ?? 'Pengelola Kos';
+@endphp
         <header class="topbar">
             <div class="topbar-left">
                 <button type="button" class="mobile-toggle-btn" onclick="toggleSidebar(true)" aria-label="Buka Sidebar">
@@ -257,7 +266,7 @@
                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
                                 <span>Properti &amp; Kamar</span>
                             </span>
-                            <span class="detail-row-val">Kos Melati &bull; Kamar B-11</span>
+                            <span class="detail-row-val">{{ $pNamaKos }} &bull; {{ $pNamaKamar }}</span>
                         </div>
                         <div class="detail-row">
                             <span class="detail-row-left">
@@ -286,7 +295,7 @@
                     <div class="legal-note-box">
                         <div class="legal-note-inner">
                             <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 16v-4M12 8h.01"/></svg>
-                            <span>Kontrak sewa ini diterbitkan secara resmi oleh pengelola Kos Melati Residence setelah pengajuan booking disetujui.</span>
+                            <span>Kontrak sewa ini diterbitkan secara resmi oleh pengelola {{ $pNamaKos }} setelah pengajuan booking disetujui.</span>
                         </div>
                     </div>
                 </section>
@@ -315,14 +324,14 @@
                             <p class="doc-intro">Pada hari Minggu, 01 Desember 2026, telah dibuat dan disepakati perjanjian sewa kamar kos antara:</p>
 
                             <div class="doc-parties">
-                                <div><strong>Pihak Pertama:</strong> Budi Santoso (Pengelola Kos Melati Residence)</div>
-                                <div><strong>Pihak Kedua:</strong> Raka Pratama (Penghuni Kamar B-11, NIK: 32730********)</div>
+                                <div><strong>Pihak Pertama:</strong> {{ $pAdminNama }} (Pengelola {{ $pNamaKos }})</div>
+                                <div><strong>Pihak Kedua:</strong> {{ $pNama }} (Penghuni {{ $pNamaKamar }}, NIK: 32730********)</div>
                             </div>
 
                             <p class="doc-intro">Kedua belah pihak sepakat mengikatkan diri dalam ketentuan sewa menyewa dengan klausul sebagai berikut:</p>
 
                             <div class="doc-clauses-box">
-                                <p><strong>Pasal 1 (Objek &amp; Durasi Sewa):</strong> Pihak Pertama menyewakan 1 (satu) unit Kamar B-11 berfasilitas lengkap kepada Pihak Kedua untuk masa sewa 05 Desember 2026 s/d 05 Januari 2027.</p>
+                                <p><strong>Pasal 1 (Objek &amp; Durasi Sewa):</strong> Pihak Pertama menyewakan 1 (satu) unit {{ $pNamaKamar }} berfasilitas lengkap kepada Pihak Kedua untuk masa sewa 05 Desember 2026 s/d 05 Januari 2027.</p>
                                 <p><strong>Pasal 2 (Biaya Sewa &amp; Pembayaran):</strong> Total biaya sewa adalah Rp 1.200.000,- (Satu Juta Dua Ratus Ribu Rupiah) per bulan yang dibayarkan lunas melalui kanal QRIS DANA resmi.</p>
                                 <p><strong>Pasal 3 (Tata Tertib &amp; Kewajiban):</strong> Penghuni wajib menjaga kebersihan fasilitas kamar, tidak merusak inventaris, dan mematuhi jam malam gerbang utama pukul 23:00 WIB.</p>
                             </div>
@@ -335,7 +344,7 @@
                                     <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                                     <span>TERVERIFIKASI DIGITAL</span>
                                 </div>
-                                <div class="sig-name">Budi Santoso</div>
+                                <div class="sig-name">{{ $pAdminNama }}</div>
                             </div>
 
                             <div>
@@ -344,7 +353,7 @@
                                     <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                                     <span>TERVERIFIKASI DIGITAL</span>
                                 </div>
-                                <div class="sig-name">Raka Pratama</div>
+                                <div class="sig-name">{{ $pNama }}</div>
                             </div>
                         </div>
                     </article>

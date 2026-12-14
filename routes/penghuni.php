@@ -1,5 +1,13 @@
 <?php
 
+use App\Http\Controllers\Penghuni\BerandaController;
+use App\Http\Controllers\Penghuni\KamarController;
+use App\Http\Controllers\Penghuni\KontrakSewaController;
+use App\Http\Controllers\Penghuni\NotifikasiController;
+use App\Http\Controllers\Penghuni\PengaduanController;
+use App\Http\Controllers\Penghuni\ProfilController;
+use App\Http\Controllers\Penghuni\RiwayatPembayaranController;
+use App\Http\Controllers\Penghuni\TagihanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,12 +22,23 @@ Route::prefix('penghuni')
     ->name('penghuni.')
     ->middleware('role:penghuni')
     ->group(function () {
-        Route::view('/beranda', 'penghuni.beranda')->name('beranda');
-        Route::view('/informasi-kamar', 'penghuni.informasi-kamar')->name('informasi-kamar');
-        Route::view('/kontrak-sewa', 'penghuni.kontrak-sewa')->name('kontrak-sewa');
-        Route::view('/tagihan-sewa', 'penghuni.tagihan-sewa')->name('tagihan-sewa');
-        Route::view('/riwayat-pembayaran', 'penghuni.riwayat-pembayaran')->name('riwayat-pembayaran');
-        Route::view('/pengaduan', 'penghuni.pengaduan.index')->name('pengaduan');
-        Route::view('/notifikasi', 'penghuni.notifikasi')->name('notifikasi');
-        Route::view('/profil', 'penghuni.profil')->name('profil');
+        Route::get('/beranda', [BerandaController::class, 'index'])->name('beranda');
+        Route::get('/informasi-kamar', [KamarController::class, 'index'])->name('informasi-kamar');
+        Route::get('/kontrak-sewa', [KontrakSewaController::class, 'index'])->name('kontrak-sewa');
+
+        Route::get('/tagihan-sewa', [TagihanController::class, 'index'])->name('tagihan-sewa');
+        Route::post('/tagihan-sewa/{tagihan}/bayar', [TagihanController::class, 'bayar'])->name('tagihan-sewa.bayar');
+
+        Route::get('/riwayat-pembayaran', [RiwayatPembayaranController::class, 'index'])->name('riwayat-pembayaran');
+
+        Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan');
+        Route::get('/pengaduan/create', [PengaduanController::class, 'create'])->name('pengaduan.create');
+        Route::post('/pengaduan', [PengaduanController::class, 'store'])->name('pengaduan.store');
+        Route::get('/pengaduan/{pengaduan}', [PengaduanController::class, 'show'])->name('pengaduan.show');
+
+        Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
+        Route::post('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'markAsRead'])->name('notifikasi.baca');
+
+        Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+        Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     });

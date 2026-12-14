@@ -40,16 +40,31 @@ class LandingController extends Controller
         return view('public.landing', compact('kosList', 'paketList'));
     }
 
-    public function detailKos(Kos $kos): View
+    public function detailKos(?Kos $kos = null): View
     {
-        $kos->load(['adminKos', 'kamar', 'fasilitas', 'peraturan']);
+        $kos = $kos ?? Kos::latest()->first();
+
+        if ($kos) {
+            $kos->load(['adminKos', 'kamar.fotoKamar', 'fasilitas', 'peraturan', 'durasiSewa']);
+        }
 
         return view('public.detail-kos', compact('kos'));
     }
 
-    public function showBookingForm(Kamar $kamar): View
+    public function detailKamar(Kamar $kamar): View
     {
-        $kamar->load(['kos.fasilitas', 'kos.peraturan']);
+        $kamar->load(['kos.adminKos', 'kos.fasilitas', 'kos.peraturan', 'kos.durasiSewa', 'fotoKamar']);
+
+        return view('public.detail-kamar', compact('kamar'));
+    }
+
+    public function showBookingForm(?Kamar $kamar = null): View
+    {
+        $kamar = $kamar ?? Kamar::latest()->first();
+
+        if ($kamar) {
+            $kamar->load(['kos.fasilitas', 'kos.peraturan', 'kos.durasiSewa', 'fotoKamar']);
+        }
 
         return view('public.booking-kamar', compact('kamar'));
     }
@@ -57,32 +72,69 @@ class LandingController extends Controller
     public function storeBooking(Request $request, Kamar $kamar): RedirectResponse
     {
         if ($kamar->status !== 'tersedia') {
-            return back()->with('error', 'Maaf, kamar ini sedang tidak tersedia.');
+            return back()->withInput()->with('error', 'Maaf, kamar ini sedang tidak tersedia.');
         }
 
         $penghuniAuth = Auth::guard('penghuni')->user();
 
         $rules = [
             'tanggal_masuk' => ['required', 'date', 'after_or_equal:today'],
+            'durasi_bulan' => ['required', 'integer', 'min:1', 'max:60'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
         ];
 
         if (! $penghuniAuth) {
             $rules = array_merge($rules, [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:100', 'unique:tb_penghuni,email'],
-                'password' => ['required', 'string', 'min:8', 'confirmed'],
-                'no_hp' => ['required', 'string', 'max:20'],
+                'password' => ['required', 'string', 'min:6'],
+                'no_wa' => ['required', 'string', 'max:20'],
+                'jenis_kelamin' => ['nullable', 'in:L,P'],
+                'pekerjaan' => ['nullable', 'string', 'max:50'],
+                'instansi' => ['nullable', 'string', 'max:150'],
+                'foto_ktp' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             ]);
         }
 
-        $validated = $request->validate($rules);
+        $validated = $request->validate($rules, [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email login wajib diisi.',
+            'email.unique' => 'Email tersebut sudah terdaftar. Silakan login atau gunakan email lain.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'no_wa.required' => 'Nomor WhatsApp aktif wajib diisi.',
+            'tanggal_masuk.after_or_equal' => 'Tanggal mulai masuk minimal hari ini.',
+            'foto_ktp.max' => 'Ukuran file KTP maksimal 2MB.',
+        ]);
 
-        DB::transaction(function () use ($validated, $kamar, $penghuniAuth) {
+        $kamar->load('kos.durasiSewa');
+        $durasiBulan = (int) $validated['durasi_bulan'];
+        $durasiMatch = $kamar->kos->durasiSewa->firstWhere('jumlah_bulan', $durasiBulan);
+        $diskonPersen = $durasiMatch ? (int) $durasiMatch->diskon_persen : ($durasiBulan === 12 ? 10 : ($durasiBulan === 6 ? 5 : 0));
+
+        $hargaPokok = (float) $kamar->harga * $durasiBulan;
+        $potongan = $hargaPokok * ($diskonPersen / 100);
+        $totalTagihan = ($hargaPokok - $potongan) + 25000 + 250000;
+
+        $ktpPath = null;
+        if ($request->hasFile('foto_ktp')) {
+            $ktpPath = $request->file('foto_ktp')->store('ktp', 'public');
+        }
+
+        DB::transaction(function () use ($validated, $kamar, $penghuniAuth, $durasiBulan, $totalTagihan, $ktpPath) {
+            $noHp = $validated['no_wa'] ?? ($penghuniAuth->no_hp ?? '-');
+            if (! str_starts_with($noHp, '+') && ! str_starts_with($noHp, '0')) {
+                $noHp = '+62' . ltrim($noHp, '0');
+            }
+
             $penghuni = $penghuniAuth ?? Penghuni::create([
                 'nama' => $validated['nama'],
                 'email' => $validated['email'],
                 'password' => $validated['password'],
-                'no_hp' => $validated['no_hp'],
+                'no_hp' => $noHp,
+                'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
+                'pekerjaan' => $validated['pekerjaan'] ?? null,
+                'instansi' => $validated['instansi'] ?? null,
+                'foto_ktp' => $ktpPath,
                 'status_akun' => 'pending',
             ]);
 
@@ -91,20 +143,22 @@ class LandingController extends Controller
                 'id_penghuni' => $penghuni->id_penghuni,
                 'tanggal_booking' => now(),
                 'tanggal_masuk' => $validated['tanggal_masuk'],
+                'durasi_bulan' => $durasiBulan,
+                'total_tagihan' => $totalTagihan,
+                'catatan' => $validated['catatan'] ?? null,
                 'status' => 'menunggu',
             ]);
 
             Notifikasi::create([
                 'id_admin_kos' => $kamar->kos->id_admin_kos,
                 'judul' => 'Pengajuan Booking Baru',
-                'pesan' => "Penghuni {$penghuni->nama} mengajukan booking untuk kamar {$kamar->nama_kamar}.",
+                'pesan' => "Calon penghuni {$penghuni->nama} mengajukan sewa {$kamar->nama_kamar} ({$durasiBulan} bulan).",
                 'tanggal' => now(),
                 'status' => 'belum_dibaca',
             ]);
         });
 
-        return redirect()->route('public.detail-kos', $kamar->id_kos)
-            ->with('success', 'Pengajuan booking berhasil dikirim. Mohon tunggu persetujuan dari Admin Kos.');
+        return back()->with('success', 'Pengajuan sewa kamar berhasil dikirim! Akun portal penghuni Anda sudah dibuat dan sedang menunggu persetujuan Admin Kos.');
     }
 
     public function showRegistrasiMitra(): View

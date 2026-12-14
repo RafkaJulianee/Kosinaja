@@ -20,6 +20,10 @@ class Penghuni extends Authenticatable
         'email',
         'password',
         'no_hp',
+        'jenis_kelamin',
+        'pekerjaan',
+        'instansi',
+        'foto_ktp',
         'status_akun',
     ];
 

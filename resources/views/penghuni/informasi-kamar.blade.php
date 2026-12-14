@@ -299,6 +299,24 @@
 @endpush
 
 @section('content')
+@php
+    $pKamar = $kontrakAktif?->booking?->kamar;
+    $pKos = $pKamar?->kos;
+    $pNamaKos = $pKos?->nama_kos ?? 'Belum Ada Kos Aktif';
+    $pNamaKamar = $pKamar?->nama_kamar ?? 'Belum Ada Kamar';
+    $pAlamat = $pKos?->alamat ?? '-';
+    $pHarga = $pKamar ? (int) $pKamar->harga : 0;
+    $pKapasitas = $pKamar?->kapasitas ?? 1;
+    $pAdminNama = $pKos?->adminKos?->nama ?? 'Pengelola Kos';
+    $pAdminHp = $pKos?->adminKos?->no_hp ?? '-';
+    $pFoto = ($pKamar && $pKamar->fotoKamar->isNotEmpty())
+        ? asset('storage/' . $pKamar->fotoKamar->first()->path_foto)
+        : (($pKos && $pKos->gambar)
+            ? asset('storage/' . $pKos->gambar)
+            : '{{ $pFoto }}');
+    $pFasilitas = $pKos?->fasilitas ?? collect();
+    $pPeraturan = $pKos?->peraturan ?? collect();
+@endphp
         <header class="topbar">
             <div class="topbar-left">
                 <button type="button" class="mobile-toggle-btn" onclick="toggleSidebar(true)" aria-label="Buka Sidebar">
@@ -338,8 +356,8 @@
                 <section class="card-surface">
                     <div class="room-photo-wrap">
                         <img
-                            src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=960&q=80"
-                            alt="Foto Kamar B-11 Kos Melati Residence"
+                            src="{{ $pFoto }}"
+                            alt="Foto {{ $pNamaKamar }} {{ $pNamaKos }}"
                             class="room-photo"
                             onerror="this.style.display='none'"
                         >
@@ -353,13 +371,13 @@
 
                     <div class="room-heading-row">
                         <div>
-                            <h2 class="room-title">Kamar B-11 &mdash; Kos Melati Residence</h2>
+                            <h2 class="room-title">{{ $pNamaKamar }} &mdash; {{ $pNamaKos }}</h2>
                             <div class="room-address">
                                 <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                                 </svg>
-                                <span>Jl. Talagasari No. 35, Kawali, Kab. Ciamis</span>
+                                <span>{{ $pAlamat }}</span>
                             </div>
                         </div>
 
@@ -376,7 +394,7 @@
                             <div>
                                 <div class="info-box-label">Harga Sewa Bulanan</div>
                                 <div class="info-box-price">
-                                    <span class="price-amount">Rp 1.200.000</span>
+                                    <span class="price-amount">Rp {{ number_format($pHarga, 0, ",", ".") }}</span>
                                     <span class="price-unit">/ bulan</span>
                                 </div>
                             </div>
@@ -437,66 +455,25 @@
                         <div class="card-header-row">
                             <div>
                                 <h2 class="card-title">Fasilitas yang Tersedia</h2>
-                                <p class="card-subtitle">Fasilitas unit dan fasilitas bersama yang dapat dinikmati penghuni Kamar B-11.</p>
+                                <p class="card-subtitle">Fasilitas unit dan fasilitas bersama yang dapat dinikmati penghuni {{ $pNamaKamar }}.</p>
                             </div>
                             <span class="pill-blue-tag">Termasuk Biaya Sewa</span>
                         </div>
 
                         <div class="facilities-grid">
-                            <div class="facility-item">
-                                <span class="facility-check">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <div>
-                                    <div class="facility-name">Wi-Fi 100 Mbps</div>
-                                    <div class="facility-detail">Fiber Optic Unlimited</div>
+                            @forelse ($pFasilitas as $fas)
+                                <div class="facility-item">
+                                    <span class="facility-check">
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    </span>
+                                    <div>
+                                        <div class="facility-name">{{ $fas->nama_fasilitas }}</div>
+                                        <div class="facility-detail">Tersedia di {{ $pNamaKos }}</div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="facility-item">
-                                <span class="facility-check">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <div>
-                                    <div class="facility-name">Kamar Mandi Dalam</div>
-                                    <div class="facility-detail">Shower &amp; Kloset Duduk</div>
-                                </div>
-                            </div>
-                            <div class="facility-item">
-                                <span class="facility-check">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <div>
-                                    <div class="facility-name">Kasur &amp; Lemari</div>
-                                    <div class="facility-detail">Springbed 120&times;200 &amp; 2 Pintu</div>
-                                </div>
-                            </div>
-                            <div class="facility-item">
-                                <span class="facility-check">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <div>
-                                    <div class="facility-name">Parkir Motor Beratap</div>
-                                    <div class="facility-detail">Akses Gerbang Sensor</div>
-                                </div>
-                            </div>
-                            <div class="facility-item">
-                                <span class="facility-check">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <div>
-                                    <div class="facility-name">Dapur Bersama</div>
-                                    <div class="facility-detail">Kompor Gas &amp; Kulkas</div>
-                                </div>
-                            </div>
-                            <div class="facility-item">
-                                <span class="facility-check">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <div>
-                                    <div class="facility-name">CCTV 24 Jam</div>
-                                    <div class="facility-detail">Koridor &amp; Area Parkir</div>
-                                </div>
-                            </div>
+                            @empty
+                                <p style="font-size:13px;color:#64748b;">Belum ada daftar fasilitas yang ditambahkan pengelola.</p>
+                            @endforelse
                         </div>
                     </section>
 
@@ -504,53 +481,22 @@
                         <div class="card-header-row">
                             <div>
                                 <h2 class="card-title">Peraturan &amp; Tata Tertib Kos</h2>
-                                <p class="card-subtitle">Tata tertib kenyamanan dan keamanan bersama di lingkungan Kos Melati Residence.</p>
+                                <p class="card-subtitle">Tata tertib kenyamanan dan keamanan bersama di lingkungan {{ $pNamaKos }}.</p>
                             </div>
                             <span class="pill-blue-tag">Wajib Dipatuhi</span>
                         </div>
 
                         <div class="rules-list">
-                            <div class="rule-item">
-                                <span class="rule-num">1</span>
-                                <div>
-                                    <div class="rule-title">Jam malam tamu berkunjung maksimal pukul 22.00 WIB.</div>
-                                    <div class="rule-desc">Tamu lawan jenis dilarang menginap di dalam area kamar demi kenyamanan bersama.</div>
+                            @forelse ($pPeraturan as $idx => $per)
+                                <div class="rule-item">
+                                    <span class="rule-num">{{ $idx + 1 }}</span>
+                                    <div>
+                                        <div class="rule-title">{{ $per->nama_peraturan }}</div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="rule-item">
-                                <span class="rule-num">2</span>
-                                <div>
-                                    <div class="rule-title">Dilarang merokok dan membawa hewan peliharaan di kamar.</div>
-                                    <div class="rule-desc">Area merokok khusus tersedia di teras luar lantai 1 dengan asbak yang telah disediakan.</div>
-                                </div>
-                            </div>
-                            <div class="rule-item">
-                                <span class="rule-num">3</span>
-                                <div>
-                                    <div class="rule-title">Pembayaran sewa bulanan maksimal tanggal 5 setiap bulan.</div>
-                                    <div class="rule-desc">Pembayaran praktis via QRIS DANA di portal ini. Kwitansi digital otomatis terbit setelah verifikasi.</div>
-                                </div>
-                            </div>
-                            <div class="rule-item">
-                                <span class="rule-num">4</span>
-                                <div>
-                                    <div class="rule-title">Wajib menjaga kebersihan dan mematikan alat listrik.</div>
-                                    <div class="rule-desc">Mohon matikan AC, lampu, dan peralatan elektronik saat meninggalkan kamar atau bepergian.</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="rules-footer">
-                            <div class="rules-footer-left">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                <span>Butuh bantuan pengelola kos?</span>
-                            </div>
-                            <button type="button" class="btn-link-admin" onclick="openModal('adminModal')">
-                                <span>Hubungi Admin Kos</span>
-                                <span aria-hidden="true">&rarr;</span>
-                            </button>
+                            @empty
+                                <p style="font-size:13px;color:#64748b;">Belum ada peraturan khusus yang ditambahkan pengelola.</p>
+                            @endforelse
                         </div>
                     </section>
                 </div>
@@ -565,7 +511,7 @@
             <div class="modal-header">
                 <div>
                     <div class="modal-title">Laporkan Kerusakan Kamar</div>
-                    <div class="modal-subtitle">Unit Kamar B-11 &bull; Kos Melati Residence</div>
+                    <div class="modal-subtitle">Unit {{ $pNamaKamar }} &bull; {{ $pNamaKos }}</div>
                 </div>
                 <button type="button" class="modal-close" onclick="closeModal('damageModal')" aria-label="Tutup">
                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -606,7 +552,7 @@
             <div class="modal-header">
                 <div>
                     <div class="modal-title">Hubungi Admin Kos</div>
-                    <div class="modal-subtitle">Layanan bantuan penghuni Kos Melati Residence</div>
+                    <div class="modal-subtitle">Layanan bantuan penghuni {{ $pNamaKos }}</div>
                 </div>
                 <button type="button" class="modal-close" onclick="closeModal('adminModal')" aria-label="Tutup">
                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -616,14 +562,14 @@
                 <div class="modal-body">
                     <div class="admin-contact-card">
                         <div>
-                            <div class="admin-contact-name">Budi Santoso</div>
+                            <div class="admin-contact-name">{{ $pAdminNama }}</div>
                             <div class="admin-contact-role">Pemilik &amp; Pengelola Kos Melati</div>
                         </div>
                         <span class="admin-phone-pill">0812-3456-7890</span>
                     </div>
                     <div>
                         <label class="field-label" for="pesanAdmin">Pesan untuk Pengelola</label>
-                        <textarea id="pesanAdmin" rows="3" class="field-input" placeholder="Tulis pertanyaan atau keperluan Anda terkait Kamar B-11..." required></textarea>
+                        <textarea id="pesanAdmin" rows="3" class="field-input" placeholder="Tulis pertanyaan atau keperluan Anda terkait {{ $pNamaKamar }}..." required></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -650,7 +596,7 @@
             event.preventDefault();
             document.getElementById('adminForm').reset();
             closeModal('adminModal');
-            showToast('Pesan berhasil dikirim ke Admin Kos (Budi Santoso)');
+            showToast('Pesan berhasil dikirim ke Admin Kos ({{ $pAdminNama }})');
         }
     </script>
 @endpush

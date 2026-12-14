@@ -12,7 +12,7 @@
     <div>
         <div class="px-5 pt-5 pb-4 flex items-center justify-between">
             <a href="{{ route('admin-super.dashboard') }}" class="flex items-center gap-2.5 group">
-                <img src="{{ asset('images/Logo/remove bg/Logo Doang hitam.png') }}" alt="Kosin Aja" class="w-12 h-12 object-contain shrink-0">
+                <img src="{{ asset('images/Logo/removebg/Logo Doang hitam.png') }}" alt="Kosin Aja" class="w-12 h-12 object-contain shrink-0">
                 <div class="text-[18px] font-extrabold tracking-tight text-slate-900 leading-[1.1]">
                     Kosin<br>Aja
                 </div>

@@ -1,12 +1,8 @@
 <header id="mainHeader" class="fixed inset-x-0 top-4 z-40 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <nav id="mainNavbarInner" aria-label="Navigasi Utama" class="flex items-center justify-between rounded-full border border-white/80 bg-white/90 px-4 py-2.5 shadow-soft backdrop-blur-md sm:px-6">
         <!-- Brand Logo -->
-        <a href="#beranda" data-section-link="beranda" class="flex items-center gap-2.5 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-transform duration-300 hover:scale-105">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
-                </svg>
-            </span>
+        <a href="{{ route('public.landing') }}#beranda" data-section-link="beranda" class="flex items-center gap-2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
+            <img src="{{ asset('images/Logo/removebg/Logo Doang hitam.png') }}" alt="KosinAja" class="h-10 w-10 object-contain transition-transform duration-300 hover:scale-105">
             <span class="text-lg font-extrabold tracking-tight text-navy-900">
                 Kosin<span class="text-brand-600">Aja</span>
             </span>
@@ -16,16 +12,16 @@
         <div id="desktopNavTrack" class="relative hidden items-center gap-1 p-1 md:flex">
             <span id="navPillIndicator" aria-hidden="true"></span>
 
-            <a href="#beranda" data-section-link="beranda" data-nav-item="beranda" class="relative z-10 rounded-full px-4 py-1.5 text-xs font-bold text-brand-600 transition-colors duration-200">
+            <a href="{{ route('public.landing') }}#beranda" data-section-link="beranda" data-nav-item="beranda" class="relative z-10 rounded-full px-4 py-1.5 text-xs font-bold text-brand-600 transition-colors duration-200">
                 Beranda
             </a>
-            <a href="#cari-kos" data-section-link="cari-kos" data-nav-item="cari-kos" class="relative z-10 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors duration-200 hover:text-navy-900">
+            <a href="{{ route('public.landing') }}#cari-kos" data-section-link="cari-kos" data-nav-item="cari-kos" class="relative z-10 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors duration-200 hover:text-navy-900">
                 Cari Kos
             </a>
-            <a href="#keunggulan" data-section-link="keunggulan" data-nav-item="keunggulan" class="relative z-10 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors duration-200 hover:text-navy-900">
+            <a href="{{ route('public.landing') }}#keunggulan" data-section-link="keunggulan" data-nav-item="keunggulan" class="relative z-10 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors duration-200 hover:text-navy-900">
                 Keunggulan
             </a>
-            <a href="#paket-pemilik" data-section-link="paket-pemilik" data-nav-item="paket-pemilik" class="relative z-10 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors duration-200 hover:text-navy-900">
+            <a href="{{ route('public.landing') }}#paket-pemilik" data-section-link="paket-pemilik" data-nav-item="paket-pemilik" class="relative z-10 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-600 transition-colors duration-200 hover:text-navy-900">
                 Paket Pemilik Kos
             </a>
         </div>
@@ -41,7 +37,7 @@
                 <span>Masuk</span>
             </a>
 
-            <a href="#cari-kos" data-section-link="cari-kos" data-focus-search="true" aria-label="Cari Kos" class="hidden h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 sm:inline-flex">
+            <a href="{{ route('public.landing') }}#cari-kos" data-section-link="cari-kos" data-focus-search="true" aria-label="Cari Kos" class="hidden h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 sm:inline-flex">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <circle cx="11" cy="11" r="7" />
                     <path stroke-linecap="round" d="M20 20l-3.5-3.5" />

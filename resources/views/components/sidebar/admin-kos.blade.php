@@ -1,6 +1,11 @@
 @props(['active' => 'dashboard'])
 
 @php
+    $authAdminKos = \Illuminate\Support\Facades\Auth::guard('admin_kos')->user();
+    $sidebarKos = $authAdminKos
+        ? \App\Models\Kos::where('id_admin_kos', $authAdminKos->id_admin_kos)->first()
+        : null;
+
     $itemClass = fn (string $key) => $active === $key
         ? 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0B1220] text-white text-[13.5px] font-medium shadow-sm'
         : 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 text-[13.5px] font-medium transition-colors';
@@ -11,18 +16,20 @@
 <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[240px] shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
     <div class="p-4 overflow-y-auto">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-start gap-2.5 px-1.5 pt-1 pb-4">
-            <img src="{{ asset('images/Logo/remove bg/Logo Doang hitam.png') }}" alt="Kosin Aja" class="w-12 h-12 object-contain shrink-0">
+            <img src="{{ asset('images/Logo/removebg/Logo Doang hitam.png') }}" alt="Kosin Aja" class="w-12 h-12 object-contain shrink-0">
             <div class="text-[18px] font-extrabold leading-[1.1] tracking-tight text-slate-900">
                 Kosin<br>Aja
             </div>
         </a>
 
         <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 mb-4">
-            <p class="text-[13px] font-semibold text-slate-800 truncate">Kos Melati Residence</p>
+            <p id="sidebarKosName" class="text-[13px] font-semibold text-slate-800 truncate">
+                {{ $sidebarKos?->nama_kos ?: 'Kos Belum Diatur' }}
+            </p>
             <div class="mt-1.5">
                 <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-medium">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    Paket Pro &bull; Aktif
+                    {{ $sidebarKos ? 'Terdaftar di Katalog' : 'Lengkapi Profil Kos' }}
                 </span>
             </div>
         </div>
@@ -80,13 +87,6 @@
                 <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold shrink-0">2</span>
             </a>
 
-            <a href="{{ route('admin.verifikasi.index') }}" class="{{ $itemClass('verifikasi') }}">
-                <span class="flex items-center gap-3">
-                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                    <span>Laporan Keuangan</span>
-                </span>
-            </a>
-
             <a href="{{ route('admin.notifikasi') }}" class="{{ $itemClass('notifikasi') }}">
                 <span class="flex items-center gap-3">
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -102,8 +102,8 @@
                 <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>
             <div class="min-w-0">
-                <p class="text-[13px] font-semibold text-slate-900 truncate">Budi Santoso</p>
-                <p class="text-[11.5px] text-slate-500 truncate">Admin Kos</p>
+                <p class="text-[13px] font-semibold text-slate-900 truncate">{{ $authAdminKos?->nama ?? 'Admin Kos' }}</p>
+                <p class="text-[11.5px] text-slate-500 truncate">{{ $authAdminKos?->email ?? 'Admin Kos' }}</p>
             </div>
         </div>
 

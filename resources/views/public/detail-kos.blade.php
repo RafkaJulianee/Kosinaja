@@ -1,0 +1,586 @@
+@extends('layouts.public')
+
+@php
+    $namaKos = $kos->nama_kos ?? 'Kos Melati Residence — Tipe Eksekutif';
+    $alamatKos = $kos->alamat ?? 'Jl. Talagasari No. 25, Kawali, Ciamis, Jawa Barat';
+    $pengelolaNama = $kos?->adminKos?->nama ?? 'Bapak Hendra';
+    $fotoUtama = ($kos && $kos->gambar)
+        ? asset('storage/' . $kos->gambar)
+        : 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1200&q=80';
+    $idProperti = $kos ? '#KM-' . str_pad((string) $kos->id_kos, 4, '0', STR_PAD_LEFT) : '#KM-9482';
+    $dbFasilitas = $kos?->fasilitas ?? collect();
+    $dbPeraturan = $kos?->peraturan ?? collect();
+    $dbKamar = $kos ? $kos->kamar->where('status', 'tersedia')->values() : collect();
+    $durasiList = ($kos && $kos->durasiSewa->isNotEmpty())
+        ? $kos->durasiSewa->map(fn($d) => [
+            'bulan' => $d->jumlah_bulan,
+            'label' => $d->label . ($d->diskon_persen > 0 ? " (-{$d->diskon_persen}%)" : ''),
+            'diskon' => $d->diskon_persen / 100,
+        ])->values()
+        : collect([
+            ['bulan' => 1, 'label' => '1 Bulan', 'diskon' => 0],
+            ['bulan' => 6, 'label' => '6 Bulan', 'diskon' => 0],
+            ['bulan' => 12, 'label' => '1 Thn (-10%)', 'diskon' => 0.1],
+        ]);
+
+    $galleryPhotos = collect();
+    if ($kos && $kos->gambar) {
+        $galleryPhotos->push(['url' => asset('storage/' . $kos->gambar), 'caption' => 'Foto Utama ' . $namaKos]);
+    }
+    if ($kos) {
+        foreach ($kos->kamar as $roomItem) {
+            foreach ($roomItem->fotoKamar as $idxFoto => $fk) {
+                $galleryPhotos->push([
+                    'url' => asset('storage/' . $fk->path_foto),
+                    'caption' => $roomItem->nama_kamar . ' (Foto ' . ($idxFoto + 1) . ')',
+                ]);
+            }
+        }
+    }
+    if ($galleryPhotos->isEmpty()) {
+        $galleryPhotos->push(['url' => $fotoUtama, 'caption' => 'Foto Utama Kos']);
+    }
+
+    $photo1 = $galleryPhotos->get(0)['url'] ?? $fotoUtama;
+    $caption1 = $galleryPhotos->get(0)['caption'] ?? 'Foto Utama Kos';
+    $photo2 = $galleryPhotos->get(1)['url'] ?? $photo1;
+    $caption2 = $galleryPhotos->get(1)['caption'] ?? 'Foto Kamar & Fasilitas';
+    $photo3 = $galleryPhotos->get(2)['url'] ?? $photo1;
+    $caption3 = $galleryPhotos->get(2)['caption'] ?? 'Area Kos';
+
+    $hasExactCoords = $kos && $kos->latitude !== null && $kos->longitude !== null;
+    $gmapsQuery = $hasExactCoords
+        ? ($kos->latitude . ',' . $kos->longitude)
+        : $alamatKos;
+    $gmapsEmbedUrl = 'https://maps.google.com/maps?q=' . urlencode($gmapsQuery) . '&z=17&output=embed';
+    $gmapsExternalUrl = ($kos && $kos->link_maps && str_starts_with($kos->link_maps, 'http'))
+        ? $kos->link_maps
+        : ('https://www.google.com/maps?q=' . urlencode($gmapsQuery));
+@endphp
+
+@section('title', $namaKos . ' | KosinAja')
+
+@section('content')
+    @include('public.partials.navbar')
+
+    <main class="mx-auto max-w-[1200px] px-4 pt-24 pb-8 sm:px-6 lg:px-8">
+        {{-- Breadcrumb --}}
+        <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 text-xs text-slate-500">
+            <a href="{{ route('public.landing') }}" class="transition hover:text-slate-900">Beranda</a>
+            <span class="text-slate-300">&rsaquo;</span>
+            <a href="{{ route('public.landing') }}#cari-kos" class="transition hover:text-slate-900">Cari Kos</a>
+            <span class="text-slate-300">&rsaquo;</span>
+            <span class="font-semibold text-slate-900">{{ $namaKos }}</span>
+        </nav>
+
+        {{-- Badges --}}
+        <div class="mb-2.5 flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-600">
+                Kos Campur
+            </span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                Terverifikasi
+            </span>
+            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                ID Properti: {{ $idProperti }}
+            </span>
+        </div>
+
+        {{-- Title --}}
+        <div class="mb-5">
+            <div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                    {{ $namaKos }}
+                </h1>
+                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-1 font-semibold text-slate-900">
+                        <svg class="h-3.5 w-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                        4.9 <span class="font-normal text-slate-500">(Terverifikasi)</span>
+                    </span>
+                    <span class="text-slate-300">&bull;</span>
+                    <span class="inline-flex items-center gap-1 text-slate-600">
+                        <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        {{ $alamatKos }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {{-- Photo Gallery Grid --}}
+        <section class="mb-7 grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <div onclick="openGalleryModal(0)" class="cursor-pointer relative h-[280px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[360px] lg:col-span-7 lg:h-[390px]">
+                <img src="{{ $photo1 }}" alt="{{ $caption1 }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
+                <span class="absolute bottom-3.5 left-3.5 rounded-lg bg-slate-900/75 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                    {{ $caption1 }}
+                </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 lg:col-span-5 lg:grid-cols-1 lg:grid-rows-2">
+                <div onclick="openGalleryModal({{ $galleryPhotos->count() > 1 ? 1 : 0 }})" class="cursor-pointer relative h-[160px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[188px]">
+                    <img src="{{ $photo2 }}" alt="{{ $caption2 }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
+                    <span class="absolute bottom-3 left-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                        {{ $caption2 }}
+                    </span>
+                </div>
+                <div onclick="openGalleryModal({{ $galleryPhotos->count() > 2 ? 2 : 0 }})" class="cursor-pointer relative h-[160px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[188px]">
+                    <img src="{{ $photo3 }}" alt="{{ $caption3 }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
+                    <span class="absolute bottom-3 left-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                        {{ $caption3 }}
+                    </span>
+                    <button type="button" onclick="event.stopPropagation(); openGalleryModal(0)" class="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-1.5 text-[11px] font-bold text-slate-900 shadow-sm backdrop-blur-xs transition hover:bg-white">
+                        <svg class="h-3.5 w-3.5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        Lihat Semua Foto ({{ $galleryPhotos->count() }})
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        {{-- Main 2-Column Content --}}
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {{-- Left Column --}}
+            <div class="space-y-6 lg:col-span-8">
+                {{-- Host & Tentang Properti --}}
+                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                        <div class="flex items-center gap-3.5">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80" alt="{{ $pengelolaNama }}" class="h-12 w-12 rounded-full object-cover ring-2 ring-slate-100">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-sm font-bold text-slate-900">Dikelola oleh {{ $pengelolaNama }}</h2>
+                                    <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Mitra Terverifikasi</span>
+                                </div>
+                                <p class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                    Pengelola Kos Resmi KosinAja
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5">
+                        <h3 class="text-[15px] font-bold text-slate-900">Tentang Properti</h3>
+                        @if ($kos && $kos->deskripsi)
+                            <p class="mt-2.5 text-[13px] leading-relaxed text-slate-600">
+                                {{ $kos->deskripsi }}
+                            </p>
+                        @else
+                            <p class="mt-2.5 text-[13px] leading-relaxed text-slate-600">
+                                {{ $namaKos }} menawarkan hunian kos yang tenang, bersih, dan nyaman di lokasi strategis ({{ $alamatKos }}).
+                            </p>
+                        @endif
+                    </div>
+
+                    <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div class="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-600 shadow-xs">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-medium text-slate-400">Waktu Check-in</p>
+                                <p class="text-xs font-bold text-slate-900">Mulai 14:00 WIB</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-600 shadow-xs">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-medium text-slate-400">Waktu Check-out</p>
+                                <p class="text-xs font-bold text-slate-900">Maksimal 12:00 WIB</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {{-- Fasilitas Kos & Kamar --}}
+                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-[15px] font-bold text-slate-900">Fasilitas Kos &amp; Kamar</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">Lengkap dan terawat secara berkala oleh staf internal</p>
+                        </div>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 text-slate-500">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </span>
+                    </div>
+
+                    @if ($dbFasilitas->isNotEmpty())
+                        <div class="mt-5 rounded-xl border border-slate-100 bg-slate-50/50 p-4">
+                            <h4 class="text-xs font-bold text-slate-900">Daftar Fasilitas Kos</h4>
+                            <ul class="mt-3 grid grid-cols-1 gap-2.5 text-xs text-slate-600 sm:grid-cols-2">
+                                @foreach ($dbFasilitas as $fas)
+                                    <li class="flex items-center gap-2.5">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+                                        {{ $fas->nama_fasilitas }}
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @else
+                        <p class="mt-4 text-xs text-slate-500">Pengelola belum menambahkan daftar rincian fasilitas.</p>
+                    @endif
+                </section>
+
+                {{-- Peraturan & Ketertiban Kos --}}
+                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                    <h3 class="text-[15px] font-bold text-slate-900">Peraturan &amp; Ketertiban Kos</h3>
+                    @if ($dbPeraturan->isNotEmpty())
+                        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            @foreach ($dbPeraturan as $per)
+                                <div class="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 text-xs text-slate-600">
+                                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-blue-500 shadow-xs">
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                    </span>
+                                    <p class="leading-relaxed">{{ $per->nama_peraturan }}</p>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="mt-4 text-xs text-slate-500">Pengelola belum menambahkan peraturan khusus.</p>
+                    @endif
+                </section>
+
+                {{-- Pilihan Tipe Kamar Tersedia --}}
+                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-[15px] font-bold text-slate-900">Pilihan Tipe Kamar Tersedia</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">Pilih tipe yang sesuai dengan kebutuhan anggaran Anda</p>
+                        </div>
+                        <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600">{{ $dbKamar->count() }} Kamar Tersedia</span>
+                    </div>
+
+                    <div class="mt-4 space-y-3" id="roomTypeList">
+                        @forelse ($dbKamar as $idx => $km)
+                            @php
+                                $roomPhotos = $km->fotoKamar->map(fn($f, $i) => [
+                                    'url' => asset('storage/' . $f->path_foto),
+                                    'caption' => $km->nama_kamar . ' (Foto ' . ($i + 1) . ')',
+                                ])->values();
+                                $roomThumb = $roomPhotos->isNotEmpty() ? $roomPhotos->first()['url'] : $fotoUtama;
+                            @endphp
+                            <div data-room-card data-room-id="{{ $km->id_kamar }}" data-name="{{ $km->nama_kamar }}" data-price="{{ (int) $km->harga }}" class="flex flex-col justify-between gap-4 rounded-2xl {{ $idx === 0 ? 'border-2 border-blue-600 bg-blue-50/20' : 'border border-slate-200 bg-white hover:border-slate-300' }} p-3.5 transition sm:flex-row sm:items-center">
+                                <div class="flex items-center gap-3.5">
+                                    <div onclick='openCustomGallery(@json($roomPhotos->isNotEmpty() ? $roomPhotos : [["url" => $roomThumb, "caption" => $km->nama_kamar]]))' class="cursor-pointer relative h-20 w-24 shrink-0 rounded-xl overflow-hidden bg-slate-100">
+                                        <img src="{{ $roomThumb }}" alt="{{ $km->nama_kamar }}" class="h-full w-full object-cover transition hover:scale-105">
+                                        @if ($roomPhotos->count() > 1)
+                                            <span class="absolute bottom-1.5 right-1.5 rounded-md bg-slate-900/80 px-1.5 py-0.5 text-[9.5px] font-bold text-white">
+                                                {{ $roomPhotos->count() }} Foto
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h4 class="text-sm font-bold text-slate-900">{{ $km->nama_kamar }}</h4>
+                                            <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Tersedia</span>
+                                        </div>
+                                        <p class="mt-1 text-[11px] text-slate-500">
+                                            Kapasitas {{ $km->kapasitas }} Orang
+                                            @if ($roomPhotos->count() > 1)
+                                                &bull; <button type="button" onclick='openCustomGallery(@json($roomPhotos))' class="font-semibold text-blue-600 hover:underline">Lihat {{ $roomPhotos->count() }} Foto Kamar</button>
+                                            @endif
+                                        </p>
+                                        <p class="mt-2 text-sm font-extrabold text-slate-900">
+                                            Rp {{ number_format($km->harga, 0, ',', '.') }} <span class="text-xs font-normal text-slate-500">/ bulan</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex shrink-0 items-center gap-2">
+                                    <a href="{{ route('public.detail-kamar', $km->id_kamar) }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50">
+                                        Detail Kamar
+                                    </a>
+                                    <button type="button" data-select-room class="{{ $idx === 0 ? 'inline-flex shrink-0 items-center justify-center gap-1 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700' : 'inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50' }}">
+                                        {!! $idx === 0 ? '&check; Terpilih' : 'Pilih Kamar' !!}
+                                    </button>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center text-xs text-slate-500">
+                                Pengelola kos belum menambahkan unit kamar yang tersedia.
+                            </div>
+                        @endforelse
+                    </div>
+                </section>
+
+                {{-- Lokasi & Titik Penting --}}
+                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-[15px] font-bold text-slate-900">Lokasi &amp; Titik Google Maps</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $alamatKos }}</p>
+                        </div>
+                        <a href="{{ $gmapsExternalUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline shrink-0">
+                            Buka Google Maps
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                        </a>
+                    </div>
+
+                    <div class="relative mt-4 h-64 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                        <iframe
+                            title="Peta Lokasi {{ $namaKos }}"
+                            src="{{ $gmapsEmbedUrl }}"
+                            class="h-full w-full border-0"
+                            allowfullscreen
+                            loading="lazy">
+                        </iframe>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+                            <p class="text-xs font-bold text-slate-900">5 Menit</p>
+                            <p class="mt-0.5 text-[11px] text-slate-500">Kampus Utama</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+                            <p class="text-xs font-bold text-slate-900">3 Menit</p>
+                            <p class="mt-0.5 text-[11px] text-slate-500">Minimarket 24 Jam</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+                            <p class="text-xs font-bold text-slate-900">7 Menit</p>
+                            <p class="mt-0.5 text-[11px] text-slate-500">Stasiun / Terminal</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+                            <p class="text-xs font-bold text-slate-900">4 Menit</p>
+                            <p class="mt-0.5 text-[11px] text-slate-500">Pusat Kuliner &amp; Kafe</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            {{-- Right Column (Sticky Booking Summary) --}}
+            <aside class="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
+                <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">FORMULIR SEWA</p>
+                            <h3 class="mt-0.5 text-base font-extrabold text-slate-900">Ringkasan Penyewaan</h3>
+                        </div>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+                            &bull; Booking Instan
+                        </span>
+                    </div>
+
+                    <div class="mt-4 space-y-3.5">
+                        <div>
+                            <label for="selectedRoomSelect" class="mb-1.5 block text-[11px] font-semibold text-slate-600">Tipe Kamar Pilihan :</label>
+                            <select id="selectedRoomSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none">
+                                @forelse ($dbKamar as $idx => $km)
+                                    <option value="{{ (int) $km->harga }}" data-room-id="{{ $km->id_kamar }}" @selected($idx === 0)>{{ $km->nama_kamar }} — Rp {{ number_format($km->harga, 0, ',', '.') }}/bln</option>
+                                @empty
+                                    <option value="0" data-room-id="" selected>Belum ada kamar tersedia</option>
+                                @endforelse
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="startDateInput" class="mb-1.5 block text-[11px] font-semibold text-slate-600">Tanggal Mulai Ngekos</label>
+                            <input id="startDateInput" type="date" value="2026-12-15" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs font-semibold text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none">
+                        </div>
+
+                        <div>
+                            <span class="mb-1.5 block text-[11px] font-semibold text-slate-600">Durasi Sewa</span>
+                            <div class="grid grid-cols-3 gap-1.5" id="durationTabs">
+                                @foreach ($durasiList as $dIdx => $dur)
+                                    <button type="button" data-months="{{ $dur['bulan'] }}" data-discount="{{ $dur['diskon'] }}" class="{{ $dIdx === 0 ? 'rounded-xl bg-slate-900 py-2 text-[11px] font-bold text-white transition' : 'rounded-xl border border-slate-200 bg-white py-2 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50' }}">{{ $dur['label'] }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 border-t border-slate-100 pt-3.5 text-xs">
+                            <div class="flex items-center justify-between text-slate-600">
+                                <span id="rentLabel">Harga Sewa Kamar (1 Bulan)</span>
+                                <span id="rentAmount" class="font-semibold text-slate-900">Rp 1.450.000</span>
+                            </div>
+                            <div class="flex items-center justify-between text-slate-600">
+                                <span>Biaya Layanan &amp; Pemeliharaan</span>
+                                <span class="font-semibold text-slate-900">Rp 25.000</span>
+                            </div>
+                            <div class="flex items-center justify-between text-slate-600">
+                                <span>Deposit Kamar <span class="font-semibold text-emerald-600">(Refundable)</span></span>
+                                <span class="font-semibold text-slate-900">Rp 250.000</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-end justify-between border-t border-slate-100 pt-3.5">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">Total Pembayaran Pertama</p>
+                                <p class="text-[10px] font-semibold text-emerald-600">Bisa cicil via VA / E-Wallet</p>
+                            </div>
+                            <p id="totalAmount" class="text-lg font-extrabold tracking-tight text-slate-900">Rp 1.725.000</p>
+                        </div>
+
+                        <a id="btnAjukanSewaKos" href="{{ route('public.booking-kamar', $dbKamar->first()?->id_kamar) }}" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800">
+                            <span>Ajukan Sewa Kamar</span>
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                            </svg>
+                        </a>
+
+                        <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3 text-[11px] leading-relaxed text-emerald-800">
+                            Bebas biaya pembatalan hingga 48 jam sebelum tanggal masuk. Uang sewa dijamin aman di rekening penampung resmi Kosin Aja.
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    @include('public.partials.footer')
+
+    {{-- Lightbox Modal Galeri Foto Kos & Kamar --}}
+    <div id="galleryLightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-xs">
+        <div class="relative w-full max-w-3xl rounded-2xl bg-slate-900 p-4 text-white shadow-2xl border border-white/10">
+            <div class="flex items-center justify-between gap-3 pb-3">
+                <p id="galleryModalCaption" class="text-xs font-bold text-slate-200 truncate">Foto Kos</p>
+                <div class="flex items-center gap-2">
+                    <span id="galleryModalCounter" class="text-[11px] font-semibold text-slate-400">1 / 1</span>
+                    <button type="button" onclick="closeGalleryModal()" class="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-white hover:bg-white/20">&times;</button>
+                </div>
+            </div>
+            <div class="relative flex h-[340px] sm:h-[440px] items-center justify-center overflow-hidden rounded-xl bg-black/60">
+                <img id="galleryModalImg" src="" alt="Preview Foto" class="max-h-full max-w-full object-contain">
+                <button type="button" onclick="stepGallery(-1)" class="absolute left-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-xs hover:bg-white/30">&lsaquo;</button>
+                <button type="button" onclick="stepGallery(1)" class="absolute right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-xs hover:bg-white/30">&rsaquo;</button>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+const allKosPhotos = @json($galleryPhotos->values());
+let activeGalleryList = allKosPhotos;
+let activeGalleryIdx = 0;
+
+function renderActiveGallerySlide() {
+    if (!activeGalleryList || activeGalleryList.length === 0) return;
+    const item = activeGalleryList[activeGalleryIdx] || activeGalleryList[0];
+    document.getElementById('galleryModalImg').src = item.url;
+    document.getElementById('galleryModalCaption').textContent = item.caption || 'Foto Kos';
+    document.getElementById('galleryModalCounter').textContent = `${activeGalleryIdx + 1} / ${activeGalleryList.length}`;
+}
+
+function openGalleryModal(startIdx = 0) {
+    activeGalleryList = allKosPhotos;
+    activeGalleryIdx = startIdx;
+    renderActiveGallerySlide();
+    const m = document.getElementById('galleryLightboxModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+}
+
+function openCustomGallery(photoList) {
+    if (!photoList || photoList.length === 0) return;
+    activeGalleryList = photoList;
+    activeGalleryIdx = 0;
+    renderActiveGallerySlide();
+    const m = document.getElementById('galleryLightboxModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+}
+
+function stepGallery(delta) {
+    if (!activeGalleryList || activeGalleryList.length === 0) return;
+    activeGalleryIdx = (activeGalleryIdx + delta + activeGalleryList.length) % activeGalleryList.length;
+    renderActiveGallerySlide();
+}
+
+function closeGalleryModal() {
+    const m = document.getElementById('galleryLightboxModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+}
+document.addEventListener('DOMContentLoaded', function () {
+    const roomSelect = document.getElementById('selectedRoomSelect');
+    const roomCards = document.querySelectorAll('[data-room-card]');
+    const durationBtns = document.querySelectorAll('#durationTabs button');
+    const rentLabel = document.getElementById('rentLabel');
+    const rentAmount = document.getElementById('rentAmount');
+    const totalAmount = document.getElementById('totalAmount');
+
+    let selectedMonths = {{ (int) ($durasiList->first()['bulan'] ?? 1) }};
+    let selectedDiscount = {{ (float) ($durasiList->first()['diskon'] ?? 0) }};
+
+    const formatRp = (num) => 'Rp ' + Math.round(num).toLocaleString('id-ID');
+
+    function recalculate() {
+        const basePrice = Number(roomSelect.value || 0);
+        const subtotal = basePrice * selectedMonths * (1 - selectedDiscount);
+        const total = basePrice > 0 ? subtotal + 25000 + 250000 : 0;
+        rentLabel.textContent = `Harga Sewa Kamar (${selectedMonths} Bulan)`;
+        rentAmount.textContent = formatRp(subtotal);
+        totalAmount.textContent = formatRp(total);
+
+        const ajukanBtn = document.getElementById('btnAjukanSewaKos');
+        const selectedOption = roomSelect.options[roomSelect.selectedIndex];
+        const roomId = selectedOption?.getAttribute('data-room-id');
+        const tanggal = encodeURIComponent(document.getElementById('startDateInput')?.value || '');
+        if (ajukanBtn && roomId) {
+            ajukanBtn.href = `{{ url('/booking-kamar') }}/${roomId}?tanggal=${tanggal}&durasi=${selectedMonths}`;
+        }
+    }
+
+    roomCards.forEach((card) => {
+        card.querySelector('[data-select-room]').addEventListener('click', () => {
+            const targetId = card.dataset.roomId;
+            for (let i = 0; i < roomSelect.options.length; i++) {
+                if (roomSelect.options[i].getAttribute('data-room-id') === targetId) {
+                    roomSelect.selectedIndex = i;
+                    break;
+                }
+            }
+            roomCards.forEach((c) => {
+                const btn = c.querySelector('[data-select-room]');
+                const active = c === card;
+                c.classList.toggle('border-2', active);
+                c.classList.toggle('border-blue-600', active);
+                c.classList.toggle('bg-blue-50/20', active);
+                c.classList.toggle('border', !active);
+                c.classList.toggle('border-slate-200', !active);
+                btn.className = active
+                    ? 'inline-flex shrink-0 items-center justify-center gap-1 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700'
+                    : 'inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50';
+                btn.innerHTML = active ? '&check; Terpilih' : 'Pilih Kamar';
+            });
+            recalculate();
+        });
+    });
+
+    roomSelect.addEventListener('change', recalculate);
+
+    durationBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            selectedMonths = Number(btn.dataset.months);
+            selectedDiscount = Number(btn.dataset.discount);
+            durationBtns.forEach((b) => {
+                const active = b === btn;
+                b.className = active
+                    ? 'rounded-xl bg-slate-900 py-2 text-[11px] font-bold text-white transition'
+                    : 'rounded-xl border border-slate-200 bg-white py-2 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50';
+            });
+            recalculate();
+        });
+    });
+
+    recalculate();
+});
+</script>
+@endpush

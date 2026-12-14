@@ -177,6 +177,15 @@
 @endpush
 
 @section('content')
+@php
+    $pUser = $penghuni ?? \Illuminate\Support\Facades\Auth::guard('penghuni')->user();
+    $pNama = $pUser?->nama ?? 'Penghuni Kos';
+    $pEmail = $pUser?->email ?? '-';
+    $pNoHp = $pUser?->no_hp ?? '-';
+    $pActiveBooking = $pUser ? \App\Models\Booking::with('kamar.kos')->where('id_penghuni', $pUser->id_penghuni)->where('status', 'disetujui')->latest()->first() : null;
+    $pNamaKos = $pActiveBooking?->kamar?->kos?->nama_kos ?? 'Belum Ada Kos';
+    $pNamaKamar = $pActiveBooking?->kamar?->nama_kamar ?? '-';
+@endphp
         <header class="topbar">
             <div class="topbar-left">
                 <button type="button" class="mobile-toggle-btn" onclick="toggleSidebar(true)" aria-label="Buka Sidebar">
@@ -194,7 +203,7 @@
                 </div>
             </div>
 
-            <button type="button" class="avatar-circle" onclick="showToast('Akun aktif: Raka Pratama (#PGH-021)')" title="Profil Penghuni">
+            <button type="button" class="avatar-circle" onclick="showToast('Akun aktif: {{ $pNama }} (#PGH-021)')" title="Profil Penghuni">
                 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                 </svg>
@@ -230,7 +239,7 @@
                                 <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                             </span>
                         </div>
-                        <div class="profile-hero-name">Raka Pratama</div>
+                        <div class="profile-hero-name">{{ $pNama }}</div>
                         <div class="profile-hero-id">ID Penghuni: #PGH-021</div>
                         <span class="pill-account-active">
                             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -244,14 +253,14 @@
                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
                                 <span>Properti Kos</span>
                             </span>
-                            <span class="summary-kv-val">Kos Melati Residence</span>
+                            <span class="summary-kv-val">{{ $pNamaKos }}</span>
                         </div>
                         <div class="summary-kv-row">
                             <span class="summary-kv-left">
                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v11m0-4h18m0 4v-6a2 2 0 00-2-2H5a2 2 0 00-2 2"/></svg>
                                 <span>Unit Kamar Aktif</span>
                             </span>
-                            <a href="{{ route('penghuni.informasi-kamar') }}" class="summary-kv-val">Kamar B-11</a>
+                            <a href="{{ route('penghuni.informasi-kamar') }}" class="summary-kv-val">{{ $pNamaKamar }}</a>
                         </div>
                         <div class="summary-kv-row">
                             <span class="summary-kv-left">
@@ -293,7 +302,7 @@
                                 <span class="input-left-icon">
                                     <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2"/><path stroke-linecap="round" d="M14 10h4M14 14h3"/></svg>
                                 </span>
-                                <input id="namaLengkap" type="text" class="field-control" value="Raka Pratama" readonly onclick="showToast('Hubungi pengelola via menu Pengaduan untuk perubahan nama legal')">
+                                <input id="namaLengkap" type="text" class="field-control" value="{{ $pNama }}" readonly onclick="showToast('Hubungi pengelola via menu Pengaduan untuk perubahan nama legal')">
                             </div>
                         </div>
 
@@ -307,7 +316,7 @@
                                     <span class="input-left-icon">
                                         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/></svg>
                                     </span>
-                                    <input id="emailInput" type="email" class="field-control" value="raka.p@gmail.com" required>
+                                    <input id="emailInput" type="email" class="field-control" value="{{ $pEmail }}" required>
                                 </div>
                             </div>
 
@@ -378,7 +387,7 @@
 
 @push('scripts')
     <script>
-        const initialEmail = 'raka.p@gmail.com';
+        const initialEmail = '{{ $pEmail }}';
         const initialPhone = '0857-2211-8899';
 
         function togglePassword(inputId) {

@@ -20,6 +20,9 @@ class Booking extends Model
         'id_penghuni',
         'tanggal_booking',
         'tanggal_masuk',
+        'durasi_bulan',
+        'total_tagihan',
+        'catatan',
         'status',
     ];
 

@@ -1,18 +1,33 @@
 @props(['active' => 'beranda'])
 
+@php
+    $authPenghuni = \Illuminate\Support\Facades\Auth::guard('penghuni')->user();
+    $namaPenghuni = $authPenghuni?->nama ?? 'Penghuni Kos';
+    $inisialPenghuni = collect(explode(' ', $namaPenghuni))->filter()->take(2)->map(fn($w) => strtoupper(substr($w, 0, 1)))->implode('') ?: 'PK';
+    $activeBooking = $authPenghuni
+        ? \App\Models\Booking::with('kamar.kos')->where('id_penghuni', $authPenghuni->id_penghuni)->where('status', 'disetujui')->latest()->first()
+        : null;
+    $kamarLabel = $activeBooking?->kamar
+        ? ($activeBooking->kamar->nama_kamar . ' • ' . ($activeBooking->kamar->kos->nama_kos ?? 'Kos'))
+        : 'Belum ada kamar aktif';
+    $unreadNotif = $authPenghuni
+        ? \App\Models\Notifikasi::where('id_penghuni', $authPenghuni->id_penghuni)->where('status', 'belum_dibaca')->count()
+        : 0;
+@endphp
+
 <div id="mobileBackdrop" class="mobile-backdrop" onclick="toggleSidebar(false)"></div>
 
 <aside id="sidebar" class="sidebar">
     <div>
         <!-- Brand Header -->
         <a href="{{ route('public.landing') }}" class="sidebar-brand" style="justify-content:flex-start;gap:10px;padding:4px 6px 16px;" title="Kembali ke Landing Page">
-            <img src="{{ asset('images/Logo/remove bg/Logo Doang hitam.png') }}" alt="Kosin Aja" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;">
+            <img src="{{ asset('images/Logo/removebg/Logo Doang hitam.png') }}" alt="Kosin Aja" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;">
             <div class="brand-text" style="font-size:18px;line-height:1.1;">Kosin<br>Aja</div>
         </a>
 
         <!-- Room Info Box -->
         <a href="{{ route('penghuni.informasi-kamar') }}" class="room-mini-card" title="Lihat Informasi Kamar">
-            <div class="room-mini-title">Kamar B-11 &bull; Kos Melati</div>
+            <div class="room-mini-title">{{ $kamarLabel }}</div>
             <span class="pill-active-resident">
                 <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -88,7 +103,9 @@
                     </svg>
                     <span>Notifikasi</span>
                 </span>
-                <span id="sidebarNotifBadge" class="nav-count-blue">2</span>
+                @if ($unreadNotif > 0)
+                    <span id="sidebarNotifBadge" class="nav-count-blue">{{ $unreadNotif }}</span>
+                @endif
             </a>
 
             <a href="{{ route('penghuni.profil') }}" class="nav-item {{ $active === 'profil' ? 'active' : '' }}">
@@ -105,10 +122,10 @@
     <!-- Bottom Profile & Logout -->
     <div class="sidebar-bottom">
         <a href="{{ route('penghuni.profil') }}" class="profile-mini" title="Buka Profil Saya">
-            <div class="avatar-circle">RP</div>
+            <div class="avatar-circle">{{ $inisialPenghuni }}</div>
             <div>
-                <div class="profile-mini-name">Raka Pratama</div>
-                <div class="profile-mini-room">Kamar B-11 &bull; Melati</div>
+                <div class="profile-mini-name">{{ $namaPenghuni }}</div>
+                <div class="profile-mini-room">{{ $kamarLabel }}</div>
             </div>
         </a>
 

@@ -40,4 +40,9 @@ class Kamar extends Model
     {
         return $this->hasMany(Booking::class, 'id_kamar', 'id_kamar');
     }
+
+    public function fotoKamar(): HasMany
+    {
+        return $this->hasMany(FotoKamar::class, 'id_kamar', 'id_kamar')->orderBy('urutan');
+    }
 }

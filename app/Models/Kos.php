@@ -21,6 +21,9 @@ class Kos extends Model
         'alamat',
         'deskripsi',
         'gambar',
+        'latitude',
+        'longitude',
+        'link_maps',
     ];
 
     public function adminKos(): BelongsTo
@@ -41,5 +44,10 @@ class Kos extends Model
     public function peraturan(): HasMany
     {
         return $this->hasMany(Peraturan::class, 'id_kos', 'id_kos');
+    }
+
+    public function durasiSewa(): HasMany
+    {
+        return $this->hasMany(DurasiSewa::class, 'id_kos', 'id_kos')->orderBy('jumlah_bulan');
     }
 }

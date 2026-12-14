@@ -76,7 +76,7 @@ class PengaduanController extends Controller
             'status' => 'belum_dibaca',
         ]);
 
-        return redirect()->route('penghuni.pengaduan.index')
+        return redirect()->route('penghuni.pengaduan')
             ->with('success', 'Pengaduan berhasil dikirim dan menunggu penanganan.');
     }
 

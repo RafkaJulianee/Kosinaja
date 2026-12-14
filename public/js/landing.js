@@ -182,7 +182,7 @@
     document.querySelectorAll('[data-section-link]').forEach(function (link) {
         link.addEventListener('click', function (e) {
             const targetId = link.getAttribute('data-section-link');
-            if (!targetId) return;
+            if (!targetId || !document.getElementById(targetId)) return;
             e.preventDefault();
             const focusSearch = link.getAttribute('data-focus-search') === 'true';
             animateScrollToSection(targetId, focusSearch);

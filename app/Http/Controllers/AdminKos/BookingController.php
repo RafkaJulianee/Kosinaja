@@ -25,7 +25,7 @@ class BookingController extends Controller
             $query->where('status', $request->string('status'));
         }
 
-        $bookingList = $query->latest('tanggal_booking')->paginate(15);
+        $bookingList = $query->latest('tanggal_booking')->get();
 
         return view('admin-kos.booking.index', compact('bookingList'));
     }
@@ -55,9 +55,10 @@ class BookingController extends Controller
             $booking->penghuni->update(['status_akun' => 'aktif']);
             $booking->kamar->update(['status' => 'terisi']);
 
+            $durasiBulan = max(1, (int) ($booking->durasi_bulan ?? 1));
             $tanggalMulai = $validated['tanggal_mulai'] ?? $booking->tanggal_masuk->toDateString();
-            $tanggalBerakhir = $validated['tanggal_berakhir'] ?? $booking->tanggal_masuk->copy()->addMonth()->toDateString();
-            $totalHarga = $validated['total_harga'] ?? $booking->kamar->harga;
+            $tanggalBerakhir = $validated['tanggal_berakhir'] ?? $booking->tanggal_masuk->copy()->addMonths($durasiBulan)->toDateString();
+            $totalHarga = $validated['total_harga'] ?? ($booking->total_tagihan ?? $booking->kamar->harga);
 
             KontrakSewa::create([
                 'id_booking' => $booking->id_booking,
@@ -77,7 +78,7 @@ class BookingController extends Controller
             ]);
         });
 
-        return redirect()->route('admin-kos.booking.index')
+        return redirect()->route('admin.booking.index')
             ->with('success', 'Booking disetujui, akun penghuni diaktifkan, dan kontrak sewa berhasil dibuat.');
     }
 
@@ -106,7 +107,7 @@ class BookingController extends Controller
             ]);
         });
 
-        return redirect()->route('admin-kos.booking.index')
+        return redirect()->route('admin.booking.index')
             ->with('success', 'Booking telah ditolak.');
     }
 

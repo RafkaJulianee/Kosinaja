@@ -13,7 +13,7 @@ class KamarController extends Controller
     {
         $penghuniId = Auth::guard('penghuni')->id();
 
-        $kontrakAktif = KontrakSewa::with(['booking.kamar.kos.fasilitas', 'booking.kamar.kos.peraturan', 'booking.kamar.kos.adminKos'])
+        $kontrakAktif = KontrakSewa::with(['booking.kamar.fotoKamar', 'booking.kamar.kos.fasilitas', 'booking.kamar.kos.peraturan', 'booking.kamar.kos.adminKos'])
             ->whereHas('booking', fn ($q) => $q->where('id_penghuni', $penghuniId))
             ->where('status', 'aktif')
             ->latest()
