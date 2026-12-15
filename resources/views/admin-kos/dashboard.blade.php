@@ -19,7 +19,7 @@
                     </button>
                     <div>
                         <p class="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">
-                            OPERASIONAL PROPERTI &bull; KOS MELATI RESIDENCE
+                            OPERASIONAL PROPERTI &bull; {{ strtoupper($kos->nama_kos ?? "KOS BELUM DIATUR") }}
                         </p>
                         <h1 class="text-[22px] font-bold text-slate-900 tracking-tight mt-0.5">
                             Dashboard Admin Kos
@@ -88,7 +88,7 @@
                 <div class="rounded-2xl bg-[#0B1220] text-white p-5 flex flex-col justify-between shadow-sm overflow-hidden">
                     <div class="flex items-start justify-between gap-2">
                         <span class="text-[12.5px] font-medium text-slate-300 leading-snug">
-                            Pemasukan Sewa<br>Terverifikasi (Des 2026)
+                            Pemasukan Sewa<br>Terverifikasi
                         </span>
                         <svg class="w-5 h-5 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 2l2.4 2.4L17.8 4l.4 3.4L21 9.6l-1.8 3 .8 3.3-3.2 1.2L15 20l-3-1.5L9 20l-1.8-2.9L4 15.9l.8-3.3-1.8-3 2.8-2.2.4-3.4 3.4.4L12 2z"></path>
@@ -98,7 +98,7 @@
 
                     <div class="mt-3">
                         <div class="text-[22px] font-bold leading-tight tracking-tight">Rp</div>
-                        <div class="text-[26px] font-bold leading-tight tracking-tight">28.500.000</div>
+                        <div class="text-[26px] font-bold leading-tight tracking-tight">{{ number_format($totalPendapatan ?? 0, 0, ",", ".") }}</div>
                     </div>
 
                     <div class="mt-4">
@@ -107,7 +107,7 @@
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <polyline points="9 12 11.5 14.5 15.5 9.5"></polyline>
                             </svg>
-                            <span class="truncate">19 dari 22 Tagihan Lunas &bull; QRIS</span>
+                            <span class="truncate">{{ $tagihanBelumLunas ?? 0 }} Tagihan Belum Lunas</span>
                         </span>
                     </div>
                 </div>
@@ -124,8 +124,8 @@
                     </div>
 
                     <div class="mt-4 flex items-baseline gap-1.5">
-                        <span class="text-[28px] font-bold text-slate-900 leading-none tracking-tight">22</span>
-                        <span class="text-[13px] font-medium text-slate-500">/ 28 Kamar</span>
+                        <span class="text-[28px] font-bold text-slate-900 leading-none tracking-tight">{{ $kamarTerisi ?? 0 }}</span>
+                        <span class="text-[13px] font-medium text-slate-500">/ {{ $totalKamar ?? 0 }} Kamar</span>
                     </div>
 
                     <div class="mt-4">
@@ -135,7 +135,7 @@
                                 <path d="M5 21V7l8-4v18"></path>
                                 <path d="M19 21V11l-6-4"></path>
                             </svg>
-                            <span class="truncate">6 Kamar Tersedia (78,5% Okupansi)</span>
+                            <span class="truncate">{{ $kamarTersedia ?? 0 }} Kamar Tersedia ({{ ($totalKamar ?? 0) > 0 ? round((($kamarTerisi ?? 0) / $totalKamar) * 100, 1) : 0 }}% Okupansi)</span>
                         </span>
                     </div>
                 </div>
@@ -189,7 +189,7 @@
                                 <line x1="12" y1="8" x2="12" y2="12"></line>
                                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
                             </svg>
-                            1 Baru &bull; 1 Diproses
+                            {{ $pengaduanTerbuka ?? 0 }} Laporan Aktif
                         </span>
                     </div>
                 </div>
@@ -301,8 +301,8 @@
                                         </svg>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-[12.5px] font-bold text-slate-900 truncate">Raka Pratama (B-11)</p>
-                                        <p class="text-[11px] text-slate-500 truncate">Masuk tgl 15 Des 2026</p>
+                                        <p class="text-[12.5px] font-bold text-slate-900 truncate">{{ $recentBookings->first()?->penghuni?->nama ?? "Belum ada booking baru" }}</p>
+                                        <p class="text-[11px] text-slate-500 truncate">{{ $recentBookings->first()?->kamar?->nama_kamar ?? "-" }}</p>
                                     </div>
                                 </div>
                                 <a href="{{ route('admin.booking.index') }}" class="text-[12px] font-semibold text-amber-600 hover:text-amber-700 shrink-0 whitespace-nowrap">
@@ -319,8 +319,8 @@
                                         </svg>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-[12.5px] font-bold text-slate-900 truncate">Dimas Anggara (C-02)</p>
-                                        <p class="text-[11px] text-slate-500 truncate">Keran mandi bocor</p>
+                                        <p class="text-[12.5px] font-bold text-slate-900 truncate">{{ $recentPengaduan->first()?->penghuni?->nama ?? "Belum ada pengaduan aktif" }}</p>
+                                        <p class="text-[11px] text-slate-500 truncate">{{ $recentPengaduan->first()?->judul ?? "-" }}</p>
                                     </div>
                                 </div>
                                 <a href="{{ route('admin.pengaduan.index') }}" class="text-[12px] font-semibold text-rose-600 hover:text-rose-700 shrink-0 whitespace-nowrap">
@@ -354,7 +354,7 @@
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <polyline points="12 6 12 12 16 14"></polyline>
                             </svg>
-                            3 Menunggu
+                            {{ $pembayaranMenunggu ?? 0 }} Menunggu
                         </span>
                     </div>
 

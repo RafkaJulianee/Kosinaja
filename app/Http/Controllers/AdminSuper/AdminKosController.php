@@ -31,7 +31,18 @@ class AdminKosController extends Controller
 
         $adminKosList = $query->latest()->paginate(15);
 
-        return view('admin-super.admin-kos.index', compact('adminKosList'));
+        $totalMitra = AdminKos::count();
+        $aktifCount = AdminKos::where('status_akun', 'aktif')->count();
+        $pendingCount = AdminKos::where('status_akun', 'pending')->count();
+        $nonaktifCount = AdminKos::where('status_akun', 'nonaktif')->count();
+
+        return view('admin-super.admin-kos.index', compact(
+            'adminKosList',
+            'totalMitra',
+            'aktifCount',
+            'pendingCount',
+            'nonaktifCount'
+        ));
     }
 
     public function show(AdminKos $adminKos): View

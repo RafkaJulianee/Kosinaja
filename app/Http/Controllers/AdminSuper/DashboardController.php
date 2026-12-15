@@ -37,6 +37,12 @@ class DashboardController extends Controller
             ->take(10)
             ->get();
 
+        $paketDistribusi = PaketLangganan::withCount([
+            'langganan as aktif_count' => fn ($q) => $q->where('status', 'aktif'),
+        ])->orderByDesc('aktif_count')->get();
+
+        $totalLanggananAktif = $paketDistribusi->sum('aktif_count');
+
         return view('admin-super.dashboard', compact(
             'totalAdminKos',
             'totalMitraAktif',
@@ -45,7 +51,9 @@ class DashboardController extends Controller
             'pembayaranPendingAmount',
             'totalPendapatan',
             'pendingPayments',
-            'expiringSubscriptions'
+            'expiringSubscriptions',
+            'paketDistribusi',
+            'totalLanggananAktif'
         ));
     }
 

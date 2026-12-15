@@ -93,7 +93,7 @@
 
                     <div class="my-2">
                         <div class="text-[30px] font-extrabold tracking-tight leading-tight tabular-nums">
-                            64 Mitra
+                            {{ $totalMitra ?? 0 }} Mitra
                         </div>
                     </div>
 
@@ -126,7 +126,7 @@
 
                     <div class="my-2">
                         <div class="text-[30px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
-                            58 Akun
+                            {{ $aktifCount ?? 0 }} Akun
                         </div>
                     </div>
 
@@ -157,7 +157,7 @@
 
                     <div class="my-2">
                         <div class="text-[30px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
-                            4 Akun
+                            {{ $pendingCount ?? 0 }} Akun
                         </div>
                     </div>
 
@@ -187,7 +187,7 @@
 
                     <div class="my-2">
                         <div class="text-[30px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
-                            2 Akun
+                            {{ $nonaktifCount ?? 0 }} Akun
                         </div>
                     </div>
 
@@ -208,22 +208,22 @@
                         <button type="button"
                                 onclick="setStatusFilter('all', this)"
                                 class="status-tab px-3.5 py-2 rounded-xl bg-[#0B0F19] text-white text-[12px] font-semibold transition cursor-pointer">
-                            Semua Mitra (64)
+                            Semua Mitra ({{ $totalMitra ?? 0 }})
                         </button>
                         <button type="button"
                                 onclick="setStatusFilter('aktif', this)"
                                 class="status-tab px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-[12px] font-semibold transition cursor-pointer">
-                            Aktif (58)
+                            Aktif ({{ $aktifCount ?? 0 }})
                         </button>
                         <button type="button"
                                 onclick="setStatusFilter('menunggu', this)"
                                 class="status-tab px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-[12px] font-semibold transition cursor-pointer">
-                            Menunggu Aktivasi (4)
+                            Menunggu Aktivasi ({{ $pendingCount ?? 0 }})
                         </button>
                         <button type="button"
                                 onclick="setStatusFilter('nonaktif', this)"
                                 class="status-tab px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-[12px] font-semibold transition cursor-pointer">
-                            Nonaktif (2)
+                            Nonaktif ({{ $nonaktifCount ?? 0 }})
                         </button>
                     </div>
 
@@ -395,7 +395,7 @@
                 {{-- Footer & Pagination --}}
                 <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[12px]">
                     <p class="text-slate-500">
-                        Menampilkan <span id="mitra-visible-range" class="font-bold text-slate-800">1&ndash;6</span> dari <span class="font-bold text-slate-800">64</span> mitra Admin Kos
+                        Menampilkan <span id="mitra-visible-range" class="font-bold text-slate-800">{{ $adminKosList->count() }}</span> dari <span class="font-bold text-slate-800">{{ $totalMitra ?? 0 }}</span> mitra Admin Kos
                     </p>
 
                     <div class="flex items-center gap-1">

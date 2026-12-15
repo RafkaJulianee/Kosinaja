@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin-super')
+@extends('layouts.admin-super')
 @section('title', 'Dashboard Admin Super â€” Kosin Aja')
 @section('active_menu', 'dashboard')
 
@@ -363,7 +363,7 @@
                     {{-- Table Footer --}}
                     <div class="mt-4 pt-1 flex flex-wrap items-center justify-between gap-2 text-[12px]">
                         <p class="text-slate-500">
-                            Menampilkan <span id="visible-count" class="font-bold text-slate-800">5</span> dari <span class="font-bold text-slate-800">142</span> total transaksi bulan ini
+                            Menampilkan <span id="visible-count" class="font-bold text-slate-800">{{ count($pendingPayments ?? []) }}</span> antrean menunggu verifikasi
                         </p>
                         <a href="{{ route('admin-super.transaksi-langganan') }}"
                            class="inline-flex items-center gap-1.5 font-bold text-[#2563EB] hover:text-blue-700 transition">
@@ -390,56 +390,36 @@
                                 </h3>
                             </div>
                             <span class="inline-flex flex-col items-center justify-center px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-slate-600 text-[11px] font-bold leading-tight tabular-nums shrink-0">
-                                <span>142</span>
+                                <span>{{ $totalLanggananAktif ?? 0 }}</span>
                                 <span class="text-[10px] font-semibold text-slate-500">Total</span>
                             </span>
                         </div>
 
                         <div class="mt-5 space-y-4">
-                            {{-- Paket Juragan --}}
-                            <div>
-                                <div class="flex items-center justify-between text-[12px] gap-2">
-                                    <span class="font-bold text-slate-900">Paket Juragan (50 Kamar)</span>
-                                    <span class="font-bold text-[#2563EB] tabular-nums">68 Mitra (48%)</span>
+                            @forelse ($paketDistribusi ?? [] as $pkt)
+                                @php
+                                    $aktif = (int) ($pkt->aktif_count ?? 0);
+                                    $persen = ($totalLanggananAktif ?? 0) > 0 ? round(($aktif / $totalLanggananAktif) * 100) : 0;
+                                    $omzetPaket = $aktif * (float) $pkt->harga;
+                                @endphp
+                                <div>
+                                    <div class="flex items-center justify-between text-[12px] gap-2">
+                                        <span class="font-bold text-slate-900">{{ $pkt->nama_paket }} ({{ $pkt->batas_kamar }} Kamar)</span>
+                                        <span class="font-bold text-[#2563EB] tabular-nums">{{ $aktif }} Mitra ({{ $persen }}%)</span>
+                                    </div>
+                                    <div class="mt-1.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full rounded-full bg-[#2563EB]" style="width: {{ $persen }}%"></div>
+                                    </div>
+                                    <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums">
+                                        <span class="text-slate-400">Rp {{ number_format($pkt->harga, 0, ',', '.') }} / bln</span>
+                                        <span class="font-bold text-slate-700">Rp {{ number_format($omzetPaket, 0, ',', '.') }} / bln</span>
+                                    </div>
                                 </div>
-                                <div class="mt-1.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                                    <div class="h-full rounded-full bg-[#2563EB]" style="width: 48%"></div>
+                            @empty
+                                <div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-400">
+                                    Belum ada paket langganan di database.
                                 </div>
-                                <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums">
-                                    <span class="text-slate-400">Rp 350.000 / bln</span>
-                                    <span class="font-bold text-slate-700">Rp 23.800.000 / bln</span>
-                                </div>
-                            </div>
-
-                            {{-- Paket Sultan --}}
-                            <div>
-                                <div class="flex items-center justify-between text-[12px] gap-2">
-                                    <span class="font-bold text-slate-900">Paket Sultan (100+ Kamar)</span>
-                                    <span class="font-bold text-slate-800 tabular-nums">42 Mitra (30%)</span>
-                                </div>
-                                <div class="mt-1.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                                    <div class="h-full rounded-full bg-[#0B0F19]" style="width: 30%"></div>
-                                </div>
-                                <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums">
-                                    <span class="text-slate-400">Rp 600.000 / bln</span>
-                                    <span class="font-bold text-slate-700">Rp 25.200.000 / bln</span>
-                                </div>
-                            </div>
-
-                            {{-- Paket Pemula --}}
-                            <div>
-                                <div class="flex items-center justify-between text-[12px] gap-2">
-                                    <span class="font-bold text-slate-900">Paket Pemula (15 Kamar)</span>
-                                    <span class="font-semibold text-slate-500 tabular-nums">32 Mitra (22%)</span>
-                                </div>
-                                <div class="mt-1.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                                    <div class="h-full rounded-full bg-slate-400" style="width: 22%"></div>
-                                </div>
-                                <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums">
-                                    <span class="text-slate-400">Rp 150.000 / bln</span>
-                                    <span class="font-bold text-slate-700">Rp 4.800.000 / bln</span>
-                                </div>
-                            </div>
+                            @endforelse
                         </div>
 
                         <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">

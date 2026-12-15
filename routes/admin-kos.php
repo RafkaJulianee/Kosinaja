@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminKos\BookingController;
+use App\Http\Controllers\AdminKos\DashboardController;
 use App\Http\Controllers\AdminKos\KamarController;
 use App\Http\Controllers\AdminKos\ProfilController;
 use Illuminate\Support\Facades\Route;
@@ -18,7 +19,7 @@ Route::prefix('admin-kos')
     ->name('admin.')
     ->middleware('role:admin_kos')
     ->group(function () {
-        Route::view('/dashboard', 'admin-kos.dashboard')->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
         Route::match(['put', 'post'], '/profil', [ProfilController::class, 'update'])->name('profil.update');
         Route::resource('kamar', KamarController::class)->except(['show']);

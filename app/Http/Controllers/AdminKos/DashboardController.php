@@ -17,6 +17,7 @@ class DashboardController extends Controller
     public function index(): View
     {
         $adminKos = Auth::guard('admin_kos')->user();
+        $kos = Kos::where('id_admin_kos', $adminKos->id_admin_kos)->first();
         $kosIds = Kos::where('id_admin_kos', $adminKos->id_admin_kos)->pluck('id_kos');
 
         $totalKos = $kosIds->count();
@@ -44,7 +45,29 @@ class DashboardController extends Controller
             ->whereIn('status', ['menunggu_penanganan', 'diproses'])
             ->count();
 
+        $recentBookings = Booking::with(['penghuni', 'kamar'])
+            ->whereHas('kamar', fn ($q) => $q->whereIn('id_kos', $kosIds))
+            ->where('status', 'menunggu')
+            ->latest('tanggal_booking')
+            ->take(3)
+            ->get();
+
+        $recentPengaduan = Pengaduan::with(['penghuni', 'kontrakSewa.booking.kamar'])
+            ->whereHas('kontrakSewa.booking.kamar', fn ($q) => $q->whereIn('id_kos', $kosIds))
+            ->whereIn('status', ['menunggu_penanganan', 'diproses'])
+            ->latest('tanggal_pengaduan')
+            ->take(3)
+            ->get();
+
+        $pendingPayments = PembayaranSewa::with(['tagihan.kontrakSewa.booking.penghuni', 'tagihan.kontrakSewa.booking.kamar'])
+            ->whereHas('tagihan.kontrakSewa.booking.kamar', fn ($q) => $q->whereIn('id_kos', $kosIds))
+            ->where('status', 'menunggu_verifikasi')
+            ->latest('tanggal_pembayaran')
+            ->take(5)
+            ->get();
+
         return view('admin-kos.dashboard', compact(
+            'kos',
             'totalKos',
             'totalKamar',
             'kamarTersedia',
@@ -53,7 +76,10 @@ class DashboardController extends Controller
             'tagihanBelumLunas',
             'pembayaranMenunggu',
             'totalPendapatan',
-            'pengaduanTerbuka'
+            'pengaduanTerbuka',
+            'recentBookings',
+            'recentPengaduan',
+            'pendingPayments'
         ));
     }
 }

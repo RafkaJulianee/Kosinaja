@@ -26,6 +26,14 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        AdminSuper::updateOrCreate(
+            ['email' => 'rafka@gmail.com'],
+            [
+                'nama' => 'Rafka',
+                'password' => Hash::make('123456'),
+            ]
+        );
+
         AdminKos::updateOrCreate(
             ['email' => 'admin-kos@gmail.com'],
             [
