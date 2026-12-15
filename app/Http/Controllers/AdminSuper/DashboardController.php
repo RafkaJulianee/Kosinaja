@@ -29,6 +29,14 @@ class DashboardController extends Controller
             ->take(10)
             ->get();
 
+        $expiringSubscriptions = Langganan::with(['adminKos', 'paket'])
+            ->where('status', 'aktif')
+            ->whereNotNull('tanggal_berakhir')
+            ->whereDate('tanggal_berakhir', '<=', now()->addDays(7))
+            ->orderBy('tanggal_berakhir')
+            ->take(10)
+            ->get();
+
         return view('admin-super.dashboard', compact(
             'totalAdminKos',
             'totalMitraAktif',
@@ -36,7 +44,8 @@ class DashboardController extends Controller
             'pembayaranPendingCount',
             'pembayaranPendingAmount',
             'totalPendapatan',
-            'pendingPayments'
+            'pendingPayments',
+            'expiringSubscriptions'
         ));
     }
 

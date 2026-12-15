@@ -95,6 +95,21 @@
                     @enderror
                 </div>
 
+                @if (!empty($pengaturanPembayaran))
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm">
+                        <p class="font-semibold text-slate-900 mb-1">Informasi Pembayaran Langganan</p>
+                        <p class="text-slate-600">Metode: <span class="font-medium text-slate-900">{{ $pengaturanPembayaran->nama_metode }}</span></p>
+                        <p class="text-slate-600">No. Rekening / ID: <span class="font-medium text-slate-900">{{ $pengaturanPembayaran->nomor_rekening }}</span></p>
+                        <p class="text-slate-600">Atas Nama: <span class="font-medium text-slate-900">{{ $pengaturanPembayaran->atas_nama }}</span></p>
+                        @if (!empty($pengaturanPembayaran->gambar_qris))
+                            <div class="mt-3">
+                                <img src="{{ asset('storage/' . $pengaturanPembayaran->gambar_qris) }}" alt="QRIS Pembayaran"
+                                    class="h-40 w-40 object-contain rounded-lg border border-slate-200 bg-white p-1.5">
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
                 <div>
                     <label for="bukti_pembayaran" class="block text-sm font-medium text-gray-700 mb-1">
                         Bukti Pembayaran <span class="text-gray-400 font-normal">(Opsional, JPG/PNG maks. 2MB)</span>

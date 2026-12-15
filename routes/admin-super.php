@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +29,9 @@ Route::prefix('admin-super')
         Route::patch('/verifikasi-pembayaran/{pembayaran}/tolak', [\App\Http\Controllers\AdminSuper\VerifikasiPembayaranController::class, 'tolak'])->name('verifikasi-pembayaran.tolak');
 
         Route::get('/transaksi-langganan', [\App\Http\Controllers\AdminSuper\TransaksiLanggananController::class, 'index'])->name('transaksi-langganan');
+        Route::get('/transaksi-langganan/export-csv', [\App\Http\Controllers\AdminSuper\TransaksiLanggananController::class, 'exportCsv'])->name('transaksi-langganan.export-csv');
+        Route::get('/pengaturan-pembayaran', [\App\Http\Controllers\AdminSuper\PengaturanPembayaranController::class, 'index'])->name('pengaturan-pembayaran.index');
+        Route::put('/pengaturan-pembayaran', [\App\Http\Controllers\AdminSuper\PengaturanPembayaranController::class, 'update'])->name('pengaturan-pembayaran.update');
         Route::view('/notifikasi', 'admin-super.notifikasi')->name('notifikasi');
         Route::view('/pengaturan-platform', 'admin-super.pengaturan')->name('pengaturan-platform');
         Route::view('/pengaturan', 'admin-super.pengaturan')->name('pengaturan');

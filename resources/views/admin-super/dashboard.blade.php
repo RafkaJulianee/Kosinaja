@@ -1,5 +1,5 @@
-@extends('layouts.admin-super')
-@section('title', 'Dashboard Admin Super — Kosin Aja')
+﻿@extends('layouts.admin-super')
+@section('title', 'Dashboard Admin Super â€” Kosin Aja')
 @section('active_menu', 'dashboard')
 
 @push('styles')
@@ -576,7 +576,7 @@
         const mm = String(now.getMinutes()).padStart(2, '0');
         const el = document.getElementById('sync-timestamp');
         if (el) {
-            el.textContent = `Pembaruan Terakhir: Hari ini • ${hh}:${mm} WIB`;
+            el.textContent = `Pembaruan Terakhir: Hari ini â€¢ ${hh}:${mm} WIB`;
         }
         showToast('Data mutasi QRIS DANA berhasil disinkronkan.');
     }
@@ -634,4 +634,5 @@
     }
 </script>
 @endpush
+
 

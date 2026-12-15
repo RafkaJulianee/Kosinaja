@@ -22,7 +22,9 @@ class LandingController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Kos::with(['adminKos', 'kamar' => function ($q) {
+        $query = Kos::whereHas('adminKos', function ($q) {
+            $q->where('status_akun', 'aktif');
+        })->with(['adminKos', 'kamar' => function ($q) {
             $q->where('status', 'tersedia');
         }, 'fasilitas']);
 
