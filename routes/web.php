@@ -21,11 +21,13 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/registrasi-mitra', function () {
     $path = resource_path('views/public/registrasi-mitra.blade.php');
+    $paketList = \App\Models\PaketLangganan::orderBy('harga')->get();
 
     return (is_file($path) && filesize($path) > 0)
-        ? view('public.registrasi-mitra')
+        ? view('public.registrasi-mitra', compact('paketList'))
         : redirect('/#paket-pemilik');
 })->name('registrasi-mitra');
+Route::post('/registrasi-mitra', [LandingController::class, 'storeRegistrasiMitra'])->name('registrasi-mitra.store');
 
 /*
 |--------------------------------------------------------------------------

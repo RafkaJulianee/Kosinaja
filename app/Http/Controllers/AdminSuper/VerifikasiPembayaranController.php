@@ -33,6 +33,20 @@ class VerifikasiPembayaranController extends Controller
         return view('admin-super.verifikasi-pembayaran.show', compact('pembayaran'));
     }
 
+    public function setujui(PembayaranLangganan $pembayaran): RedirectResponse
+    {
+        return $this->prosesVerifikasi($pembayaran, 'disetujui');
+    }
+
+    public function tolak(Request $request, PembayaranLangganan $pembayaran): RedirectResponse
+    {
+        $validated = $request->validate([
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        return $this->prosesVerifikasi($pembayaran, 'ditolak', $validated['catatan'] ?? null);
+    }
+
     public function verifikasi(Request $request, PembayaranLangganan $pembayaran): RedirectResponse
     {
         $validated = $request->validate([
@@ -40,17 +54,22 @@ class VerifikasiPembayaranController extends Controller
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
 
+        return $this->prosesVerifikasi($pembayaran, $validated['status'], $validated['catatan'] ?? null);
+    }
+
+    private function prosesVerifikasi(PembayaranLangganan $pembayaran, string $status, ?string $catatan = null): RedirectResponse
+    {
         $adminSuper = Auth::guard('admin_super')->user();
 
-        DB::transaction(function () use ($validated, $pembayaran, $adminSuper) {
+        DB::transaction(function () use ($status, $catatan, $pembayaran, $adminSuper) {
             $pembayaran->update([
-                'status' => $validated['status'],
+                'status' => $status,
                 'id_admin_super' => $adminSuper->id_admin_super,
             ]);
 
             $langganan = $pembayaran->langganan()->with(['paket', 'adminKos'])->first();
 
-            if ($validated['status'] === 'disetujui') {
+            if ($status === 'disetujui') {
                 $durasiHari = $langganan->paket->durasi;
                 $langganan->update([
                     'tanggal_mulai' => now()->toDateString(),
@@ -68,8 +87,8 @@ class VerifikasiPembayaranController extends Controller
                     'status' => 'ditolak',
                 ]);
 
-                $catatan = $validated['catatan'] ?? 'Silakan periksa kembali bukti pembayaran Anda.';
-                $pesan = "Pembayaran langganan paket {$langganan->paket->nama_paket} ditolak. {$catatan}";
+                $catatanText = $catatan ?: 'Silakan periksa kembali bukti pembayaran Anda.';
+                $pesan = "Pembayaran langganan paket {$langganan->paket->nama_paket} ditolak. {$catatanText}";
             }
 
             Notifikasi::create([

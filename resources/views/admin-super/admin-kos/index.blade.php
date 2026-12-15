@@ -275,49 +275,59 @@
                             </tr>
                         </thead>
                         <tbody id="mitra-table-body" class="divide-y divide-slate-100 text-[12.5px]">
-                            @foreach ($mitraAdmins ?? [] as $mitra)
+                            @forelse ($adminKosList as $mitra)
+                                @php
+                                    $latestLangganan = $mitra->langganan->first();
+                                    $paketName = $latestLangganan?->paket?->nama_paket ?? 'Belum berlangganan';
+                                    $propertiName = $mitra->kos_count > 0 ? "{$mitra->kos_count} Properti Kos" : 'Belum ada properti';
+                                    $kontak = trim(($mitra->email ?? '') . ($mitra->no_hp ? ' • ' . $mitra->no_hp : ''));
+                                    $initials = collect(explode(' ', $mitra->nama))->filter()->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('') ?: 'MK';
+                                    $statusKey = $mitra->status_akun === 'pending' ? 'menunggu' : $mitra->status_akun;
+                                @endphp
                                 <tr class="hover:bg-slate-50/70 transition mitra-row"
-                                    data-status="{{ $mitra['status_key'] }}"
-                                    data-paket="{{ strtolower($mitra['paket']) }}"
-                                    data-search="{{ strtolower($mitra['nama'] . ' ' . $mitra['kontak'] . ' ' . $mitra['properti'] . ' ' . $mitra['alamat'] . ' ' . $mitra['paket']) }}"
-                                    data-csv-nama="{{ $mitra['nama'] }}"
-                                    data-csv-kontak="{{ $mitra['kontak'] }}"
-                                    data-csv-properti="{{ $mitra['properti'] }}"
-                                    data-csv-paket="{{ $mitra['paket'] }}"
-                                    data-csv-status="{{ $mitra['status'] }}">
+                                    data-status="{{ $statusKey }}"
+                                    data-paket="{{ strtolower($paketName) }}"
+                                    data-search="{{ strtolower($mitra->nama . ' ' . $kontak . ' ' . $propertiName . ' ' . $paketName) }}"
+                                    data-csv-nama="{{ $mitra->nama }}"
+                                    data-csv-kontak="{{ $kontak }}"
+                                    data-csv-properti="{{ $propertiName }}"
+                                    data-csv-paket="{{ $paketName }}"
+                                    data-csv-status="{{ $mitra->status_akun }}">
                                     <td class="py-3.5 pr-4 align-middle">
                                         <div class="flex items-center gap-3">
-                                            <div class="w-9 h-9 rounded-full {{ $mitra['avatar_bg'] }} text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                                                {{ $mitra['initials'] }}
+                                            <div class="w-9 h-9 rounded-full bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                                                {{ $initials }}
                                             </div>
                                             <div class="min-w-0">
-                                                <div class="font-bold text-slate-900 leading-snug">{{ $mitra['nama'] }}</div>
-                                                <div class="text-[11px] text-slate-400 mt-0.5 truncate max-w-[230px]">{{ $mitra['kontak'] }}</div>
+                                                <div class="font-bold text-slate-900 leading-snug">{{ $mitra->nama }}</div>
+                                                <div class="text-[11px] text-slate-400 mt-0.5 truncate max-w-[230px]">{{ $kontak }}</div>
                                             </div>
                                         </div>
                                     </td>
 
                                     <td class="py-3.5 px-4 align-middle">
-                                        <div class="font-bold text-slate-900 leading-snug">{{ $mitra['properti'] }}</div>
-                                        <div class="text-[11px] text-slate-400 mt-0.5 max-w-[240px] leading-snug">{{ $mitra['alamat'] }}</div>
+                                        <div class="font-bold text-slate-900 leading-snug">{{ $propertiName }}</div>
+                                        <div class="text-[11px] text-slate-400 mt-0.5">Terdaftar {{ optional($mitra->created_at)->format('d M Y') ?? '-' }}</div>
                                     </td>
 
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md {{ $mitra['paket_class'] }} text-[11px] font-bold">
-                                            {{ $mitra['paket'] }}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                                            {{ $paketName }}
                                         </span>
-                                        <div class="text-[11px] mt-1 {{ $mitra['masa_class'] }}">{{ $mitra['masa_aktif'] }}</div>
+                                        <div class="text-[11px] mt-1 text-slate-400">
+                                            {{ $latestLangganan ? ucfirst($latestLangganan->status) : '-' }}
+                                        </div>
                                     </td>
 
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        @if ($mitra['status_key'] === 'aktif')
+                                        @if ($mitra->status_akun === 'aktif')
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
                                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                                 </svg>
                                                 Aktif
                                             </span>
-                                        @elseif ($mitra['status_key'] === 'menunggu')
+                                        @elseif ($mitra->status_akun === 'pending')
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold">
                                                 <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <circle cx="12" cy="12" r="9"/>
@@ -336,8 +346,27 @@
                                         @endif
                                     </td>
 
-                                    <td class="py-3.5 pl-4 align-middle text-right whitespace-nowrap">
-                                        <a href="{{ route('admin-super.admin-kos.show', $mitra['id']) }}"
+                                    <td class="py-3.5 pl-4 align-middle text-right whitespace-nowrap space-x-1.5">
+                                        @if ($mitra->status_akun !== 'aktif')
+                                            <form action="{{ route('admin-super.admin-kos.aktifkan', $mitra) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                    class="inline-flex items-center px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-semibold transition cursor-pointer">
+                                                    Aktifkan
+                                                </button>
+                                            </form>
+                                        @else
+                                            <form action="{{ route('admin-super.admin-kos.nonaktifkan', $mitra) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                    class="inline-flex items-center px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[12px] font-semibold transition cursor-pointer">
+                                                    Nonaktifkan
+                                                </button>
+                                            </form>
+                                        @endif
+                                        <a href="{{ route('admin-super.admin-kos.show', $mitra) }}"
                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[12px] font-semibold transition">
                                             <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
@@ -347,7 +376,13 @@
                                         </a>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="py-8 text-center text-sm text-slate-500">
+                                        Belum ada data mitra Admin Kos.
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

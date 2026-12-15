@@ -1,5 +1,5 @@
-@extends('layouts.admin-super')
-@section('title', 'Tambah Paket Berlangganan � Kosin Aja')
+﻿@extends('layouts.admin-super')
+@section('title', 'Tambah Paket Berlangganan — Kosin Aja')
 @section('active_menu', 'paket-langganan')
 
 @push('styles')
@@ -111,7 +111,8 @@
         </div>
 
         {{-- Form --}}
-        <form id="paket-form" onsubmit="handleSavePaket(event)" class="mt-5 space-y-4">
+        <form id="paket-form" action="{{ route('admin-super.paket-langganan.store') }}" method="POST" class="mt-5 space-y-4">
+            @csrf
             {{-- Nama Paket --}}
             <div>
                 <label for="nama-paket" class="block text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">
@@ -185,10 +186,10 @@
                           name="fitur_paket"
                           rows="4"
                           required
-                          class="mt-1.5 w-full rounded-xl bg-[#F8FAFC] border border-slate-200/90 px-3.5 py-3 text-[12.5px] font-medium text-slate-700 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition resize-y">• Manajemen hingga 50 unit kamar &amp; kontrak digital
-• Tagihan sewa otomatis &amp; verifikasi QRIS DANA
-• Pengingat tagihan via WhatsApp &amp; export laporan PDF/Excel
-• Prioritas tampil di katalog kos &amp; akses multi-admin</textarea>
+                          class="mt-1.5 w-full rounded-xl bg-[#F8FAFC] border border-slate-200/90 px-3.5 py-3 text-[12.5px] font-medium text-slate-700 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition resize-y">â€¢ Manajemen hingga 50 unit kamar &amp; kontrak digital
+â€¢ Tagihan sewa otomatis &amp; verifikasi QRIS DANA
+â€¢ Pengingat tagihan via WhatsApp &amp; export laporan PDF/Excel
+â€¢ Prioritas tampil di katalog kos &amp; akses multi-admin</textarea>
             </div>
 
             {{-- Footer Buttons --}}
@@ -250,4 +251,5 @@
     });
 </script>
 @endpush
+
 

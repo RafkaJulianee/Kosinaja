@@ -133,7 +133,7 @@
 
                     <div class="my-3">
                         <div class="text-[24px] xl:text-[26px] font-extrabold tracking-tight leading-[1.12] tabular-nums">
-                            Rp<br>24.850.000
+                            Rp<br>{{ number_format($totalPendapatan, 0, ',', '.') }}
                         </div>
                     </div>
 
@@ -168,7 +168,7 @@
 
                     <div class="my-3">
                         <div class="text-[28px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
-                            142 Mitra
+                            {{ number_format($totalAdminKos, 0, ',', '.') }} Mitra
                         </div>
                     </div>
 
@@ -181,7 +181,7 @@
                             +12 mitra baru bulan ini
                         </span>
                         <p class="text-[11px] text-slate-500 truncate">
-                            138 aktif berbayar, 4 masa percobaan
+                            {{ number_format($totalMitraAktif, 0, ',', '.') }} mitra aktif
                         </p>
                     </div>
                 </a>
@@ -202,7 +202,7 @@
 
                     <div class="my-3">
                         <div class="text-[27px] font-extrabold text-slate-900 tracking-tight leading-[1.12] tabular-nums">
-                            1.890<br>Kamar
+                            {{ number_format($totalKamar, 0, ',', '.') }}<br>Kamar
                         </div>
                     </div>
 
@@ -235,7 +235,7 @@
 
                     <div class="my-3">
                         <div id="kpi-pending-count" class="text-[28px] font-extrabold text-[#B45309] tracking-tight leading-tight tabular-nums">
-                            4 Transaksi
+                            {{ $pembayaranPendingCount }} Transaksi
                         </div>
                     </div>
 
@@ -245,7 +245,7 @@
                                 <circle cx="12" cy="12" r="9"/>
                                 <path stroke-linecap="round" d="M12 8v4m0 3h.01"/>
                             </svg>
-                            Total Rp 1.450.000 butuh review
+                            Total Rp {{ number_format($pembayaranPendingAmount, 0, ',', '.') }} butuh review
                         </span>
                         <div>
                             <a href="{{ route('admin-super.verifikasi-pembayaran.index') }}"
@@ -270,7 +270,7 @@
 
                         <div class="flex items-center gap-2.5">
                             <span id="table-pending-pill" class="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-bold tabular-nums">
-                                4 Tertunda
+                                {{ $pembayaranPendingCount }} Tertunda
                             </span>
                             <button type="button"
                                     onclick="markAllAutoVerified()"
@@ -298,61 +298,58 @@
                                     </tr>
                                 </thead>
                                 <tbody id="verification-table-body" class="divide-y divide-slate-100 text-[12.5px]">
-                                    @foreach ($pendingPayments ?? [] as $item)
+                                    @forelse ($pendingPayments as $item)
+                                        @php
+                                            $ownerName = $item->langganan?->adminKos?->nama ?? '-';
+                                            $kosName = $item->langganan?->adminKos?->kos?->first()?->nama_kos ?? 'Belum ada properti kos';
+                                            $paketName = $item->langganan?->paket?->nama_paket ?? '-';
+                                        @endphp
                                         <tr class="hover:bg-slate-50/70 transition tx-row"
-                                            data-search="{{ strtolower($item['id'] . ' ' . $item['kos'] . ' ' . $item['owner'] . ' ' . $item['paket']) }}"
-                                            data-status="{{ $item['status'] }}">
+                                            data-search="{{ strtolower($item->id_pembayaran . ' ' . $kosName . ' ' . $ownerName . ' ' . $paketName) }}"
+                                            data-status="Menunggu">
                                             <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                                <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item['id']) }}"
+                                                <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item->id_pembayaran) }}"
                                                    class="font-bold text-[#2563EB] hover:text-blue-700 hover:underline tabular-nums leading-tight block">
-                                                    {{ $item['id'] }}
+                                                    #{{ $item->id_pembayaran }}
                                                 </a>
                                             </td>
                                             <td class="py-3.5 px-4 align-middle">
                                                 <a href="{{ route('admin-super.admin-kos.index') }}" class="block group">
                                                     <div class="font-bold text-slate-900 group-hover:text-[#2563EB] transition leading-snug">
-                                                        {{ $item['kos'] }}
+                                                        {{ $kosName }}
                                                     </div>
                                                     <div class="text-[11px] text-slate-400 mt-0.5">
-                                                        {{ $item['owner'] }}
+                                                        {{ $ownerName }}
                                                     </div>
                                                 </a>
                                             </td>
                                             <td class="py-3.5 px-4 align-middle">
-                                                @if ($item['paket_style'] === 'dark')
-                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0B0F19] text-white text-[11px] font-semibold leading-tight">
-                                                        {{ $item['paket'] }}
-                                                    </span>
-                                                @else
-                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-slate-700 text-[11px] font-semibold leading-tight">
-                                                        {{ $item['paket'] }}
-                                                    </span>
-                                                @endif
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-slate-700 text-[11px] font-semibold leading-tight">
+                                                    {{ $paketName }}
+                                                </span>
                                             </td>
                                             <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
-                                                <div class="font-bold text-slate-900 tabular-nums">{{ $item['nominal'] }}</div>
-                                                <div class="text-[10px] font-semibold tracking-wide text-slate-400 mt-0.5">{{ $item['metode'] }}</div>
+                                                <div class="font-bold text-slate-900 tabular-nums">Rp {{ number_format($item->jumlah_bayar, 0, ',', '.') }}</div>
+                                                <div class="text-[10px] font-semibold tracking-wide text-slate-400 mt-0.5">TRANSFER / QRIS</div>
                                             </td>
                                             <td class="py-3.5 px-4 align-middle whitespace-nowrap text-slate-500 text-[12px]">
-                                                {{ $item['waktu'] }}
+                                                {{ optional($item->tanggal_pembayaran)->format('d M Y H:i') ?? '-' }}
                                             </td>
                                             <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
-                                                @if ($item['status'] === 'Menunggu')
-                                                    <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item['id']) }}"
-                                                       class="tx-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 hover:bg-amber-100 text-[11px] font-semibold transition">
-                                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                        Menunggu
-                                                    </a>
-                                                @else
-                                                    <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item['id']) }}"
-                                                       class="tx-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold transition">
-                                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                                        Terverifikasi
-                                                    </a>
-                                                @endif
+                                                <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item->id_pembayaran) }}"
+                                                   class="tx-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 hover:bg-amber-100 text-[11px] font-semibold transition">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                                    Menunggu
+                                                </a>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="py-8 px-4 text-center text-sm text-slate-500">
+                                                Belum ada pembayaran langganan yang menunggu verifikasi.
+                                            </td>
+                                        </tr>
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>

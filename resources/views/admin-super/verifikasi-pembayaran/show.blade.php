@@ -16,8 +16,33 @@
 
 @section('content')
 @php
-    $selectedId = $selectedId ?? ($id ?? '1');
-    $payment = $payment ?? ['id' => $id ?? '1', 'kode' => '-', 'properti' => '-', 'owner' => '-', 'paket' => '-', 'nominal' => '-', 'metode' => '-', 'waktu' => '-', 'status' => 'Menunggu', 'bukti' => '', 'ref' => '-', 'bank' => '-', 'rekening' => '-', 'catatan' => '-', 'waktu_bayar' => '-', 'nama' => '-', 'email' => '-', 'wa' => '-', 'waktu_upload' => '-'];
+    $selectedId = $pembayaran->id_pembayaran;
+    $statusLabel = match ($pembayaran->status) {
+        'disetujui' => 'Disetujui',
+        'ditolak' => 'Ditolak',
+        default => 'Menunggu',
+    };
+    $payment = [
+        'id' => $pembayaran->id_pembayaran,
+        'kode' => '#PAY-' . str_pad((string) $pembayaran->id_pembayaran, 4, '0', STR_PAD_LEFT),
+        'properti' => $pembayaran->langganan?->adminKos?->kos?->first()?->nama_kos ?? 'Belum ada properti',
+        'owner' => $pembayaran->langganan?->adminKos?->nama ?? '-',
+        'nama' => $pembayaran->langganan?->adminKos?->nama ?? '-',
+        'email' => $pembayaran->langganan?->adminKos?->email ?? '-',
+        'wa' => $pembayaran->langganan?->adminKos?->no_hp ?? '-',
+        'paket' => $pembayaran->langganan?->paket?->nama_paket ?? '-',
+        'nominal' => 'Rp ' . number_format($pembayaran->jumlah_bayar, 0, ',', '.'),
+        'metode' => 'Transfer / QRIS',
+        'waktu' => optional($pembayaran->tanggal_pembayaran)->format('d M Y H:i') ?? '-',
+        'waktu_bayar' => optional($pembayaran->tanggal_pembayaran)->format('d M Y H:i') ?? '-',
+        'waktu_upload' => optional($pembayaran->created_at)->format('d M Y H:i') ?? '-',
+        'status' => $statusLabel,
+        'bukti' => $pembayaran->bukti_pembayaran ? asset('storage/' . $pembayaran->bukti_pembayaran) : '',
+        'ref' => '#PAY-' . str_pad((string) $pembayaran->id_pembayaran, 4, '0', STR_PAD_LEFT),
+        'bank' => '-',
+        'rekening' => '-',
+        'catatan' => '-',
+    ];
 @endphp
 <header class="bg-white border-b border-slate-200/80 px-7 py-3.5 flex items-center justify-between">
             <div>

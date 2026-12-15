@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class ProfilController extends Controller
@@ -24,12 +25,17 @@ class ProfilController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100', "unique:tb_admin_super,email,{$adminSuper->id_admin_super},id_admin_super"],
+            'current_password' => ['nullable', 'required_with:password', 'current_password:admin_super'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
         if (empty($validated['password'])) {
             unset($validated['password']);
+        } else {
+            $validated['password'] = Hash::make($validated['password']);
         }
+
+        unset($validated['current_password']);
 
         $adminSuper->update($validated);
 

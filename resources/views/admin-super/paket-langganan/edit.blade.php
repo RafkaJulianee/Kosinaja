@@ -15,9 +15,6 @@
 @endpush
 
 @section('content')
-@php
-    $paket = $paket ?? ['id' => $id ?? '1', 'nama' => '', 'harga' => '', 'durasi' => '', 'max_kamar' => '', 'batas_kamar' => '', 'deskripsi' => '', 'urutan' => 1, 'populer' => false, 'fitur' => '', 'status' => 'Aktif'];
-@endphp
 <header class="bg-white border-b border-slate-200/80 px-7 py-3 flex items-center justify-between">
             <div class="flex items-center gap-2 text-[12px]">
                 <span class="px-3 py-1.5 rounded-lg bg-[#0B0F19] text-white font-bold">Paket</span>
@@ -114,7 +111,9 @@
         </div>
 
         {{-- Form --}}
-        <form id="paket-edit-form" onsubmit="handleUpdatePaket(event)" class="mt-5 space-y-4">
+        <form id="paket-edit-form" action="{{ route('admin-super.paket-langganan.update', $paketLangganan) }}" method="POST" class="mt-5 space-y-4">
+            @csrf
+            @method('PUT')
             {{-- Nama Paket --}}
             <div>
                 <label for="nama-paket" class="block text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">
@@ -124,7 +123,7 @@
                        name="nama_paket"
                        type="text"
                        required
-                       value="{{ $paket['nama'] }}"
+                       value="{{ old('nama_paket', $paketLangganan->nama_paket) }}"
                        class="mt-1.5 w-full rounded-xl bg-[#F8FAFC] border border-slate-200/90 px-3.5 py-2.5 text-[13px] font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition">
             </div>
 
@@ -140,7 +139,7 @@
                                name="harga_paket"
                                type="text"
                                required
-                               value="{{ $paket['harga'] }}"
+                               value="{{ old('harga', $paketLangganan->harga) }}"
                                oninput="formatRupiahInput(this)"
                                class="w-full bg-transparent text-[13px] font-bold text-slate-800 tabular-nums focus:outline-none">
                     </div>
@@ -155,7 +154,7 @@
                            type="number"
                            min="1"
                            required
-                           value="{{ $paket['durasi'] }}"
+                           value="{{ old('durasi', $paketLangganan->durasi) }}"
                            class="mt-1.5 w-full rounded-xl bg-[#F8FAFC] border border-slate-200/90 px-3.5 py-2.5 text-[13px] font-bold text-slate-800 tabular-nums focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition">
                 </div>
             </div>
@@ -170,7 +169,7 @@
                        type="number"
                        min="1"
                        required
-                       value="{{ $paket['batas_kamar'] }}"
+                       value="{{ old('batas_kamar', $paketLangganan->batas_kamar) }}"
                        class="mt-1.5 w-full rounded-xl bg-[#F8FAFC] border border-slate-200/90 px-3.5 py-2.5 text-[13px] font-bold text-slate-800 tabular-nums focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition">
                 <p class="mt-1.5 text-[11px] text-slate-400">
                     Jumlah kamar maksimal yang dapat dikelola Admin Kos pada paket ini.
@@ -186,7 +185,7 @@
                           name="fitur_paket"
                           rows="4"
                           required
-                          class="mt-1.5 w-full rounded-xl bg-[#F8FAFC] border border-slate-200/90 px-3.5 py-3 text-[12.5px] font-medium text-slate-700 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition resize-y">{{ $paket['fitur'] }}</textarea>
+                          class="mt-1.5 w-full rounded-xl bg-[#F8FAFC] border border-slate-200/90 px-3.5 py-3 text-[12.5px] font-medium text-slate-700 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition resize-y">{{ old('fitur', $paketLangganan->fitur) }}</textarea>
             </div>
 
             {{-- Footer Buttons --}}

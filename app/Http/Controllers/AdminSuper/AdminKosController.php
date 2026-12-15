@@ -88,6 +88,20 @@ class AdminKosController extends Controller
         return back()->with('success', 'Status akun Admin Kos berhasil diperbarui.');
     }
 
+    public function aktifkan(AdminKos $adminKos): RedirectResponse
+    {
+        $adminKos->update(['status_akun' => 'aktif']);
+
+        return back()->with('success', "Akun mitra {$adminKos->nama} berhasil diaktifkan.");
+    }
+
+    public function nonaktifkan(AdminKos $adminKos): RedirectResponse
+    {
+        $adminKos->update(['status_akun' => 'nonaktif']);
+
+        return back()->with('success', "Akun mitra {$adminKos->nama} berhasil dinonaktifkan.");
+    }
+
     public function destroy(AdminKos $adminKos): RedirectResponse
     {
         $adminKos->delete();

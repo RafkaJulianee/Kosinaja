@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Support\Facades\Route;
 
@@ -14,22 +14,21 @@ Route::prefix('admin-super')
     ->name('admin-super.')
     ->middleware('role:admin_super')
     ->group(function () {
-        Route::view('/dashboard', 'admin-super.dashboard')->name('dashboard');
+        Route::get('/dashboard', [\App\Http\Controllers\AdminSuper\DashboardController::class, 'index'])->name('dashboard');
 
-        Route::view('/admin-kos', 'admin-super.admin-kos.index')->name('admin-kos.index');
-        Route::get('/admin-kos/{id}', fn (string $id) => view('admin-super.admin-kos.show', ['id' => $id]))
-            ->name('admin-kos.show');
+        Route::get('/admin-kos', [\App\Http\Controllers\AdminSuper\AdminKosController::class, 'index'])->name('admin-kos.index');
+        Route::get('/admin-kos/{adminKos}', [\App\Http\Controllers\AdminSuper\AdminKosController::class, 'show'])->name('admin-kos.show');
+        Route::patch('/admin-kos/{adminKos}/aktifkan', [\App\Http\Controllers\AdminSuper\AdminKosController::class, 'aktifkan'])->name('admin-kos.aktifkan');
+        Route::patch('/admin-kos/{adminKos}/nonaktifkan', [\App\Http\Controllers\AdminSuper\AdminKosController::class, 'nonaktifkan'])->name('admin-kos.nonaktifkan');
 
-        Route::view('/paket-langganan', 'admin-super.paket-langganan.index')->name('paket-langganan.index');
-        Route::view('/paket-langganan/create', 'admin-super.paket-langganan.create')->name('paket-langganan.create');
-        Route::get('/paket-langganan/{id}/edit', fn (string $id) => view('admin-super.paket-langganan.edit', ['id' => $id]))
-            ->name('paket-langganan.edit');
+        Route::resource('paket-langganan', \App\Http\Controllers\AdminSuper\PaketLanggananController::class)->except(['show']);
 
-        Route::view('/verifikasi-pembayaran', 'admin-super.verifikasi-pembayaran.index')->name('verifikasi-pembayaran.index');
-        Route::get('/verifikasi-pembayaran/{id}', fn (string $id) => view('admin-super.verifikasi-pembayaran.show', ['id' => $id]))
-            ->name('verifikasi-pembayaran.show');
+        Route::get('/verifikasi-pembayaran', [\App\Http\Controllers\AdminSuper\VerifikasiPembayaranController::class, 'index'])->name('verifikasi-pembayaran.index');
+        Route::get('/verifikasi-pembayaran/{pembayaran}', [\App\Http\Controllers\AdminSuper\VerifikasiPembayaranController::class, 'show'])->name('verifikasi-pembayaran.show');
+        Route::patch('/verifikasi-pembayaran/{pembayaran}/setujui', [\App\Http\Controllers\AdminSuper\VerifikasiPembayaranController::class, 'setujui'])->name('verifikasi-pembayaran.setujui');
+        Route::patch('/verifikasi-pembayaran/{pembayaran}/tolak', [\App\Http\Controllers\AdminSuper\VerifikasiPembayaranController::class, 'tolak'])->name('verifikasi-pembayaran.tolak');
 
-        Route::view('/transaksi-langganan', 'admin-super.transaksi-langganan.index')->name('transaksi-langganan');
+        Route::get('/transaksi-langganan', [\App\Http\Controllers\AdminSuper\TransaksiLanggananController::class, 'index'])->name('transaksi-langganan');
         Route::view('/notifikasi', 'admin-super.notifikasi')->name('notifikasi');
         Route::view('/pengaturan-platform', 'admin-super.pengaturan')->name('pengaturan-platform');
         Route::view('/pengaturan', 'admin-super.pengaturan')->name('pengaturan');
@@ -43,11 +42,7 @@ Route::prefix('admin-super')
                 : redirect()->route('admin-super.transaksi-langganan');
         })->name('laporan-pendapatan');
 
-        Route::get('/profil', function () {
-            $path = resource_path('views/admin-super/profil.blade.php');
-
-            return (is_file($path) && filesize($path) > 0)
-                ? view('admin-super.profil')
-                : redirect()->route('admin-super.pengaturan-platform');
-        })->name('profil');
+        Route::get('/profil', [\App\Http\Controllers\AdminSuper\ProfilController::class, 'index'])->name('profil');
+        Route::put('/profil', [\App\Http\Controllers\AdminSuper\ProfilController::class, 'update'])->name('profil.update');
     });
+

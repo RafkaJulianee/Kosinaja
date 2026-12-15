@@ -1,5 +1,5 @@
-@extends('layouts.admin-super')
-@section('title', 'Transaksi Langganan � Kosin Aja')
+﻿@extends('layouts.admin-super')
+@section('title', 'Transaksi Langganan ï¿½ Kosin Aja')
 @section('active_menu', 'transaksi-langganan')
 
 @push('styles')
@@ -88,6 +88,24 @@
 
         {{-- Page Body --}}
         <main class="px-4 sm:px-6 lg:px-7 py-5 space-y-5 max-w-[1440px] w-full mx-auto">
+            {{-- Ringkasan Pendapatan --}}
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                <div class="bg-[#0B0F19] text-white rounded-2xl p-5 shadow-sm">
+                    <div class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400">Total Pendapatan Keseluruhan</div>
+                    <div class="mt-2 text-[24px] font-extrabold tabular-nums">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</div>
+                    <div class="mt-1 text-[11px] text-emerald-400">Dari {{ number_format($totalTransaksiDisetujui, 0, ',', '.') }} transaksi disetujui</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80">
+                    <div class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">Pendapatan Bulan Ini</div>
+                    <div class="mt-2 text-[24px] font-extrabold text-slate-900 tabular-nums">Rp {{ number_format($pendapatanBulanIni, 0, ',', '.') }}</div>
+                    <div class="mt-1 text-[11px] text-slate-400">Periode {{ now()->translatedFormat('F Y') }}</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80">
+                    <div class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">Total Transaksi</div>
+                    <div class="mt-2 text-[24px] font-extrabold text-slate-900 tabular-nums">{{ number_format($transaksiList->total(), 0, ',', '.') }}</div>
+                    <div class="mt-1 text-[11px] text-slate-400">Seluruh riwayat pembayaran langganan</div>
+                </div>
+            </section>
             {{-- Top 3 Summary Cards --}}
             <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {{-- Card 1: Dark Card - Total Pemasukan Langganan (2026) --}}
@@ -233,79 +251,79 @@
                                 <th class="py-3 pl-4 text-right whitespace-nowrap">AKSI</th>
                             </tr>
                         </thead>
-                        <tbody id="tx-table-body" class="divide-y divide-slate-100 text-[12.5px]">
-                            @foreach ($transactions ?? [] as $tx)
+                                                <tbody id="tx-table-body" class="divide-y divide-slate-100 text-[12.5px]">
+                            @forelse ($transaksiList as $item)
+                                @php
+                                    $invoice = '#INV-' . str_pad((string) $item->id_pembayaran, 4, '0', STR_PAD_LEFT);
+                                    $tanggal = optional($item->tanggal_pembayaran)->format('d M Y H:i') ?? '-';
+                                    $nama = $item->langganan?->adminKos?->nama ?? '-';
+                                    $properti = $item->langganan?->adminKos?->kos?->first()?->nama_kos ?? 'Belum ada properti';
+                                    $paket = $item->langganan?->paket?->nama_paket ?? '-';
+                                    $masa = ($item->langganan?->tanggal_mulai && $item->langganan?->tanggal_berakhir)
+                                        ? \Carbon\Carbon::parse($item->langganan->tanggal_mulai)->format('d M Y') . ' - ' . \Carbon\Carbon::parse($item->langganan->tanggal_berakhir)->format('d M Y')
+                                        : '-';
+                                    $nominal = 'Rp ' . number_format($item->jumlah_bayar, 0, ',', '.');
+                                    $statusKey = $item->status === 'disetujui' ? 'aktif' : ($item->status === 'menunggu_verifikasi' ? 'menunggu' : 'ditolak');
+                                    $statusLabel = match ($item->status) {
+                                        'disetujui' => 'Disetujui',
+                                        'ditolak' => 'Ditolak',
+                                        default => 'Menunggu',
+                                    };
+                                @endphp
                                 <tr class="hover:bg-slate-50/70 transition tx-row"
-                                    data-status="{{ $tx['status_key'] }}"
-                                    data-paket="{{ strtolower($tx['paket']) }}"
-                                    data-search="{{ strtolower($tx['invoice'] . ' ' . $tx['nama'] . ' ' . $tx['properti'] . ' ' . $tx['paket']) }}"
-                                    data-csv-invoice="{{ $tx['invoice'] }}"
-                                    data-csv-tanggal="{{ $tx['tanggal'] }}"
-                                    data-csv-nama="{{ $tx['nama'] }}"
-                                    data-csv-properti="{{ $tx['properti'] }}"
-                                    data-csv-paket="{{ $tx['paket'] }}"
-                                    data-csv-masa="{{ $tx['masa'] }}"
-                                    data-csv-nominal="{{ $tx['nominal'] }}"
-                                    data-csv-status="{{ $tx['status'] }}">
-                                    <td class="py-3.5 pr-4 align-middle whitespace-nowrap">
-                                        <button type="button"
-                                                onclick='openInvoiceModal(@json($tx))'
-                                                class="text-left font-bold text-slate-900 hover:text-[#2563EB] transition tabular-nums cursor-pointer">
-                                            {{ $tx['invoice'] }}
-                                        </button>
-                                        <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">{{ $tx['tanggal'] }}</div>
+                                    data-status="{{ $statusKey }}"
+                                    data-paket="{{ strtolower($paket) }}"
+                                    data-search="{{ strtolower($invoice . ' ' . $nama . ' ' . $properti . ' ' . $paket) }}">
+                                    <td class="py-3.5 px-4 align-middle whitespace-nowrap">
+                                        <span class="font-bold text-[#2563EB] tabular-nums leading-tight block">{{ $invoice }}</span>
+                                        <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">{{ $tanggal }}</div>
                                     </td>
-
                                     <td class="py-3.5 px-4 align-middle">
-                                        <div class="font-bold text-slate-900 leading-snug">{{ $tx['nama'] }}</div>
-                                        <div class="text-[11px] text-slate-400 mt-0.5">{{ $tx['properti'] }}</div>
+                                        <div class="font-bold text-slate-900 leading-snug">{{ $nama }}</div>
+                                        <div class="text-[11px] text-slate-400 mt-0.5">{{ $properti }}</div>
                                     </td>
-
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md {{ $tx['paket_class'] }} text-[11px] font-bold">
-                                            {{ $tx['paket'] }}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                                            {{ $paket }}
                                         </span>
-                                        <div class="text-[11px] text-slate-500 mt-1 tabular-nums">{{ $tx['masa'] }}</div>
+                                        <div class="text-[11px] text-slate-500 mt-1 tabular-nums">{{ $masa }}</div>
                                     </td>
-
-                                    <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        <div class="font-bold text-slate-900 tabular-nums">{{ $tx['nominal'] }}</div>
-                                        <div class="text-[10.5px] font-semibold text-slate-400 mt-0.5">{{ $tx['metode'] }}</div>
+                                    <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
+                                        <div class="font-bold text-slate-900 tabular-nums">{{ $nominal }}</div>
+                                        <div class="text-[10.5px] font-semibold text-slate-400 mt-0.5">TRANSFER / QRIS</div>
                                     </td>
-
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        @if ($tx['status_key'] === 'aktif')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[11px] font-semibold">
-                                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <circle cx="12" cy="12" r="9"/>
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                                                </svg>
-                                                Aktif
+                                        @if ($item->status === 'disetujui')
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                {{ $statusLabel }}
+                                            </span>
+                                        @elseif ($item->status === 'menunggu_verifikasi')
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                                {{ $statusLabel }}
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200/80 text-slate-500 text-[11px] font-semibold">
-                                                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 103-6.7L3 8m0-5v5h5"/>
-                                                    <path stroke-linecap="round" d="M12 7v5l3 2"/>
-                                                </svg>
-                                                Berakhir
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[11px] font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                                {{ $statusLabel }}
                                             </span>
                                         @endif
                                     </td>
-
-                                    <td class="py-3.5 pl-4 align-middle text-right whitespace-nowrap">
-                                        <button type="button"
-                                                onclick='openInvoiceModal(@json($tx))'
-                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[12px] font-semibold transition cursor-pointer">
-                                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h8l4 4v14a1 1 0 01-1 1H7a2 2 0 01-2-2V5a2 2 0 012-2z"/>
-                                                <path stroke-linecap="round" d="M9 12h6M9 16h4"/>
-                                            </svg>
-                                            <span>Invoice</span>
-                                        </button>
+                                    <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
+                                        <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item) }}"
+                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-[12px] font-semibold transition">
+                                            Detail
+                                        </a>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="py-8 text-center text-sm text-slate-500">
+                                        Belum ada riwayat transaksi langganan.
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -356,7 +374,7 @@
             <div class="flex justify-between gap-3"><span class="text-slate-400">Mitra Admin Kos</span><span id="inv-modal-nama" class="font-bold text-slate-900 text-right">Budi Santoso</span></div>
             <div class="flex justify-between gap-3"><span class="text-slate-400">Properti Kos</span><span id="inv-modal-properti" class="font-semibold text-slate-700 text-right">Kos Melati Residence</span></div>
             <div class="flex justify-between gap-3"><span class="text-slate-400">Paket</span><span id="inv-modal-paket" class="font-bold text-[#2563EB] text-right">Paket Pro</span></div>
-            <div class="flex justify-between gap-3"><span class="text-slate-400">Masa Berlaku</span><span id="inv-modal-masa" class="font-medium text-slate-700 text-right">01 Des – 31 Des 2026</span></div>
+            <div class="flex justify-between gap-3"><span class="text-slate-400">Masa Berlaku</span><span id="inv-modal-masa" class="font-medium text-slate-700 text-right">01 Des â€“ 31 Des 2026</span></div>
             <div class="pt-2.5 border-t border-slate-200/80 flex justify-between gap-3 items-center">
                 <span class="font-bold text-slate-600">Total Dibayar</span>
                 <span id="inv-modal-nominal" class="text-[18px] font-extrabold text-slate-900 tabular-nums">Rp 349.000</span>
@@ -428,7 +446,7 @@
 
         const rangeEl = document.getElementById('tx-visible-range');
         const emptyEl = document.getElementById('tx-empty-state');
-        if (rangeEl) rangeEl.textContent = visible > 0 ? `1–${visible}` : '0';
+        if (rangeEl) rangeEl.textContent = visible > 0 ? `1â€“${visible}` : '0';
         if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
     }
 
@@ -462,7 +480,7 @@
 
     function openInvoiceModal(tx) {
         document.getElementById('inv-modal-number').textContent = tx.invoice;
-        document.getElementById('inv-modal-date').textContent = `${tx.tanggal} • ${tx.metode}`;
+        document.getElementById('inv-modal-date').textContent = `${tx.tanggal} â€¢ ${tx.metode}`;
         document.getElementById('inv-modal-nama').textContent = tx.nama;
         document.getElementById('inv-modal-properti').textContent = tx.properti;
         document.getElementById('inv-modal-paket').textContent = tx.paket;
@@ -485,3 +503,4 @@
     });
 </script>
 @endpush
+

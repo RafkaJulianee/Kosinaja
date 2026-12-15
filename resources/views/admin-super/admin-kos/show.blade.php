@@ -16,7 +16,27 @@
 
 @section('content')
 @php
-    $mitra = $mitra ?? ['id' => $id ?? '1', 'nama' => '-', 'owner' => '-', 'email' => '-', 'telepon' => '-', 'kota' => '-', 'paket' => '-', 'status' => 'Aktif', 'kamar_total' => 0, 'kamar_terisi' => 0, 'bergabung' => '-', 'kode' => '-', 'inisial' => 'MK', 'properti' => '-', 'alamat' => '-', 'tagihan_terakhir' => '-', 'terdaftar' => '-', 'wa' => '-', 'masa_berlaku' => '-', 'wa_link' => '#'];
+    $latestLangganan = $adminKos->langganan->sortByDesc('created_at')->first();
+    $firstKos = $adminKos->kos->first();
+    $statusLabel = match ($adminKos->status_akun) {
+        'aktif' => 'Aktif',
+        'pending' => 'Menunggu Aktivasi',
+        default => 'Nonaktif',
+    };
+    $mitra = [
+        'id' => $adminKos->id_admin_kos,
+        'kode' => '#AK-' . str_pad((string) $adminKos->id_admin_kos, 4, '0', STR_PAD_LEFT),
+        'nama' => $adminKos->nama,
+        'email' => $adminKos->email,
+        'wa' => $adminKos->no_hp ?? '-',
+        'wa_link' => preg_replace('/[^0-9]/', '', (string) ($adminKos->no_hp ?? '')),
+        'status' => $statusLabel,
+        'terdaftar' => optional($adminKos->created_at)->format('d M Y') ?? '-',
+        'properti' => $firstKos?->nama_kos ?? 'Belum ada properti kos',
+        'alamat' => $firstKos?->alamat ?? '-',
+        'paket' => $latestLangganan?->paket?->nama_paket ?? 'Belum berlangganan',
+        'masa_berlaku' => $latestLangganan?->tanggal_berakhir ? \Carbon\Carbon::parse($latestLangganan->tanggal_berakhir)->format('d M Y') : '-',
+    ];
 @endphp
 <header class="bg-white border-b border-slate-200/80 px-7 py-3.5 flex items-center justify-between">
             <div>

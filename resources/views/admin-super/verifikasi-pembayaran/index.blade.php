@@ -1,5 +1,5 @@
-@extends('layouts.admin-super')
-@section('title', 'Verifikasi Pembayaran QRIS � Kosin Aja')
+﻿@extends('layouts.admin-super')
+@section('title', 'Verifikasi Pembayaran QRIS ï¿½ Kosin Aja')
 @section('active_menu', 'verifikasi-pembayaran')
 
 @push('styles')
@@ -249,89 +249,102 @@
                                 <th class="py-3 pl-4 text-right whitespace-nowrap">AKSI</th>
                             </tr>
                         </thead>
-                        <tbody id="payment-table-body" class="divide-y divide-slate-100 text-[12.5px]">
-                            @foreach ($payments ?? [] as $item)
-                                <tr class="hover:bg-slate-50/70 transition pay-row"
-                                    data-status="{{ $item['status_key'] }}"
-                                    data-search="{{ strtolower($item['kode'] . ' ' . $item['nama'] . ' ' . $item['properti'] . ' ' . $item['paket']) }}"
-                                    data-csv-kode="{{ $item['kode'] }}"
-                                    data-csv-tanggal="{{ $item['tanggal'] }}"
-                                    data-csv-nama="{{ $item['nama'] }}"
-                                    data-csv-properti="{{ $item['properti'] }}"
-                                    data-csv-paket="{{ $item['paket'] }}"
-                                    data-csv-jumlah="{{ $item['jumlah'] }}"
-                                    data-csv-status="{{ $item['status'] }}">
-                                    <td class="py-3.5 pr-4 align-middle whitespace-nowrap">
-                                        <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item['route_id']) }}"
-                                           class="font-bold text-slate-900 hover:text-[#2563EB] transition tabular-nums">
-                                            {{ $item['kode'] }}
-                                        </a>
-                                        <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">{{ $item['tanggal'] }}</div>
-                                    </td>
-
-                                    <td class="py-3.5 px-4 align-middle">
-                                        <div class="font-bold text-slate-900 leading-snug">{{ $item['nama'] }}</div>
-                                        <div class="text-[11px] text-slate-400 mt-0.5">{{ $item['properti'] }}</div>
-                                    </td>
-
+                                                <tbody id="payment-table-body" class="divide-y divide-slate-100 text-[12.5px]">
+                            @forelse ($pembayaranList as $item)
+                                @php
+                                    $kode = '#PAY-' . str_pad((string) $item->id_pembayaran, 4, '0', STR_PAD_LEFT);
+                                    $tanggal = optional($item->tanggal_pembayaran)->format('d M Y H:i') ?? '-';
+                                    $nama = $item->langganan?->adminKos?->nama ?? '-';
+                                    $properti = $item->langganan?->adminKos?->kos?->first()?->nama_kos ?? 'Belum ada properti';
+                                    $paket = $item->langganan?->paket?->nama_paket ?? '-';
+                                    $jumlah = 'Rp ' . number_format($item->jumlah_bayar, 0, ',', '.');
+                                    $statusKey = $item->status === 'menunggu_verifikasi' ? 'menunggu' : $item->status;
+                                    $statusLabel = match ($item->status) {
+                                        'disetujui' => 'Disetujui',
+                                        'ditolak' => 'Ditolak',
+                                        default => 'Menunggu',
+                                    };
+                                @endphp
+                                <tr class="hover:bg-slate-50/70 transition payment-row"
+                                    data-status="{{ $statusKey }}"
+                                    data-search="{{ strtolower($kode . ' ' . $nama . ' ' . $properti . ' ' . $paket) }}"
+                                    data-csv-kode="{{ $kode }}"
+                                    data-csv-tanggal="{{ $tanggal }}"
+                                    data-csv-nama="{{ $nama }}"
+                                    data-csv-properti="{{ $properti }}"
+                                    data-csv-paket="{{ $paket }}"
+                                    data-csv-jumlah="{{ $jumlah }}"
+                                    data-csv-status="{{ $statusLabel }}">
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">
-                                            {{ $item['paket'] }}
+                                        <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item) }}"
+                                           class="font-bold text-[#2563EB] hover:text-blue-700 hover:underline tabular-nums leading-tight block">
+                                            {{ $kode }}
+                                        </a>
+                                        <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">{{ $tanggal }}</div>
+                                    </td>
+                                    <td class="py-3.5 px-4 align-middle">
+                                        <div class="font-bold text-slate-900 leading-snug">{{ $nama }}</div>
+                                        <div class="text-[11px] text-slate-400 mt-0.5">{{ $properti }}</div>
+                                    </td>
+                                    <td class="py-3.5 px-4 align-middle whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                                            {{ $paket }}
                                         </span>
                                     </td>
-
-                                    <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        <div class="font-bold text-slate-900 tabular-nums">{{ $item['jumlah'] }}</div>
-                                        <div class="text-[10.5px] font-semibold text-slate-400 mt-0.5">{{ $item['metode'] }}</div>
+                                    <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
+                                        <div class="font-bold text-slate-900 tabular-nums">{{ $jumlah }}</div>
+                                        <div class="text-[10.5px] font-semibold text-slate-400 mt-0.5">TRANSFER / QRIS</div>
                                     </td>
-
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        @if ($item['status_key'] === 'menunggu')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200/80 text-slate-600 text-[11px] font-semibold">
-                                                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <circle cx="12" cy="12" r="9"/>
-                                                    <path stroke-linecap="round" d="M12 7v5l3 2"/>
-                                                </svg>
+                                        @if ($statusKey === 'menunggu')
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                                 Menunggu
                                             </span>
-                                        @elseif ($item['status_key'] === 'disetujui')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[11px] font-semibold">
-                                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <circle cx="12" cy="12" r="9"/>
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                                                </svg>
+                                        @elseif ($statusKey === 'disetujui')
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                                 Disetujui
                                             </span>
                                         @else
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200/80 text-rose-600 text-[11px] font-semibold">
-                                                <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <circle cx="12" cy="12" r="9"/>
-                                                    <path stroke-linecap="round" d="M9.5 9.5l5 5m0-5l-5 5"/>
-                                                </svg>
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                                                 Ditolak
                                             </span>
                                         @endif
                                     </td>
-
-                                    <td class="py-3.5 pl-4 align-middle text-right whitespace-nowrap">
-                                        @if ($item['status_key'] === 'menunggu')
-                                            <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item['route_id']) }}"
-                                               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0B0F19] hover:bg-slate-800 text-white text-[12px] font-semibold transition shadow-sm">
-                                                <svg class="w-3.5 h-3.5 text-white/90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
-                                                    <circle cx="12" cy="12" r="2.5"/>
-                                                </svg>
-                                                <span>Tinjau Bukti</span>
-                                            </a>
-                                        @else
-                                            <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item['route_id']) }}"
-                                               class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[12px] font-semibold transition">
-                                                Detail
-                                            </a>
+                                    <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap space-x-1.5">
+                                        @if ($statusKey === 'menunggu')
+                                            <form action="{{ route('admin-super.verifikasi-pembayaran.setujui', $item) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                    class="inline-flex items-center px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-semibold transition cursor-pointer">
+                                                    Setujui
+                                                </button>
+                                            </form>
+                                            <form action="{{ route('admin-super.verifikasi-pembayaran.tolak', $item) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                    class="inline-flex items-center px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[12px] font-semibold transition cursor-pointer">
+                                                    Tolak
+                                                </button>
+                                            </form>
                                         @endif
+                                        <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item) }}"
+                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[12px] font-semibold transition">
+                                            <span>Detail</span>
+                                        </a>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="py-8 text-center text-sm text-slate-500">
+                                        Belum ada data pembayaran langganan.
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -406,7 +419,7 @@
 
         const rangeEl = document.getElementById('payment-visible-range');
         const emptyEl = document.getElementById('payment-empty-state');
-        if (rangeEl) rangeEl.textContent = visible > 0 ? `1–${visible}` : '0';
+        if (rangeEl) rangeEl.textContent = visible > 0 ? `1â€“${visible}` : '0';
         if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
     }
 
@@ -440,4 +453,5 @@
     document.getElementById('payment-search')?.addEventListener('input', applyPaymentFilters);
 </script>
 @endpush
+
 

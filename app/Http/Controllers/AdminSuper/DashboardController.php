@@ -17,27 +17,26 @@ class DashboardController extends Controller
     public function index(): View
     {
         $totalAdminKos = AdminKos::count();
-        $totalKos = Kos::count();
-        $totalPenghuni = Penghuni::count();
-        $totalPaket = PaketLangganan::count();
-        $langgananAktif = Langganan::where('status', 'aktif')->count();
-        $pembayaranMenunggu = PembayaranLangganan::where('status', 'menunggu_verifikasi')->count();
+        $totalMitraAktif = AdminKos::where('status_akun', 'aktif')->count();
+        $totalKamar = \App\Models\Kamar::count();
+        $pembayaranPendingCount = PembayaranLangganan::where('status', 'menunggu_verifikasi')->count();
+        $pembayaranPendingAmount = PembayaranLangganan::where('status', 'menunggu_verifikasi')->sum('jumlah_bayar');
         $totalPendapatan = PembayaranLangganan::where('status', 'disetujui')->sum('jumlah_bayar');
 
-        $transaksiTerbaru = PembayaranLangganan::with(['langganan.adminKos', 'langganan.paket'])
+        $pendingPayments = PembayaranLangganan::with(['langganan.adminKos.kos', 'langganan.paket'])
+            ->where('status', 'menunggu_verifikasi')
             ->latest('tanggal_pembayaran')
-            ->take(5)
+            ->take(10)
             ->get();
 
         return view('admin-super.dashboard', compact(
             'totalAdminKos',
-            'totalKos',
-            'totalPenghuni',
-            'totalPaket',
-            'langgananAktif',
-            'pembayaranMenunggu',
+            'totalMitraAktif',
+            'totalKamar',
+            'pembayaranPendingCount',
+            'pembayaranPendingAmount',
             'totalPendapatan',
-            'transaksiTerbaru'
+            'pendingPayments'
         ));
     }
 
