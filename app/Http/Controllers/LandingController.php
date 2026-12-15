@@ -35,7 +35,9 @@ class LandingController extends Controller
         }
 
         $kosList = $query->latest()->paginate(12);
-        $paketList = PaketLangganan::orderBy('harga')->get();
+        $paketList = PaketLangganan::withCount([
+            'langganan as aktif_count' => fn ($q) => $q->where('status', 'aktif'),
+        ])->orderBy('harga')->get();
 
         return view('public.landing', compact('kosList', 'paketList'));
     }

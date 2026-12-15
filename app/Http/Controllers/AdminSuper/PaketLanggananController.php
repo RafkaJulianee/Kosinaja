@@ -12,9 +12,23 @@ class PaketLanggananController extends Controller
 {
     public function index(): View
     {
-        $paketList = PaketLangganan::withCount('langganan')->orderBy('harga')->paginate(15);
+        $paketList = PaketLangganan::withCount([
+            'langganan',
+            'langganan as aktif_count' => fn ($q) => $q->where('status', 'aktif'),
+        ])->orderBy('harga')->paginate(15);
 
-        return view('admin-super.paket-langganan.index', compact('paketList'));
+        $totalPaket = PaketLangganan::count();
+        $totalAktif = $paketList->sum('aktif_count');
+        $paketTerpopuler = $paketList->sortByDesc('aktif_count')->first();
+        $rataHarga = $totalPaket > 0 ? (float) PaketLangganan::avg('harga') : 0;
+
+        return view('admin-super.paket-langganan.index', compact(
+            'paketList',
+            'totalPaket',
+            'totalAktif',
+            'paketTerpopuler',
+            'rataHarga'
+        ));
     }
 
     public function create(): View

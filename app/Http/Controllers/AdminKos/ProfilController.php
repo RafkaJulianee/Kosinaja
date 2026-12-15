@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\AdminKos;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminKos;
 use App\Models\Kos;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,7 @@ class ProfilController extends Controller
 {
     public function index(): View
     {
+        /** @var AdminKos $adminKos */
         $adminKos = Auth::guard('admin_kos')->user();
         $kos = Kos::with(['fasilitas', 'peraturan', 'durasiSewa'])
             ->where('id_admin_kos', $adminKos->id_admin_kos)
@@ -26,6 +28,7 @@ class ProfilController extends Controller
 
     public function update(Request $request): RedirectResponse|JsonResponse
     {
+        /** @var AdminKos $adminKos */
         $adminKos = Auth::guard('admin_kos')->user();
 
         if ($request->has('nama_kos') || $request->has('alamat')) {

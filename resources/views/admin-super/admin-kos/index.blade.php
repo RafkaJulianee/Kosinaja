@@ -93,7 +93,7 @@
 
                     <div class="my-2">
                         <div class="text-[30px] font-extrabold tracking-tight leading-tight tabular-nums">
-                            64 Mitra
+                            {{ $totalMitra ?? 0 }} Mitra
                         </div>
                     </div>
 
@@ -102,7 +102,7 @@
                             <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 7-7M14 8h6v6"/>
                             </svg>
-                            +8 Registrasi Bulan Ini
+                            +{{ $mitraBulanIni ?? 0 }} Registrasi Bulan Ini
                         </span>
                         <p class="text-[11px] text-slate-400 truncate">
                             100% data terintegrasi multi-tenant
@@ -126,7 +126,7 @@
 
                     <div class="my-2">
                         <div class="text-[30px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
-                            58 Akun
+                            {{ $totalAktif ?? 0 }} Akun
                         </div>
                     </div>
 
@@ -157,7 +157,7 @@
 
                     <div class="my-2">
                         <div class="text-[30px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
-                            4 Akun
+                            {{ $totalPending ?? 0 }} Akun
                         </div>
                     </div>
 
@@ -187,7 +187,7 @@
 
                     <div class="my-2">
                         <div class="text-[30px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
-                            2 Akun
+                            {{ $totalNonaktif ?? 0 }} Akun
                         </div>
                     </div>
 
@@ -208,22 +208,22 @@
                         <button type="button"
                                 onclick="setStatusFilter('all', this)"
                                 class="status-tab px-3.5 py-2 rounded-xl bg-[#0B0F19] text-white text-[12px] font-semibold transition cursor-pointer">
-                            Semua Mitra (64)
+                            Semua Mitra ({{ $totalMitra ?? 0 }})
                         </button>
                         <button type="button"
                                 onclick="setStatusFilter('aktif', this)"
                                 class="status-tab px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-[12px] font-semibold transition cursor-pointer">
-                            Aktif (58)
+                            Aktif ({{ $totalAktif ?? 0 }})
                         </button>
                         <button type="button"
                                 onclick="setStatusFilter('menunggu', this)"
                                 class="status-tab px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-[12px] font-semibold transition cursor-pointer">
-                            Menunggu Aktivasi (4)
+                            Menunggu Aktivasi ({{ $totalPending ?? 0 }})
                         </button>
                         <button type="button"
                                 onclick="setStatusFilter('nonaktif', this)"
                                 class="status-tab px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-[12px] font-semibold transition cursor-pointer">
-                            Nonaktif (2)
+                            Nonaktif ({{ $totalNonaktif ?? 0 }})
                         </button>
                     </div>
 
@@ -253,10 +253,10 @@
                             <div id="filter-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-20 text-[12px]">
                                 <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Filter Paket</div>
                                 <button type="button" onclick="setPaketFilter('all', 'Filter')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 font-semibold text-slate-700 cursor-pointer">Semua Paket</button>
-                                <button type="button" onclick="setPaketFilter('paket pro', 'Paket Pro')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer">Paket Pro</button>
-                                <button type="button" onclick="setPaketFilter('paket juragan', 'Paket Juragan')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer">Paket Juragan</button>
-                                <button type="button" onclick="setPaketFilter('paket sultan', 'Paket Sultan')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer">Paket Sultan</button>
-                                <button type="button" onclick="setPaketFilter('paket pemula', 'Paket Pemula')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer">Paket Pemula</button>
+                                @foreach ($paketList ?? [] as $namaPaket)
+                                    <button type="button" onclick="setPaketFilter(@json(strtolower($namaPaket)), @json($namaPaket))" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer">{{ $namaPaket }}</button>
+                                @endforeach
+                                <button type="button" onclick="setPaketFilter('belum berlangganan', 'Belum Berlangganan')" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer">Belum Berlangganan</button>
                             </div>
                         </div>
                     </div>
@@ -275,49 +275,91 @@
                             </tr>
                         </thead>
                         <tbody id="mitra-table-body" class="divide-y divide-slate-100 text-[12.5px]">
-                            @foreach ($mitraAdmins ?? [] as $mitra)
+                            @php
+                                $avatarColors = ['bg-blue-600', 'bg-indigo-600', 'bg-emerald-600', 'bg-violet-600', 'bg-amber-600', 'bg-rose-600', 'bg-slate-800'];
+                            @endphp
+                            @forelse ($adminKosList ?? [] as $idx => $adminKos)
+                                @php
+                                    $words = preg_split('/\s+/', trim($adminKos->nama)) ?: ['AK'];
+                                    $initials = strtoupper(
+                                        count($words) >= 2
+                                            ? substr($words[0], 0, 1) . substr($words[1], 0, 1)
+                                            : substr($words[0], 0, 2)
+                                    );
+                                    $avatarBg = $avatarColors[$idx % count($avatarColors)];
+                                    $kontak = $adminKos->email . ($adminKos->no_hp ? ' • ' . $adminKos->no_hp : '');
+
+                                    $firstKos = $adminKos->kos->first();
+                                    $properti = $firstKos
+                                        ? $firstKos->nama_kos . ($adminKos->kos_count > 1 ? ' (+' . ($adminKos->kos_count - 1) . ' lainnya)' : '')
+                                        : 'Belum ada properti';
+                                    $alamat = $firstKos?->alamat ?: 'Belum mengatur alamat properti kos';
+
+                                    $langgananAktif = $adminKos->langganan->first();
+                                    $paketNama = $langgananAktif?->paket?->nama_paket ?? 'Belum berlangganan';
+                                    $paketClass = $langgananAktif?->paket
+                                        ? 'bg-[#EEF4FF] text-[#2563EB]'
+                                        : 'bg-slate-100 text-slate-600';
+                                    $masaAktif = $langgananAktif?->tanggal_berakhir
+                                        ? 's/d ' . $langgananAktif->tanggal_berakhir->translatedFormat('d M Y')
+                                        : ($langgananAktif ? ucfirst(str_replace('_', ' ', $langgananAktif->status)) : '-');
+                                    $masaClass = ($langgananAktif && $langgananAktif->tanggal_berakhir && $langgananAktif->tanggal_berakhir->isPast())
+                                        ? 'text-rose-500 font-semibold'
+                                        : 'text-slate-400';
+
+                                    $statusKey = match ($adminKos->status_akun) {
+                                        'aktif' => 'aktif',
+                                        'pending' => 'menunggu',
+                                        default => 'nonaktif',
+                                    };
+                                    $statusLabel = match ($adminKos->status_akun) {
+                                        'aktif' => 'Aktif',
+                                        'pending' => 'Menunggu Aktivasi',
+                                        default => 'Nonaktif',
+                                    };
+                                @endphp
                                 <tr class="hover:bg-slate-50/70 transition mitra-row"
-                                    data-status="{{ $mitra['status_key'] }}"
-                                    data-paket="{{ strtolower($mitra['paket']) }}"
-                                    data-search="{{ strtolower($mitra['nama'] . ' ' . $mitra['kontak'] . ' ' . $mitra['properti'] . ' ' . $mitra['alamat'] . ' ' . $mitra['paket']) }}"
-                                    data-csv-nama="{{ $mitra['nama'] }}"
-                                    data-csv-kontak="{{ $mitra['kontak'] }}"
-                                    data-csv-properti="{{ $mitra['properti'] }}"
-                                    data-csv-paket="{{ $mitra['paket'] }}"
-                                    data-csv-status="{{ $mitra['status'] }}">
+                                    data-status="{{ $statusKey }}"
+                                    data-paket="{{ strtolower($paketNama) }}"
+                                    data-search="{{ strtolower($adminKos->nama . ' ' . $kontak . ' ' . $properti . ' ' . $alamat . ' ' . $paketNama) }}"
+                                    data-csv-nama="{{ $adminKos->nama }}"
+                                    data-csv-kontak="{{ $kontak }}"
+                                    data-csv-properti="{{ $properti }}"
+                                    data-csv-paket="{{ $paketNama }}"
+                                    data-csv-status="{{ $statusLabel }}">
                                     <td class="py-3.5 pr-4 align-middle">
                                         <div class="flex items-center gap-3">
-                                            <div class="w-9 h-9 rounded-full {{ $mitra['avatar_bg'] }} text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                                                {{ $mitra['initials'] }}
+                                            <div class="w-9 h-9 rounded-full {{ $avatarBg }} text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                                                {{ $initials }}
                                             </div>
                                             <div class="min-w-0">
-                                                <div class="font-bold text-slate-900 leading-snug">{{ $mitra['nama'] }}</div>
-                                                <div class="text-[11px] text-slate-400 mt-0.5 truncate max-w-[230px]">{{ $mitra['kontak'] }}</div>
+                                                <div class="font-bold text-slate-900 leading-snug">{{ $adminKos->nama }}</div>
+                                                <div class="text-[11px] text-slate-400 mt-0.5 truncate max-w-[230px]">{{ $kontak }}</div>
                                             </div>
                                         </div>
                                     </td>
 
                                     <td class="py-3.5 px-4 align-middle">
-                                        <div class="font-bold text-slate-900 leading-snug">{{ $mitra['properti'] }}</div>
-                                        <div class="text-[11px] text-slate-400 mt-0.5 max-w-[240px] leading-snug">{{ $mitra['alamat'] }}</div>
+                                        <div class="font-bold text-slate-900 leading-snug">{{ $properti }}</div>
+                                        <div class="text-[11px] text-slate-400 mt-0.5 max-w-[240px] leading-snug">{{ $alamat }}</div>
                                     </td>
 
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md {{ $mitra['paket_class'] }} text-[11px] font-bold">
-                                            {{ $mitra['paket'] }}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md {{ $paketClass }} text-[11px] font-bold">
+                                            {{ $paketNama }}
                                         </span>
-                                        <div class="text-[11px] mt-1 {{ $mitra['masa_class'] }}">{{ $mitra['masa_aktif'] }}</div>
+                                        <div class="text-[11px] mt-1 {{ $masaClass }}">{{ $masaAktif }}</div>
                                     </td>
 
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        @if ($mitra['status_key'] === 'aktif')
+                                        @if ($statusKey === 'aktif')
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
                                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                                 </svg>
                                                 Aktif
                                             </span>
-                                        @elseif ($mitra['status_key'] === 'menunggu')
+                                        @elseif ($statusKey === 'menunggu')
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold">
                                                 <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <circle cx="12" cy="12" r="9"/>
@@ -337,7 +379,7 @@
                                     </td>
 
                                     <td class="py-3.5 pl-4 align-middle text-right whitespace-nowrap">
-                                        <a href="{{ route('admin-super.admin-kos.show', $mitra['id']) }}"
+                                        <a href="{{ route('admin-super.admin-kos.show', $adminKos->id_admin_kos) }}"
                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[12px] font-semibold transition">
                                             <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
@@ -347,7 +389,13 @@
                                         </a>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="py-10 text-center text-[13px] text-slate-500">
+                                        Belum ada data mitra Admin Kos terdaftar.
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -360,26 +408,14 @@
                 {{-- Footer & Pagination --}}
                 <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[12px]">
                     <p class="text-slate-500">
-                        Menampilkan <span id="mitra-visible-range" class="font-bold text-slate-800">1&ndash;6</span> dari <span class="font-bold text-slate-800">64</span> mitra Admin Kos
+                        Menampilkan <span id="mitra-visible-range" class="font-bold text-slate-800">{{ isset($adminKosList) && $adminKosList->count() > 0 ? $adminKosList->firstItem() . '–' . $adminKosList->lastItem() : '0' }}</span> dari <span class="font-bold text-slate-800">{{ isset($adminKosList) ? $adminKosList->total() : 0 }}</span> mitra Admin Kos
                     </p>
 
-                    <div class="flex items-center gap-1">
-                        <button type="button" onclick="showToast('Menampilkan halaman 1 dari 11.')" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer" aria-label="Sebelumnya">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                            </svg>
-                        </button>
-                        <button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center bg-[#0B0F19] text-white font-bold text-[12px] tabular-nums">1</button>
-                        <button type="button" onclick="showToast('Halaman 2 adalah preview statis frontend.')" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 font-semibold text-[12px] tabular-nums transition cursor-pointer">2</button>
-                        <button type="button" onclick="showToast('Halaman 3 adalah preview statis frontend.')" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 font-semibold text-[12px] tabular-nums transition cursor-pointer">3</button>
-                        <span class="px-1.5 text-slate-400">...</span>
-                        <button type="button" onclick="showToast('Halaman 11 adalah preview statis frontend.')" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 font-semibold text-[12px] tabular-nums transition cursor-pointer">11</button>
-                        <button type="button" onclick="showToast('Menampilkan halaman 1 dari 11.')" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer" aria-label="Berikutnya">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </button>
-                    </div>
+                    @if (isset($adminKosList) && $adminKosList->hasPages())
+                        <div>
+                            {{ $adminKosList->links() }}
+                        </div>
+                    @endif
                 </div>
             </section>
         </main>
@@ -389,8 +425,6 @@
 <script>
     let activeStatusFilter = 'all';
     let activePaketFilter = 'all';
-        backdrop.classList.toggle('hidden', !open);
-    }
 
     function showToast(message) {
         const toast = document.getElementById('toast-notice');

@@ -1,5 +1,5 @@
 @extends('layouts.admin-super')
-@section('title', 'Mengelola Paket Berlangganan — Kosin Aja')
+@section('title', 'Mengelola Paket Berlangganan ï¿½ Kosin Aja')
 @section('active_menu', 'paket-langganan')
 
 @push('styles')
@@ -97,7 +97,7 @@
             {{-- Top 3 Summary Cards --}}
             <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {{-- Card 1: Total Paket Tersedia --}}
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[164px]">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between ">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[12px] font-semibold text-slate-500">Total Paket Tersedia</span>
                         <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
@@ -110,14 +110,14 @@
 
                     <div class="my-2">
                         <div class="text-[26px] font-extrabold text-slate-900 tracking-tight leading-[1.12] tabular-nums">
-                            <span id="total-paket-count">3</span> Paket<br>Aktif
+                            <span id="total-paket-count">{{ $totalPaket ?? 0 }}</span> Paket<br>Aktif
                         </div>
                     </div>
 
                     <div class="flex items-center justify-between gap-2 pt-1">
                         <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            Starter, Pro &amp; Enterprise
+                            {{ $totalPaket ?? 0 }} Paket Terdaftar
                         </span>
                         <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10.5px] font-bold">
                             100% Online
@@ -126,7 +126,7 @@
                 </div>
 
                 {{-- Card 2: Dark Card - Paket Paling Diminati --}}
-                <div class="hero-dark-card rounded-2xl p-5 text-white flex flex-col justify-between min-h-[164px] shadow-md">
+                <div class="hero-dark-card rounded-2xl p-5 text-white flex flex-col justify-between  shadow-md">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[12px] font-medium text-slate-300">Paket Paling Diminati</span>
                         <span class="w-9 h-9 rounded-xl bg-white/10 text-slate-200 flex items-center justify-center shrink-0">
@@ -139,7 +139,7 @@
 
                     <div class="my-2">
                         <div class="text-[26px] font-extrabold tracking-tight leading-[1.12] tabular-nums">
-                            Paket Pro<br>(58,6%)
+                            {{ $paketTerpopuler?->nama_paket ?? 'Belum Ada' }}<br>({{ ($totalAktif ?? 0) > 0 && $paketTerpopuler ? round(($paketTerpopuler->aktif_count / $totalAktif) * 100, 1) : 0 }}%)
                         </div>
                     </div>
 
@@ -150,14 +150,14 @@
                                 <circle cx="9" cy="7" r="3"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M22 19v-1a4 4 0 00-3-3.87M16 4.13a3 3 0 010 5.74"/>
                             </svg>
-                            34 Mitra Kos Aktif
+                            {{ $totalAktif ?? 0 }} Mitra Kos Aktif
                         </span>
-                        <span class="text-[11px] text-slate-400 font-medium">+14% bln ini</span>
+                        <span class="text-[11px] text-slate-400 font-medium">Data Real-time</span>
                     </div>
                 </div>
 
                 {{-- Card 3: Rata-rata Nilai Langganan --}}
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[164px]">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between ">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[12px] font-semibold text-slate-500">Rata-rata Nilai Langganan</span>
                         <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
@@ -170,7 +170,7 @@
 
                     <div class="my-2">
                         <div class="flex items-baseline gap-1.5">
-                            <span class="text-[26px] font-extrabold text-slate-900 tracking-tight tabular-nums">Rp 365.000</span>
+                            <span class="text-[26px] font-extrabold text-slate-900 tracking-tight tabular-nums">Rp {{ number_format($rataHarga ?? 0, 0, ",", ".") }}</span>
                             <span class="text-[12px] font-medium text-slate-400">/ Bulan</span>
                         </div>
                     </div>
@@ -191,265 +191,60 @@
             </section>
 
             {{-- 3 Pricing Tier Cards --}}
+            {{-- Dynamic Pricing Tier Cards --}}
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="text-[15px] font-bold text-slate-900">Daftar Paket Langganan Aktif</h2>
+                <a href="{{ route('admin-super.paket-langganan.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B0F19] hover:bg-slate-800 text-white text-[12px] font-bold transition">
+                    + Tambah Paket Baru
+                </a>
+            </div>
+
             <section class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-                {{-- Tier 1: Paket Starter --}}
-                <article id="pkg-card-starter" class="bg-white rounded-2xl border border-slate-200/80 subtle-card p-6 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-start justify-between gap-3">
-                            <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight">Paket Starter</h2>
-                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold tabular-nums shrink-0">
-                                18 Kos Aktif
-                            </span>
-                        </div>
-                        <p class="mt-1.5 text-[12.5px] text-slate-500 leading-relaxed">
-                            Pilihan hemat untuk pemilik kos pemula skala kecil.
-                        </p>
+                @forelse ($paketList as $pkt)
+                    <article class="bg-white rounded-2xl border border-slate-200/80 subtle-card p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3">
+                                <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight">{{ $pkt->nama_paket }}</h2>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold tabular-nums shrink-0">
+                                    {{ $pkt->aktif_count ?? 0 }} Kos Aktif
+                                </span>
+                            </div>
 
-                        <div class="mt-4 flex items-baseline gap-1.5">
-                            <span class="text-[30px] font-extrabold text-slate-900 tracking-tight tabular-nums">Rp 149.000</span>
-                            <span class="text-[12px] font-medium text-slate-400">/ 30 Hari</span>
-                        </div>
+                            <div class="mt-4 flex items-baseline gap-1.5">
+                                <span class="text-[28px] font-extrabold text-slate-900 tracking-tight tabular-nums">Rp {{ number_format($pkt->harga, 0, ',', '.') }}</span>
+                                <span class="text-[12px] font-medium text-slate-400">/ {{ $pkt->durasi }} Hari</span>
+                            </div>
 
-                        <div class="mt-4 rounded-xl bg-[#F8FAFC] border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 text-slate-500 flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 21h16M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16M10 7h1m3 0h1m-5 4h1m3 0h1"/>
-                                </svg>
-                            </span>
-                            <span class="text-[12.5px] font-bold text-slate-700">Batas Maksimal: 15 Kamar</span>
+                            <div class="mt-4 rounded-xl bg-[#F8FAFC] border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-2.5">
+                                <span class="text-[12.5px] font-bold text-slate-700">Batas Maksimal: {{ $pkt->batas_kamar }} Kamar</span>
+                            </div>
+
+                            @if ($pkt->fitur)
+                                <p class="mt-4 text-[12.5px] text-slate-600 leading-relaxed whitespace-pre-line">{{ $pkt->fitur }}</p>
+                            @endif
                         </div>
 
-                        <div class="mt-5 flex items-center justify-between text-[10.5px]">
-                            <span class="font-bold uppercase tracking-[0.06em] text-slate-400">FITUR TERMASUK</span>
-                            <span class="font-semibold text-slate-400">Tier Dasar</span>
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <a href="{{ route('admin-super.paket-langganan.edit', $pkt->id_paket) }}" class="flex-1 text-center px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-[12px] font-bold transition">
+                                Edit Paket
+                            </a>
+                            <form action="{{ route('admin-super.paket-langganan.destroy', $pkt->id_paket) }}" method="POST" onsubmit="return confirm('Hapus paket {{ $pkt->nama_paket }}?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-[12px] font-bold transition">
+                                    Hapus
+                                </button>
+                            </form>
                         </div>
-
-                        <ul class="mt-3 space-y-2.5 text-[12.5px] text-slate-700">
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Manajemen <strong class="font-bold text-slate-900">Data Kamar &amp; Penghuni</strong></span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Tagihan &amp; Verifikasi QRIS DANA</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Kontrak Sewa Digital Standar</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Laporan Kas Bulanan</span>
-                            </li>
-                            <li class="flex items-start gap-2.5 text-slate-400">
-                                <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 12h12"/></svg>
-                                </span>
-                                <span class="line-through">Pengingat WhatsApp Otomatis</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="mt-6 pt-2 flex items-center gap-2.5">
-                        <a href="{{ route('admin-super.paket-langganan.edit', 'starter') }}"
-                           class="flex-1 py-2.5 px-4 rounded-xl bg-[#F1F5F9] hover:bg-slate-200/80 text-slate-800 text-[12.5px] font-bold flex items-center justify-center gap-2 transition">
-                            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.2 5.2l3.6 3.6M4 20h4l10.5-10.5a2.5 2.5 0 00-3.6-3.6L4 16.4V20z"/>
-                            </svg>
-                            <span>Edit Paket</span>
+                    </article>
+                @empty
+                    <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                        <p class="text-sm font-bold text-slate-700">Belum ada paket langganan tersedia.</p>
+                        <a href="{{ route('admin-super.paket-langganan.create') }}" class="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B0F19] text-white text-xs font-bold hover:bg-slate-800 transition">
+                            + Tambah Paket Pertama
                         </a>
-                        <button type="button"
-                                onclick="confirmDeletePackage('Paket Starter', 'pkg-card-starter')"
-                                class="w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/70 text-rose-500 flex items-center justify-center transition cursor-pointer shrink-0"
-                                title="Hapus Paket Starter">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/>
-                            </svg>
-                        </button>
                     </div>
-                </article>
-
-                {{-- Tier 2: Paket Pro (Featured) --}}
-                <article id="pkg-card-pro" class="bg-white rounded-2xl border-2 border-[#2563EB] border-t-[5px] shadow-[0_14px_34px_rgba(37,99,235,0.12)] p-6 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-start justify-between gap-2">
-                            <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight">Paket Pro</h2>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EEF4FF] border border-blue-200/80 text-[#2563EB] text-[11px] font-bold tabular-nums shrink-0">
-                                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <circle cx="12" cy="12" r="3"/>
-                                    <path stroke-linecap="round" d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M2 12h3m14 0h3M4.9 19.1l2.1-2.1m10-10l2.1-2.1"/>
-                                </svg>
-                                Terpopuler &bull; 34 Kos
-                            </span>
-                        </div>
-                        <p class="mt-1.5 text-[12.5px] text-slate-500 leading-relaxed">
-                            Solusi terlengkap &amp; otomatisasi untuk juragan kos modern.
-                        </p>
-
-                        <div class="mt-4 flex items-baseline gap-1.5">
-                            <span class="text-[30px] font-extrabold text-[#2563EB] tracking-tight tabular-nums">Rp 349.000</span>
-                            <span class="text-[12px] font-medium text-slate-400">/ 30 Hari</span>
-                        </div>
-
-                        <div class="mt-4 rounded-xl bg-[#EEF4FF]/80 border border-blue-200/80 px-3.5 py-2.5 flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-[#2563EB] text-white flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 21h16M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16M10 7h1m3 0h1m-5 4h1m3 0h1"/>
-                                </svg>
-                            </span>
-                            <span class="text-[12.5px] font-bold text-[#1D4ED8]">Batas Maksimal: 50 Kamar</span>
-                        </div>
-
-                        <div class="mt-5 flex items-center justify-between text-[10.5px]">
-                            <span class="font-bold uppercase tracking-[0.06em] text-[#2563EB]">FITUR LENGKAP PRO</span>
-                            <span class="px-2 py-0.5 rounded-md bg-[#EEF4FF] text-[#2563EB] font-bold">Rekomendasi</span>
-                        </div>
-
-                        <ul class="mt-3 space-y-2.5 text-[12.5px] text-slate-700">
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Semua Fitur <strong class="font-bold text-slate-900">Paket Starter</strong></span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Pengingat Tagihan <strong class="font-bold text-slate-900">WhatsApp Otomatis</strong></span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Export Laporan Keuangan PDF &amp; Excel</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Prioritas Tampil di Katalog Kos</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Multi-Admin &amp; Manajemen Staff</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="mt-6 pt-2 flex items-center gap-2.5">
-                        <a href="{{ route('admin-super.paket-langganan.edit', 'pro') }}"
-                           class="flex-1 py-2.5 px-4 rounded-xl bg-[#0B0F19] hover:bg-slate-800 text-white text-[12.5px] font-bold flex items-center justify-center gap-2 transition shadow-sm">
-                            <svg class="w-3.5 h-3.5 text-white/90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.2 5.2l3.6 3.6M4 20h4l10.5-10.5a2.5 2.5 0 00-3.6-3.6L4 16.4V20z"/>
-                            </svg>
-                            <span>Edit Paket</span>
-                        </a>
-                        <button type="button"
-                                onclick="confirmDeletePackage('Paket Pro', 'pkg-card-pro')"
-                                class="w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/70 text-rose-500 flex items-center justify-center transition cursor-pointer shrink-0"
-                                title="Hapus Paket Pro">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/>
-                            </svg>
-                        </button>
-                    </div>
-                </article>
-
-                {{-- Tier 3: Paket Enterprise --}}
-                <article id="pkg-card-enterprise" class="bg-white rounded-2xl border border-slate-200/80 subtle-card p-6 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-start justify-between gap-3">
-                            <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight">Paket Enterprise</h2>
-                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold tabular-nums shrink-0">
-                                6 Kos Aktif
-                            </span>
-                        </div>
-                        <p class="mt-1.5 text-[12.5px] text-slate-500 leading-relaxed">
-                            Kapasitas tanpa batas untuk pemilik kos multi-cabang.
-                        </p>
-
-                        <div class="mt-4 flex items-baseline gap-1.5">
-                            <span class="text-[30px] font-extrabold text-slate-900 tracking-tight tabular-nums">Rp 799.000</span>
-                            <span class="text-[12px] font-medium text-slate-400">/ 30 Hari</span>
-                        </div>
-
-                        <div class="mt-4 rounded-xl bg-[#F8FAFC] border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 text-slate-500 flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 21h16M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16M10 7h1m3 0h1m-5 4h1m3 0h1"/>
-                                </svg>
-                            </span>
-                            <span class="text-[12.5px] font-bold text-slate-700">Batas: 999 Kamar (Unlimited)</span>
-                        </div>
-
-                        <div class="mt-5 flex items-center justify-between text-[10.5px]">
-                            <span class="font-bold uppercase tracking-[0.06em] text-slate-400">FITUR KORPORASI</span>
-                            <span class="font-semibold text-slate-400">Skala Besar</span>
-                        </div>
-
-                        <ul class="mt-3 space-y-2.5 text-[12.5px] text-slate-700">
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span><strong class="font-bold text-slate-900">Semua Fitur</strong> Paket Pro</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Manajemen Multi-Cabang Kos</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Analitik Okupansi &amp; Arus Kas Lengkap</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Dukungan Prioritas 24/7 &amp; Dedicated CS</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                </span>
-                                <span>Custom Branding &amp; Integrasi Domain</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="mt-6 pt-2 flex items-center gap-2.5">
-                        <a href="{{ route('admin-super.paket-langganan.edit', 'enterprise') }}"
-                           class="flex-1 py-2.5 px-4 rounded-xl bg-[#F1F5F9] hover:bg-slate-200/80 text-slate-800 text-[12.5px] font-bold flex items-center justify-center gap-2 transition">
-                            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.2 5.2l3.6 3.6M4 20h4l10.5-10.5a2.5 2.5 0 00-3.6-3.6L4 16.4V20z"/>
-                            </svg>
-                            <span>Edit Paket</span>
-                        </a>
-                        <button type="button"
-                                onclick="confirmDeletePackage('Paket Enterprise', 'pkg-card-enterprise')"
-                                class="w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/70 text-rose-500 flex items-center justify-center transition cursor-pointer shrink-0"
-                                title="Hapus Paket Enterprise">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/>
-                            </svg>
-                        </button>
-                    </div>
-                </article>
+                @endforelse
             </section>
 
             {{-- Bottom Real-Time Banner --}}
@@ -534,4 +329,3 @@
     }
 </script>
 @endpush
-

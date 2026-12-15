@@ -64,7 +64,7 @@
                             <circle cx="12" cy="12" r="9"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
                         </svg>
-                        <span id="topbar-qris-label">Verifikasi QRIS DANA (4)</span>
+                        <span id="topbar-qris-label">Verifikasi QRIS DANA ({{ $pembayaranPendingCount ?? 0 }})</span>
                     </a>
 
                     {{-- Profile Avatar --}}
@@ -117,7 +117,7 @@
             <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {{-- KPI 1: Dark Revenue Card --}}
                 <a href="{{ route('admin-super.laporan-pendapatan') }}"
-                   class="hero-revenue-card rounded-2xl p-5 text-white flex flex-col justify-between min-h-[196px] shadow-md hover:shadow-lg transition group">
+                   class="hero-revenue-card rounded-2xl p-5 text-white flex flex-col justify-between  shadow-md hover:shadow-lg transition group">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400 leading-snug">
                             PENDAPATAN<br>LANGGANAN (DES 2026)
@@ -131,9 +131,9 @@
                         </span>
                     </div>
 
-                    <div class="my-3">
+                    <div class="my-2.5">
                         <div class="text-[24px] xl:text-[26px] font-extrabold tracking-tight leading-[1.12] tabular-nums">
-                            Rp<br>24.850.000
+                            Rp<br>{{ number_format($totalPendapatan ?? 0, 0, ',', '.') }}
                         </div>
                     </div>
 
@@ -142,7 +142,7 @@
                             <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 7-7M14 8h6v6"/>
                             </svg>
-                            +18,4% vs Nov &bull; QRIS DANA
+                            Terverifikasi &bull; QRIS DANA
                         </span>
                         <p class="text-[11px] text-slate-400 truncate">
                             Otomatisasi rekonsiliasi e-wallet aktif
@@ -152,7 +152,7 @@
 
                 {{-- KPI 2: Total Mitra Admin Kos --}}
                 <a href="{{ route('admin-super.admin-kos.index') }}"
-                   class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[196px] hover:border-slate-300 transition group">
+                   class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between  hover:border-slate-300 transition group">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500 leading-snug">
                             TOTAL MITRA ADMIN KOS
@@ -166,9 +166,9 @@
                         </span>
                     </div>
 
-                    <div class="my-3">
+                    <div class="my-2.5">
                         <div class="text-[28px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
-                            142 Mitra
+                            {{ $totalAdminKos ?? 0 }} Mitra
                         </div>
                     </div>
 
@@ -178,17 +178,17 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M19 8v6M22 11h-6"/>
                                 <circle cx="9" cy="7" r="3"/>
                             </svg>
-                            +12 mitra baru bulan ini
+                            {{ $totalMitraAktif ?? 0 }} Mitra Aktif
                         </span>
                         <p class="text-[11px] text-slate-500 truncate">
-                            138 aktif berbayar, 4 masa percobaan
+                            {{ ($totalAdminKos ?? 0) - ($totalMitraAktif ?? 0) }} menunggu / nonaktif
                         </p>
                     </div>
                 </a>
 
                 {{-- KPI 3: Kamar Dikelola di Platform --}}
                 <a href="{{ route('admin-super.admin-kos.index') }}"
-                   class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[196px] hover:border-slate-300 transition group">
+                   class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between  hover:border-slate-300 transition group">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500 leading-snug">
                             KAMAR DIKELOLA DI<br>PLATFORM
@@ -200,9 +200,9 @@
                         </span>
                     </div>
 
-                    <div class="my-3">
+                    <div class="my-2.5">
                         <div class="text-[27px] font-extrabold text-slate-900 tracking-tight leading-[1.12] tabular-nums">
-                            1.890<br>Kamar
+                            {{ number_format($totalKamar ?? 0, 0, ',', '.') }}<br>Kamar
                         </div>
                     </div>
 
@@ -211,16 +211,16 @@
                             <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 20V8l6-4 6 4v12"/>
                             </svg>
-                            91,2% Okupansi Rata-rata
+                            Total Unit Terdaftar
                         </span>
                         <p class="text-[11px] text-slate-500 truncate">
-                            1.724 terisi sewa aktif se-Indonesia
+                            Tersebar di seluruh mitra kos
                         </p>
                     </div>
                 </a>
 
                 {{-- KPI 4: Menunggu Verifikasi QRIS --}}
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[196px]">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between ">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500 leading-snug">
                             MENUNGGU VERIFIKASI<br>QRIS
@@ -233,9 +233,9 @@
                         </span>
                     </div>
 
-                    <div class="my-3">
+                    <div class="my-2.5">
                         <div id="kpi-pending-count" class="text-[28px] font-extrabold text-[#B45309] tracking-tight leading-tight tabular-nums">
-                            4 Transaksi
+                            {{ $pembayaranPendingCount ?? 0 }} Transaksi
                         </div>
                     </div>
 
@@ -245,7 +245,7 @@
                                 <circle cx="12" cy="12" r="9"/>
                                 <path stroke-linecap="round" d="M12 8v4m0 3h.01"/>
                             </svg>
-                            Total Rp 1.450.000 butuh review
+                            Total Rp {{ number_format($pembayaranPendingAmount ?? 0, 0, ',', '.') }} butuh review
                         </span>
                         <div>
                             <a href="{{ route('admin-super.verifikasi-pembayaran.index') }}"
@@ -270,7 +270,7 @@
 
                         <div class="flex items-center gap-2.5">
                             <span id="table-pending-pill" class="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-bold tabular-nums">
-                                4 Tertunda
+                                {{ $pembayaranPendingCount ?? 0 }} Tertunda
                             </span>
                             <button type="button"
                                     onclick="markAllAutoVerified()"
