@@ -1,6 +1,12 @@
 @props(['active' => 'dashboard'])
 
 @php
+    $pendingLanggananCount = \App\Models\PembayaranLangganan::where('status', 'menunggu_verifikasi')->count();
+    $superAuth = \Illuminate\Support\Facades\Auth::guard('admin_super')->user();
+    $superUnreadNotif = $superAuth
+        ? \App\Models\Notifikasi::where('id_admin_super', $superAuth->id_admin_super)->where('status', 'belum_dibaca')->count()
+        : 0;
+
     $itemClass = fn (string $key) => $active === $key
         ? 'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#0B0F19] text-white text-[13px] font-semibold shadow-sm transition'
         : 'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 text-[13px] font-medium transition';
@@ -49,7 +55,9 @@
                     <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M8 8h2v2H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h2v2h-2z"/></svg>
                     <span>Verifikasi Pembayaran</span>
                 </span>
-                <span id="sidebar-pending-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">4</span>
+                @if ($pendingLanggananCount > 0)
+                    <span id="sidebar-pending-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">{{ $pendingLanggananCount }}</span>
+                @endif
             </a>
 
             <a href="{{ route('admin-super.transaksi-langganan') }}" class="{{ $itemClass('transaksi-langganan') }}">
@@ -64,7 +72,9 @@
                     <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                     <span>Notifikasi</span>
                 </span>
-                <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">3</span>
+                @if ($superUnreadNotif > 0)
+                    <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">{{ $superUnreadNotif }}</span>
+                @endif
             </a>
 
             <a href="{{ route('admin-super.pengaturan-platform') }}" class="{{ $itemClass('pengaturan') }}">
