@@ -600,10 +600,16 @@ button {
     animation: popUp 0.18s ease-out;
 }
 
+/* ==================== MOBILE BOTTOM NAV ==================== */
+.mobile-bottom-nav {
+    display: none;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 960px) {
     .sidebar {
         transform: translateX(-100%);
+        z-index: 60;
     }
     .sidebar.open {
         transform: translateX(0);
@@ -611,21 +617,101 @@ button {
     .main-wrapper {
         margin-left: 0;
         width: 100%;
+        padding-bottom: 84px;
     }
     .mobile-toggle-btn {
         display: inline-flex;
+    }
+    .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid #e2e8f0;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+    }
+    .mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px 4px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-family: inherit;
+        font-size: 10.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: color 0.15s ease, background 0.15s ease;
+    }
+    .mobile-nav-item svg {
+        width: 19px;
+        height: 19px;
+        stroke-width: 2;
+    }
+    .mobile-nav-item.active {
+        color: #0f172a;
+        background: #eff6ff;
+        font-weight: 700;
+    }
+    .mobile-nav-item.active svg {
+        color: #2563eb;
     }
 }
 
 @media (max-width: 680px) {
     .topbar {
         padding: 12px 16px;
+        gap: 10px;
         flex-wrap: wrap;
     }
-    .content {
-        padding: 16px;
+    .topbar-left {
+        width: 100%;
+        min-width: 0;
     }
-    .btn-outline-top span {
-        display: none;
+    .topbar-title {
+        font-size: 17px;
+        line-height: 1.25;
+    }
+    .topbar-actions {
+        width: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        gap: 8px;
+    }
+    .topbar-actions .avatar-circle {
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+    .btn-outline-top {
+        padding: 7px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .content {
+        padding: 16px 14px;
+    }
+    .card-surface {
+        padding: 16px;
+        border-radius: 16px;
+    }
+    .toast-notif {
+        left: 14px;
+        right: 14px;
+        bottom: 80px;
+        justify-content: center;
     }
 }

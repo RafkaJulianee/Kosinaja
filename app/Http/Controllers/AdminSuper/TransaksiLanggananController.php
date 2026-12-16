@@ -3,76 +3,92 @@
 namespace App\Http\Controllers\AdminSuper;
 
 use App\Http\Controllers\Controller;
+use App\Models\Langganan;
+use App\Models\PaketLangganan;
 use App\Models\PembayaranLangganan;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TransaksiLanggananController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = $this->buildFilteredQuery($request);
+        $selectedPeriode = (string) $request->query('periode', 'all');
 
-        $transaksiList = (clone $query)->latest('tanggal_pembayaran')->paginate(15)->withQueryString();
+        $baseQuery = PembayaranLangganan::with(['langganan.adminKos.kos', 'langganan.paket']);
 
-        $totalPendapatan = (clone $query)->where('status', 'disetujui')->sum('jumlah_bayar');
-        $pendapatanBulanIni = PembayaranLangganan::where('status', 'disetujui')
-            ->whereMonth('tanggal_pembayaran', now()->month)
-            ->whereYear('tanggal_pembayaran', now()->year)
+        if ($selectedPeriode !== 'all' && preg_match('/^\d{4}-\d{2}$/', $selectedPeriode)) {
+            [$year, $month] = explode('-', $selectedPeriode);
+            $baseQuery->whereYear('tanggal_pembayaran', (int) $year)
+                ->whereMonth('tanggal_pembayaran', (int) $month);
+        }
+
+        $totalTransaksi = (clone $baseQuery)->count();
+        $totalAktifTx = (clone $baseQuery)
+            ->whereHas('langganan', fn ($q) => $q->where('status', 'aktif'))
+            ->count();
+        $totalBerakhirTx = max(0, $totalTransaksi - $totalAktifTx);
+
+        $transaksiList = $baseQuery->latest('tanggal_pembayaran')
+            ->latest('id_pembayaran_langganan')
+            ->paginate(15)
+            ->withQueryString();
+
+        // KPI Cards (Real DB)
+        $tahunIni = now()->year;
+        $totalPemasukanTahunIni = (float) PembayaranLangganan::where('status', 'disetujui')
+            ->whereYear('tanggal_pembayaran', $tahunIni)
             ->sum('jumlah_bayar');
-        $totalTransaksiDisetujui = (clone $query)->where('status', 'disetujui')->count();
+
+        $pemasukanBulanIni = (float) PembayaranLangganan::where('status', 'disetujui')
+            ->whereYear('tanggal_pembayaran', now()->year)
+            ->whereMonth('tanggal_pembayaran', now()->month)
+            ->sum('jumlah_bayar');
+
+        $bulanLalu = now()->copy()->subMonth();
+        $pemasukanBulanLalu = (float) PembayaranLangganan::where('status', 'disetujui')
+            ->whereYear('tanggal_pembayaran', $bulanLalu->year)
+            ->whereMonth('tanggal_pembayaran', $bulanLalu->month)
+            ->sum('jumlah_bayar');
+
+        $persenPertumbuhan = $pemasukanBulanLalu > 0
+            ? round((($pemasukanBulanIni - $pemasukanBulanLalu) / $pemasukanBulanLalu) * 100, 1)
+            : null;
+
+        $langgananAktifCount = Langganan::where('status', 'aktif')->count();
+        $jatuhTempoCount = Langganan::where('status', 'aktif')
+            ->whereBetween('tanggal_berakhir', [now()->startOfDay(), now()->addDays(7)->endOfDay()])
+            ->count();
+
+        $paketList = PaketLangganan::orderBy('harga')->pluck('nama_paket');
+
+        $periodeOptions = PembayaranLangganan::whereNotNull('tanggal_pembayaran')
+            ->orderByDesc('tanggal_pembayaran')
+            ->pluck('tanggal_pembayaran')
+            ->map(fn ($dt) => Carbon::parse($dt)->format('Y-m'))
+            ->unique()
+            ->values();
+
+        if (! $periodeOptions->contains(now()->format('Y-m'))) {
+            $periodeOptions->prepend(now()->format('Y-m'));
+        }
 
         return view('admin-super.transaksi-langganan.index', compact(
             'transaksiList',
-            'totalPendapatan',
-            'pendapatanBulanIni',
-            'totalTransaksiDisetujui'
+            'totalTransaksi',
+            'totalAktifTx',
+            'totalBerakhirTx',
+            'totalPemasukanTahunIni',
+            'tahunIni',
+            'pemasukanBulanIni',
+            'persenPertumbuhan',
+            'bulanLalu',
+            'langgananAktifCount',
+            'jatuhTempoCount',
+            'paketList',
+            'periodeOptions',
+            'selectedPeriode'
         ));
-    }
-
-    public function exportCsv(Request $request): StreamedResponse
-    {
-        $rows = $this->buildFilteredQuery($request)->latest('tanggal_pembayaran')->get();
-        $filename = 'laporan-transaksi-langganan-' . now()->format('Ymd-His') . '.csv';
-
-        return response()->streamDownload(function () use ($rows) {
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['ID Pembayaran', 'Tanggal', 'Mitra', 'Paket', 'Jumlah Bayar', 'Status']);
-
-            foreach ($rows as $item) {
-                fputcsv($handle, [
-                    $item->id_pembayaran,
-                    optional($item->tanggal_pembayaran)->format('Y-m-d H:i:s') ?? '-',
-                    $item->langganan?->adminKos?->nama ?? '-',
-                    $item->langganan?->paket?->nama_paket ?? '-',
-                    $item->jumlah_bayar,
-                    $item->status,
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
-    }
-
-    private function buildFilteredQuery(Request $request)
-    {
-        $query = PembayaranLangganan::with(['langganan.adminKos.kos', 'langganan.paket']);
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->string('status'));
-        }
-
-        if ($request->filled('tanggal_mulai')) {
-            $query->whereDate('tanggal_pembayaran', '>=', $request->date('tanggal_mulai'));
-        }
-
-        if ($request->filled('tanggal_selesai')) {
-            $query->whereDate('tanggal_pembayaran', '<=', $request->date('tanggal_selesai'));
-        }
-
-        return $query;
     }
 }

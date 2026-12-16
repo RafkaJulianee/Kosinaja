@@ -13,6 +13,11 @@
     $unreadNotif = $authPenghuni
         ? \App\Models\Notifikasi::where('id_penghuni', $authPenghuni->id_penghuni)->where('status', 'belum_dibaca')->count()
         : 0;
+    $unpaidTagihanCount = $authPenghuni
+        ? \App\Models\Tagihan::whereHas('kontrakSewa.booking', fn ($q) => $q->where('id_penghuni', $authPenghuni->id_penghuni))
+            ->whereIn('status', ['belum_bayar', 'terlambat'])
+            ->count()
+        : 0;
 @endphp
 
 <div id="mobileBackdrop" class="mobile-backdrop" onclick="toggleSidebar(false)"></div>
@@ -75,7 +80,9 @@
                     </svg>
                     <span>Tagihan Sewa</span>
                 </span>
-                <span id="sidebarBillBadge" class="nav-count-red">1</span>
+                @if ($unpaidTagihanCount > 0)
+                    <span id="sidebarBillBadge" class="nav-count-red">{{ $unpaidTagihanCount }}</span>
+                @endif
             </a>
 
             <a href="{{ route('penghuni.riwayat-pembayaran') }}" class="nav-item {{ $active === 'riwayat-pembayaran' ? 'active' : '' }}">

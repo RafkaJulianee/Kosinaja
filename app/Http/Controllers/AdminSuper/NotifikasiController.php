@@ -5,25 +5,72 @@ namespace App\Http\Controllers\AdminSuper;
 use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class NotifikasiController extends Controller
 {
     public function index(): View
     {
-        $adminSuper = Auth::guard('admin_super')->user();
-
-        $notifikasiList = Notifikasi::where('id_admin_super', $adminSuper->id_admin_super)
+        $notifikasiList = Notifikasi::with(['adminKos.kos', 'penghuni'])
+            ->whereNotNull('id_admin_super')
             ->latest('tanggal')
-            ->paginate(20);
+            ->latest('id_notifikasi')
+            ->paginate(15);
 
-        return view('admin-super.notifikasi', compact('notifikasiList'));
+        $allForStats = Notifikasi::whereNotNull('id_admin_super')->get();
+        $totalNotifikasi = $allForStats->count();
+        $belumDibacaCount = $allForStats->where('status', 'belum_dibaca')->count();
+        $sudahDibacaCount = $totalNotifikasi - $belumDibacaCount;
+        $hariIniCount = $allForStats->filter(
+            fn ($n) => $n->tanggal && $n->tanggal->isToday()
+        )->count();
+
+        $kategoriCounts = ['pembayaran' => 0, 'mitra' => 0, 'sistem' => 0];
+        foreach ($allForStats as $item) {
+            $text = strtolower(($item->judul ?? '') . ' ' . ($item->pesan ?? ''));
+            if (str_contains($text, 'bayar') || str_contains($text, 'qris') || str_contains($text, 'verifikasi') || str_contains($text, 'invoice')) {
+                $kategoriCounts['pembayaran']++;
+            } elseif (str_contains($text, 'mitra') || str_contains($text, 'kos') || str_contains($text, 'registrasi')) {
+                $kategoriCounts['mitra']++;
+            } else {
+                $kategoriCounts['sistem']++;
+            }
+        }
+
+        arsort($kategoriCounts);
+        $topKey = array_key_first($kategoriCounts);
+        $kategoriTerbanyakLabel = match ($topKey) {
+            'pembayaran' => 'Pembayaran & Verifikasi',
+            'mitra' => 'Mitra Admin Kos',
+            default => 'Langganan & Sistem',
+        };
+        $kategoriTerbanyakCount = $kategoriCounts[$topKey] ?? 0;
+
+        return view('admin-super.notifikasi', compact(
+            'notifikasiList',
+            'totalNotifikasi',
+            'belumDibacaCount',
+            'sudahDibacaCount',
+            'hariIniCount',
+            'kategoriTerbanyakLabel',
+            'kategoriTerbanyakCount'
+        ));
     }
 
-    public function markAsRead(Notifikasi $notifikasi): RedirectResponse
+    public function bacaSemua(): RedirectResponse
     {
-        $notifikasi->update(['status' => 'dibaca']);
+        Notifikasi::whereNotNull('id_admin_super')
+            ->where('status', 'belum_dibaca')
+            ->update(['status' => 'dibaca']);
+
+        return back()->with('success', 'Semua notifikasi berhasil ditandai sudah dibaca.');
+    }
+
+    public function baca(Notifikasi $notifikasi): RedirectResponse
+    {
+        if ($notifikasi->id_admin_super !== null && $notifikasi->status === 'belum_dibaca') {
+            $notifikasi->update(['status' => 'dibaca']);
+        }
 
         return back()->with('success', 'Notifikasi ditandai sudah dibaca.');
     }

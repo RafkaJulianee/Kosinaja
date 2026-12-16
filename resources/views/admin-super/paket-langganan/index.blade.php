@@ -1,5 +1,5 @@
-﻿@extends('layouts.admin-super')
-@section('title', 'Mengelola Paket Berlangganan — Kosin Aja')
+@extends('layouts.admin-super')
+@section('title', 'Mengelola Paket Berlangganan � Kosin Aja')
 @section('active_menu', 'paket-langganan')
 
 @push('styles')
@@ -97,7 +97,7 @@
             {{-- Top 3 Summary Cards --}}
             <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {{-- Card 1: Total Paket Tersedia --}}
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[164px]">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between ">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[12px] font-semibold text-slate-500">Total Paket Tersedia</span>
                         <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
@@ -110,14 +110,14 @@
 
                     <div class="my-2">
                         <div class="text-[26px] font-extrabold text-slate-900 tracking-tight leading-[1.12] tabular-nums">
-                            <span id="total-paket-count">3</span> Paket<br>Aktif
+                            <span id="total-paket-count">{{ $totalPaket ?? 0 }}</span> Paket<br>Aktif
                         </div>
                     </div>
 
                     <div class="flex items-center justify-between gap-2 pt-1">
                         <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            Starter, Pro &amp; Enterprise
+                            {{ $totalPaket ?? 0 }} Paket Terdaftar
                         </span>
                         <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10.5px] font-bold">
                             100% Online
@@ -126,7 +126,7 @@
                 </div>
 
                 {{-- Card 2: Dark Card - Paket Paling Diminati --}}
-                <div class="hero-dark-card rounded-2xl p-5 text-white flex flex-col justify-between min-h-[164px] shadow-md">
+                <div class="hero-dark-card rounded-2xl p-5 text-white flex flex-col justify-between  shadow-md">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[12px] font-medium text-slate-300">Paket Paling Diminati</span>
                         <span class="w-9 h-9 rounded-xl bg-white/10 text-slate-200 flex items-center justify-center shrink-0">
@@ -139,7 +139,7 @@
 
                     <div class="my-2">
                         <div class="text-[26px] font-extrabold tracking-tight leading-[1.12] tabular-nums">
-                            Paket Pro<br>(58,6%)
+                            {{ $paketTerpopuler?->nama_paket ?? 'Belum Ada' }}<br>({{ ($totalAktif ?? 0) > 0 && $paketTerpopuler ? round(($paketTerpopuler->aktif_count / $totalAktif) * 100, 1) : 0 }}%)
                         </div>
                     </div>
 
@@ -150,14 +150,14 @@
                                 <circle cx="9" cy="7" r="3"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M22 19v-1a4 4 0 00-3-3.87M16 4.13a3 3 0 010 5.74"/>
                             </svg>
-                            34 Mitra Kos Aktif
+                            {{ $totalAktif ?? 0 }} Mitra Kos Aktif
                         </span>
-                        <span class="text-[11px] text-slate-400 font-medium">+14% bln ini</span>
+                        <span class="text-[11px] text-slate-400 font-medium">Data Real-time</span>
                     </div>
                 </div>
 
                 {{-- Card 3: Rata-rata Nilai Langganan --}}
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[164px]">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between ">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[12px] font-semibold text-slate-500">Rata-rata Nilai Langganan</span>
                         <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
@@ -170,7 +170,7 @@
 
                     <div class="my-2">
                         <div class="flex items-baseline gap-1.5">
-                            <span class="text-[26px] font-extrabold text-slate-900 tracking-tight tabular-nums">Rp 365.000</span>
+                            <span class="text-[26px] font-extrabold text-slate-900 tracking-tight tabular-nums">Rp {{ number_format($rataHarga ?? 0, 0, ",", ".") }}</span>
                             <span class="text-[12px] font-medium text-slate-400">/ Bulan</span>
                         </div>
                     </div>
@@ -191,51 +191,58 @@
             </section>
 
             {{-- 3 Pricing Tier Cards --}}
+            {{-- Dynamic Pricing Tier Cards --}}
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="text-[15px] font-bold text-slate-900">Daftar Paket Langganan Aktif</h2>
+                <a href="{{ route('admin-super.paket-langganan.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B0F19] hover:bg-slate-800 text-white text-[12px] font-bold transition">
+                    + Tambah Paket Baru
+                </a>
+            </div>
+
             <section class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-                                @forelse ($paketList as $paket)
-                    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col justify-between shadow-2xs">
+                @forelse ($paketList as $pkt)
+                    <article class="bg-white rounded-2xl border border-slate-200/80 subtle-card p-6 flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between gap-2">
-                                <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight">{{ $paket->nama_paket }}</h2>
-                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">
-                                    {{ $paket->langganan_count }} Mitra
+                            <div class="flex items-start justify-between gap-3">
+                                <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight">{{ $pkt->nama_paket }}</h2>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold tabular-nums shrink-0">
+                                    {{ $pkt->aktif_count ?? 0 }} Kos Aktif
                                 </span>
                             </div>
-                            <div class="mt-4 flex items-baseline gap-1">
-                                <span class="text-[30px] font-extrabold text-slate-900 tracking-tight tabular-nums">
-                                    Rp {{ number_format($paket->harga, 0, ',', '.') }}
-                                </span>
-                                <span class="text-[12px] text-slate-500">/ {{ $paket->durasi }} bulan</span>
+
+                            <div class="mt-4 flex items-baseline gap-1.5">
+                                <span class="text-[28px] font-extrabold text-slate-900 tracking-tight tabular-nums">Rp {{ number_format($pkt->harga, 0, ',', '.') }}</span>
+                                <span class="text-[12px] font-medium text-slate-400">/ {{ $pkt->durasi }} Hari</span>
                             </div>
-                            <p class="mt-2 text-[12px] text-slate-500">
-                                Maksimal {{ $paket->batas_kamar }} kamar
-                            </p>
-                            @if ($paket->fitur)
-                                <div class="mt-4 pt-4 border-t border-slate-100 text-[12.5px] text-slate-600 whitespace-pre-line">
-                                    {{ $paket->fitur }}
-                                </div>
+
+                            <div class="mt-4 rounded-xl bg-[#F8FAFC] border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-2.5">
+                                <span class="text-[12.5px] font-bold text-slate-700">Batas Maksimal: {{ $pkt->batas_kamar }} Kamar</span>
+                            </div>
+
+                            @if ($pkt->fitur)
+                                <p class="mt-4 text-[12.5px] text-slate-600 leading-relaxed whitespace-pre-line">{{ $pkt->fitur }}</p>
                             @endif
                         </div>
 
-                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2">
-                            <a href="{{ route('admin-super.paket-langganan.edit', $paket) }}"
-                               class="flex-1 text-center px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-semibold transition">
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <a href="{{ route('admin-super.paket-langganan.edit', $pkt->id_paket) }}" class="flex-1 text-center px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-[12px] font-bold transition">
                                 Edit Paket
                             </a>
-                            <form action="{{ route('admin-super.paket-langganan.destroy', $paket) }}" method="POST"
-                                  onsubmit="return confirm('Hapus paket {{ $paket->nama_paket }}?')">
+                            <form action="{{ route('admin-super.paket-langganan.destroy', $pkt->id_paket) }}" method="POST" onsubmit="return confirm('Hapus paket {{ $pkt->nama_paket }}?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit"
-                                        class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[12px] font-semibold transition cursor-pointer">
+                                <button type="submit" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-[12px] font-bold transition">
                                     Hapus
                                 </button>
                             </form>
                         </div>
-                    </div>
+                    </article>
                 @empty
-                    <div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-sm text-slate-500">
-                        Belum ada paket langganan. Silakan tambah paket baru.
+                    <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                        <p class="text-sm font-bold text-slate-700">Belum ada paket langganan tersedia.</p>
+                        <a href="{{ route('admin-super.paket-langganan.create') }}" class="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B0F19] text-white text-xs font-bold hover:bg-slate-800 transition">
+                            + Tambah Paket Pertama
+                        </a>
                     </div>
                 @endforelse
             </section>
@@ -322,5 +329,3 @@
     }
 </script>
 @endpush
-
-

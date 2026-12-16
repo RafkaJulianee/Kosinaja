@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminKos\BookingController;
 use App\Http\Controllers\AdminKos\DashboardController;
 use App\Http\Controllers\AdminKos\KamarController;
+use App\Http\Controllers\AdminKos\PengaduanController;
 use App\Http\Controllers\AdminKos\ProfilController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,8 +34,9 @@ Route::prefix('admin-kos')
         Route::view('/tagihan', 'admin-kos.tagihan.index')->name('tagihan.index');
         Route::view('/tagihan/create', 'admin-kos.tagihan.create')->name('tagihan.create');
 
-        Route::view('/pengaduan', 'admin-kos.pengaduan.index')->name('pengaduan.index');
-        Route::view('/pengaduan/detail', 'admin-kos.pengaduan.show')->name('pengaduan.show');
+        Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
+        Route::get('/pengaduan/{pengaduan}', [PengaduanController::class, 'show'])->name('pengaduan.show');
+        Route::patch('/pengaduan/{pengaduan}/status', [PengaduanController::class, 'updateStatus'])->name('pengaduan.update-status');
 
         Route::view('/verifikasi-pembayaran', 'admin-kos.verifikasi-pembayaran.index')->name('verifikasi.index');
         Route::view('/verifikasi-pembayaran/detail', 'admin-kos.verifikasi-pembayaran.show')->name('verifikasi.show');

@@ -6,6 +6,24 @@
         ? \App\Models\Kos::where('id_admin_kos', $authAdminKos->id_admin_kos)->first()
         : null;
 
+    $pendingBookingCount = $authAdminKos
+        ? \App\Models\Booking::whereHas('kamar.kos', fn ($q) => $q->where('id_admin_kos', $authAdminKos->id_admin_kos))
+            ->where('status', 'menunggu')
+            ->count()
+        : 0;
+
+    $pendingTagihanCount = $authAdminKos
+        ? \App\Models\Tagihan::whereHas('kontrakSewa.booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $authAdminKos->id_admin_kos))
+            ->where('status', 'menunggu_verifikasi')
+            ->count()
+        : 0;
+
+    $pendingPengaduanCount = $authAdminKos
+        ? \App\Models\Pengaduan::whereHas('kontrakSewa.booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $authAdminKos->id_admin_kos))
+            ->where('status', 'menunggu_penanganan')
+            ->count()
+        : 0;
+
     $itemClass = fn (string $key) => $active === $key
         ? 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0B1220] text-white text-[13.5px] font-medium shadow-sm'
         : 'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 text-[13.5px] font-medium transition-colors';
@@ -61,7 +79,9 @@
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     <span class="truncate">Booking &amp; Penghuni</span>
                 </span>
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-amber-50 border border-amber-200 text-amber-600 text-[11px] font-semibold shrink-0">2</span>
+                @if ($pendingBookingCount > 0)
+                    <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-md bg-amber-50 border border-amber-200 text-amber-600 text-[11px] font-semibold shrink-0">{{ $pendingBookingCount }}</span>
+                @endif
             </a>
 
             <a href="{{ route('admin.kontrak.index') }}" class="{{ $itemClass('kontrak') }}">
@@ -76,7 +96,9 @@
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                     <span class="truncate">Tagihan &amp; Verifikasi</span>
                 </span>
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-blue-50 border border-blue-200 text-blue-600 text-[11px] font-semibold shrink-0">3</span>
+                @if ($pendingTagihanCount > 0)
+                    <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-md bg-blue-50 border border-blue-200 text-blue-600 text-[11px] font-semibold shrink-0">{{ $pendingTagihanCount }}</span>
+                @endif
             </a>
 
             <a href="{{ route('admin.pengaduan.index') }}" class="{{ $itemClass('pengaduan') }}">
@@ -84,7 +106,9 @@
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                     <span>Pengaduan</span>
                 </span>
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold shrink-0">2</span>
+                @if ($pendingPengaduanCount > 0)
+                    <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-md bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold shrink-0">{{ $pendingPengaduanCount }}</span>
+                @endif
             </a>
 
             <a href="{{ route('admin.notifikasi') }}" class="{{ $itemClass('notifikasi') }}">

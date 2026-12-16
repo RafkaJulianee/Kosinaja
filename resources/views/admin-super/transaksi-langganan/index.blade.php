@@ -1,5 +1,5 @@
-﻿@extends('layouts.admin-super')
-@section('title', 'Transaksi Langganan ï¿½ Kosin Aja')
+@extends('layouts.admin-super')
+@section('title', 'Transaksi Langganan � Kosin Aja')
 @section('active_menu', 'transaksi-langganan')
 
 @push('styles')
@@ -44,12 +44,15 @@
                             <path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18"/>
                         </svg>
                         <select id="periode-select"
-                                onchange="showToast('Menampilkan data periode: ' + this.value)"
+                                onchange="window.location.href = this.value === 'all' ? '{{ route('admin-super.transaksi-langganan') }}' : '{{ route('admin-super.transaksi-langganan') }}?periode=' + encodeURIComponent(this.value)"
                                 class="appearance-none pl-9 pr-4 py-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-[12px] font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition">
-                            <option value="Desember 2026" selected>Desember 2026</option>
-                            <option value="November 2026">November 2026</option>
-                            <option value="Oktober 2026">Oktober 2026</option>
-                            <option value="Semua Periode 2026">Semua Periode 2026</option>
+                            <option value="all" {{ ($selectedPeriode ?? 'all') === 'all' ? 'selected' : '' }}>Semua Periode</option>
+                            @foreach ($periodeOptions ?? [] as $ym)
+                                @php
+                                    $periodeLabel = \Carbon\Carbon::createFromFormat('Y-m', $ym)->translatedFormat('F Y');
+                                @endphp
+                                <option value="{{ $ym }}" {{ ($selectedPeriode ?? 'all') === $ym ? 'selected' : '' }}>{{ $periodeLabel }}</option>
+                            @endforeach
                         </select>
                     </div>
 
@@ -88,30 +91,12 @@
 
         {{-- Page Body --}}
         <main class="px-4 sm:px-6 lg:px-7 py-5 space-y-5 max-w-[1440px] w-full mx-auto">
-            {{-- Ringkasan Pendapatan --}}
-            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                <div class="bg-[#0B0F19] text-white rounded-2xl p-5 shadow-sm">
-                    <div class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400">Total Pendapatan Keseluruhan</div>
-                    <div class="mt-2 text-[24px] font-extrabold tabular-nums">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</div>
-                    <div class="mt-1 text-[11px] text-emerald-400">Dari {{ number_format($totalTransaksiDisetujui, 0, ',', '.') }} transaksi disetujui</div>
-                </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80">
-                    <div class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">Pendapatan Bulan Ini</div>
-                    <div class="mt-2 text-[24px] font-extrabold text-slate-900 tabular-nums">Rp {{ number_format($pendapatanBulanIni, 0, ',', '.') }}</div>
-                    <div class="mt-1 text-[11px] text-slate-400">Periode {{ now()->translatedFormat('F Y') }}</div>
-                </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80">
-                    <div class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">Total Transaksi</div>
-                    <div class="mt-2 text-[24px] font-extrabold text-slate-900 tabular-nums">{{ number_format($transaksiList->total(), 0, ',', '.') }}</div>
-                    <div class="mt-1 text-[11px] text-slate-400">Seluruh riwayat pembayaran langganan</div>
-                </div>
-            </section>
             {{-- Top 3 Summary Cards --}}
             <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {{-- Card 1: Dark Card - Total Pemasukan Langganan (2026) --}}
+                {{-- Card 1: Dark Card - Total Pemasukan Langganan --}}
                 <div class="hero-dark-card rounded-2xl p-5 text-white flex flex-col justify-between min-h-[156px] shadow-md">
                     <div class="flex items-start justify-between gap-3">
-                        <span class="text-[12px] font-medium text-slate-300">Total Pemasukan Langganan (2026)</span>
+                        <span class="text-[12px] font-medium text-slate-300">Total Pemasukan Langganan ({{ $tahunIni ?? now()->year }})</span>
                         <span class="text-slate-400">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <rect x="3" y="6" width="18" height="12" rx="2"/>
@@ -122,7 +107,7 @@
 
                     <div class="my-2">
                         <div class="text-[26px] sm:text-[28px] font-extrabold tracking-tight tabular-nums">
-                            Rp 218.450.000
+                            Rp {{ number_format((float) ($totalPemasukanTahunIni ?? 0), 0, ',', '.') }}
                         </div>
                     </div>
 
@@ -132,15 +117,15 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12l1.8 1.8L15 10"/>
                             </svg>
-                            100% Terverifikasi QRIS DANA
+                            Pembayaran Disetujui
                         </span>
                     </div>
                 </div>
 
-                {{-- Card 2: Pemasukan Bulan Ini (Des 2026) --}}
+                {{-- Card 2: Pemasukan Bulan Ini --}}
                 <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[156px]">
                     <div class="flex items-start justify-between gap-3">
-                        <span class="text-[12px] font-semibold text-slate-500">Pemasukan Bulan Ini (Des 2026)</span>
+                        <span class="text-[12px] font-semibold text-slate-500">Pemasukan Bulan Ini ({{ now()->translatedFormat('M Y') }})</span>
                         <span class="text-[#2563EB]">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 7-7M14 8h6v6"/>
@@ -150,13 +135,17 @@
 
                     <div class="my-2">
                         <div class="text-[26px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight tabular-nums">
-                            Rp 24.850.000
+                            Rp {{ number_format((float) ($pemasukanBulanIni ?? 0), 0, ',', '.') }}
                         </div>
                     </div>
 
                     <div>
                         <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">
-                            +18,4% vs Nov 2026
+                            @if (($persenPertumbuhan ?? null) !== null)
+                                {{ $persenPertumbuhan >= 0 ? '+' : '' }}{{ number_format($persenPertumbuhan, 1, ',', '.') }}% vs {{ $bulanLalu->translatedFormat('M Y') }}
+                            @else
+                                Data bulan berjalan
+                            @endif
                         </span>
                     </div>
                 </div>
@@ -175,13 +164,13 @@
 
                     <div class="my-2">
                         <div class="text-[26px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight tabular-nums">
-                            58 Paket Aktif
+                            {{ $langgananAktifCount ?? 0 }} Paket Aktif
                         </div>
                     </div>
 
                     <div>
                         <p class="text-[11.5px] text-slate-500">
-                            6 transaksi akan jatuh tempo 7 hari lagi
+                            {{ $jatuhTempoCount ?? 0 }} langganan jatuh tempo dalam 7 hari
                         </p>
                     </div>
                 </div>
@@ -195,17 +184,17 @@
                         <button type="button"
                                 onclick="setTxStatusFilter('all', this)"
                                 class="tx-tab px-3.5 py-2 rounded-xl bg-[#0B0F19] text-white text-[12px] font-semibold transition cursor-pointer">
-                            Semua Transaksi (142)
+                            Semua Transaksi ({{ $totalTransaksi ?? 0 }})
                         </button>
                         <button type="button"
                                 onclick="setTxStatusFilter('aktif', this)"
                                 class="tx-tab px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-[12px] font-semibold transition cursor-pointer">
-                            Langganan Aktif (58)
+                            Langganan Aktif ({{ $totalAktifTx ?? 0 }})
                         </button>
                         <button type="button"
                                 onclick="setTxStatusFilter('berakhir', this)"
                                 class="tx-tab px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-[12px] font-semibold transition cursor-pointer">
-                            Berakhir / Expired (84)
+                            Berakhir / Lainnya ({{ $totalBerakhirTx ?? 0 }})
                         </button>
                     </div>
 
@@ -216,9 +205,9 @@
                                     onchange="applyTxFilters()"
                                     class="appearance-none pl-3.5 pr-8 py-2 rounded-xl bg-white border border-slate-200/90 text-[12px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition">
                                 <option value="all">Semua Paket</option>
-                                <option value="paket pro">Paket Pro</option>
-                                <option value="paket enterprise">Paket Enterprise</option>
-                                <option value="paket starter">Paket Starter</option>
+                                @foreach ($paketList ?? [] as $namaPaket)
+                                    <option value="{{ strtolower($namaPaket) }}">{{ $namaPaket }}</option>
+                                @endforeach
                             </select>
                             <svg class="w-3.5 h-3.5 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
@@ -251,76 +240,135 @@
                                 <th class="py-3 pl-4 text-right whitespace-nowrap">AKSI</th>
                             </tr>
                         </thead>
-                                                <tbody id="tx-table-body" class="divide-y divide-slate-100 text-[12.5px]">
-                            @forelse ($transaksiList as $item)
+                        <tbody id="tx-table-body" class="divide-y divide-slate-100 text-[12.5px]">
+                            @forelse ($transaksiList ?? [] as $pembayaran)
                                 @php
-                                    $invoice = '#INV-' . str_pad((string) $item->id_pembayaran, 4, '0', STR_PAD_LEFT);
-                                    $tanggal = optional($item->tanggal_pembayaran)->format('d M Y H:i') ?? '-';
-                                    $nama = $item->langganan?->adminKos?->nama ?? '-';
-                                    $properti = $item->langganan?->adminKos?->kos?->first()?->nama_kos ?? 'Belum ada properti';
-                                    $paket = $item->langganan?->paket?->nama_paket ?? '-';
-                                    $masa = ($item->langganan?->tanggal_mulai && $item->langganan?->tanggal_berakhir)
-                                        ? \Carbon\Carbon::parse($item->langganan->tanggal_mulai)->format('d M Y') . ' - ' . \Carbon\Carbon::parse($item->langganan->tanggal_berakhir)->format('d M Y')
+                                    $langganan = $pembayaran->langganan;
+                                    $adminKos = $langganan?->adminKos;
+                                    $paket = $langganan?->paket;
+                                    $firstKos = $adminKos?->kos?->first();
+
+                                    $invoiceNo = '#INV-SUB-' . str_pad((string) $pembayaran->id_pembayaran_langganan, 4, '0', STR_PAD_LEFT);
+                                    $tanggal = $pembayaran->tanggal_pembayaran
+                                        ? $pembayaran->tanggal_pembayaran->translatedFormat('d M Y')
                                         : '-';
-                                    $nominal = 'Rp ' . number_format($item->jumlah_bayar, 0, ',', '.');
-                                    $statusKey = $item->status === 'disetujui' ? 'aktif' : ($item->status === 'menunggu_verifikasi' ? 'menunggu' : 'ditolak');
-                                    $statusLabel = match ($item->status) {
-                                        'disetujui' => 'Disetujui',
-                                        'ditolak' => 'Ditolak',
-                                        default => 'Menunggu',
+                                    $namaAdmin = $adminKos?->nama ?? 'Mitra Admin Kos';
+                                    $properti = $firstKos?->nama_kos ?? ($adminKos?->email ?? '-');
+                                    $paketNama = $paket?->nama_paket ?? 'Paket Langganan';
+                                    $masa = ($langganan?->tanggal_mulai && $langganan?->tanggal_berakhir)
+                                        ? $langganan->tanggal_mulai->translatedFormat('d M') . ' – ' . $langganan->tanggal_berakhir->translatedFormat('d M Y')
+                                        : '-';
+                                    $nominal = 'Rp ' . number_format((float) $pembayaran->jumlah_bayar, 0, ',', '.');
+                                    $metode = $pembayaran->bukti_pembayaran ? 'QRIS / Transfer (Bukti Terunggah)' : 'QRIS / Transfer';
+
+                                    $isAktif = $langganan?->status === 'aktif';
+                                    $statusKey = $isAktif ? 'aktif' : 'berakhir';
+                                    $statusLabel = match (true) {
+                                        $isAktif => 'Aktif',
+                                        $pembayaran->status === 'menunggu_verifikasi' => 'Menunggu Verifikasi',
+                                        $pembayaran->status === 'ditolak' => 'Ditolak',
+                                        default => 'Berakhir',
                                     };
+
+                                    $txPayload = [
+                                        'invoice' => $invoiceNo,
+                                        'tanggal' => $tanggal,
+                                        'nama' => $namaAdmin,
+                                        'properti' => $properti,
+                                        'paket' => $paketNama,
+                                        'masa' => $masa,
+                                        'nominal' => $nominal,
+                                        'metode' => $metode,
+                                        'status' => $statusLabel,
+                                        'verifikasi_url' => route('admin-super.verifikasi-pembayaran.show', $pembayaran->id_pembayaran_langganan),
+                                    ];
                                 @endphp
                                 <tr class="hover:bg-slate-50/70 transition tx-row"
                                     data-status="{{ $statusKey }}"
-                                    data-paket="{{ strtolower($paket) }}"
-                                    data-search="{{ strtolower($invoice . ' ' . $nama . ' ' . $properti . ' ' . $paket) }}">
-                                    <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        <span class="font-bold text-[#2563EB] tabular-nums leading-tight block">{{ $invoice }}</span>
+                                    data-paket="{{ strtolower($paketNama) }}"
+                                    data-search="{{ strtolower($invoiceNo . ' ' . $namaAdmin . ' ' . $properti . ' ' . $paketNama) }}"
+                                    data-csv-invoice="{{ $invoiceNo }}"
+                                    data-csv-tanggal="{{ $tanggal }}"
+                                    data-csv-nama="{{ $namaAdmin }}"
+                                    data-csv-properti="{{ $properti }}"
+                                    data-csv-paket="{{ $paketNama }}"
+                                    data-csv-masa="{{ $masa }}"
+                                    data-csv-nominal="{{ $nominal }}"
+                                    data-csv-status="{{ $statusLabel }}">
+                                    <td class="py-3.5 pr-4 align-middle whitespace-nowrap">
+                                        <button type="button"
+                                                onclick='openInvoiceModal(@json($txPayload))'
+                                                class="text-left font-bold text-slate-900 hover:text-[#2563EB] transition tabular-nums cursor-pointer">
+                                            {{ $invoiceNo }}
+                                        </button>
                                         <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">{{ $tanggal }}</div>
                                     </td>
+
                                     <td class="py-3.5 px-4 align-middle">
-                                        <div class="font-bold text-slate-900 leading-snug">{{ $nama }}</div>
+                                        <div class="font-bold text-slate-900 leading-snug">{{ $namaAdmin }}</div>
                                         <div class="text-[11px] text-slate-400 mt-0.5">{{ $properti }}</div>
                                     </td>
+
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
-                                            {{ $paket }}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#EEF4FF] text-[#2563EB] text-[11px] font-bold">
+                                            {{ $paketNama }}
                                         </span>
                                         <div class="text-[11px] text-slate-500 mt-1 tabular-nums">{{ $masa }}</div>
                                     </td>
-                                    <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
-                                        <div class="font-bold text-slate-900 tabular-nums">{{ $nominal }}</div>
-                                        <div class="text-[10.5px] font-semibold text-slate-400 mt-0.5">TRANSFER / QRIS</div>
-                                    </td>
+
                                     <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                        @if ($item->status === 'disetujui')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                                {{ $statusLabel }}
+                                        <div class="font-bold text-slate-900 tabular-nums">{{ $nominal }}</div>
+                                        <div class="text-[10.5px] font-semibold text-slate-400 mt-0.5">{{ $metode }}</div>
+                                    </td>
+
+                                    <td class="py-3.5 px-4 align-middle whitespace-nowrap">
+                                        @if ($isAktif)
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[11px] font-semibold">
+                                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <circle cx="12" cy="12" r="9"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+                                                </svg>
+                                                Aktif
                                             </span>
-                                        @elseif ($item->status === 'menunggu_verifikasi')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                {{ $statusLabel }}
+                                        @elseif ($pembayaran->status === 'menunggu_verifikasi')
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold">
+                                                <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <circle cx="12" cy="12" r="9"/>
+                                                    <path stroke-linecap="round" d="M12 7v5l3 2"/>
+                                                </svg>
+                                                Menunggu Verifikasi
+                                            </span>
+                                        @elseif ($pembayaran->status === 'ditolak')
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200/80 text-rose-600 text-[11px] font-semibold">
+                                                Ditolak
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[11px] font-semibold">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                                {{ $statusLabel }}
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200/80 text-slate-500 text-[11px] font-semibold">
+                                                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 103-6.7L3 8m0-5v5h5"/>
+                                                    <path stroke-linecap="round" d="M12 7v5l3 2"/>
+                                                </svg>
+                                                Berakhir
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
-                                        <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item) }}"
-                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 text-[12px] font-semibold transition">
-                                            Detail
-                                        </a>
+
+                                    <td class="py-3.5 pl-4 align-middle text-right whitespace-nowrap">
+                                        <button type="button"
+                                                onclick='openInvoiceModal(@json($txPayload))'
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[12px] font-semibold transition cursor-pointer">
+                                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h8l4 4v14a1 1 0 01-1 1H7a2 2 0 01-2-2V5a2 2 0 012-2z"/>
+                                                <path stroke-linecap="round" d="M9 12h6M9 16h4"/>
+                                            </svg>
+                                            <span>Invoice</span>
+                                        </button>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="py-8 text-center text-sm text-slate-500">
-                                        Belum ada riwayat transaksi langganan.
+                                    <td colspan="6" class="py-10 text-center text-[13px] text-slate-500">
+                                        Belum ada riwayat transaksi langganan pada periode ini.
                                     </td>
                                 </tr>
                             @endforelse
@@ -336,16 +384,14 @@
                 {{-- Footer & Pagination --}}
                 <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[12px]">
                     <p class="text-slate-500">
-                        Menampilkan <span id="tx-visible-range" class="font-bold text-slate-800">1&ndash;6</span> dari <span class="font-bold text-slate-800">142</span> riwayat transaksi langganan
+                        Menampilkan <span id="tx-visible-range" class="font-bold text-slate-800">{{ isset($transaksiList) && $transaksiList->count() > 0 ? $transaksiList->firstItem() . '–' . $transaksiList->lastItem() : '0' }}</span> dari <span class="font-bold text-slate-800">{{ isset($transaksiList) ? $transaksiList->total() : 0 }}</span> riwayat transaksi langganan
                     </p>
 
-                    <div class="flex items-center gap-1">
-                        <button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center bg-[#0B0F19] text-white font-bold text-[12px] tabular-nums">1</button>
-                        <button type="button" onclick="showToast('Halaman 2 adalah preview statis frontend.')" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 font-semibold text-[12px] tabular-nums transition cursor-pointer">2</button>
-                        <button type="button" onclick="showToast('Halaman 3 adalah preview statis frontend.')" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 font-semibold text-[12px] tabular-nums transition cursor-pointer">3</button>
-                        <span class="px-1.5 text-slate-400">...</span>
-                        <button type="button" onclick="showToast('Halaman 24 adalah preview statis frontend.')" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 font-semibold text-[12px] tabular-nums transition cursor-pointer">24</button>
-                    </div>
+                    @if (isset($transaksiList) && $transaksiList->hasPages())
+                        <div>
+                            {{ $transaksiList->links() }}
+                        </div>
+                    @endif
                 </div>
             </section>
         </main>
@@ -374,7 +420,7 @@
             <div class="flex justify-between gap-3"><span class="text-slate-400">Mitra Admin Kos</span><span id="inv-modal-nama" class="font-bold text-slate-900 text-right">Budi Santoso</span></div>
             <div class="flex justify-between gap-3"><span class="text-slate-400">Properti Kos</span><span id="inv-modal-properti" class="font-semibold text-slate-700 text-right">Kos Melati Residence</span></div>
             <div class="flex justify-between gap-3"><span class="text-slate-400">Paket</span><span id="inv-modal-paket" class="font-bold text-[#2563EB] text-right">Paket Pro</span></div>
-            <div class="flex justify-between gap-3"><span class="text-slate-400">Masa Berlaku</span><span id="inv-modal-masa" class="font-medium text-slate-700 text-right">01 Des â€“ 31 Des 2026</span></div>
+            <div class="flex justify-between gap-3"><span class="text-slate-400">Masa Berlaku</span><span id="inv-modal-masa" class="font-medium text-slate-700 text-right">01 Des – 31 Des 2026</span></div>
             <div class="pt-2.5 border-t border-slate-200/80 flex justify-between gap-3 items-center">
                 <span class="font-bold text-slate-600">Total Dibayar</span>
                 <span id="inv-modal-nominal" class="text-[18px] font-extrabold text-slate-900 tabular-nums">Rp 349.000</span>
@@ -386,7 +432,8 @@
                 Tutup
             </button>
             <div class="flex items-center gap-2">
-                <a href="{{ route('admin-super.verifikasi-pembayaran.show', 'PAY-2026-089') }}"
+                <a id="inv-modal-verifikasi-link"
+                   href="#"
                    class="px-3.5 py-2 rounded-xl bg-[#EEF4FF] hover:bg-blue-100/70 text-[#2563EB] text-[12px] font-bold transition">
                     Lihat Bukti QRIS
                 </a>
@@ -403,8 +450,6 @@
 @push('scripts')
 <script>
     let activeTxStatus = 'all';
-        backdrop.classList.toggle('hidden', !open);
-    }
 
     function showToast(message) {
         const toast = document.getElementById('toast-notice');
@@ -446,7 +491,7 @@
 
         const rangeEl = document.getElementById('tx-visible-range');
         const emptyEl = document.getElementById('tx-empty-state');
-        if (rangeEl) rangeEl.textContent = visible > 0 ? `1â€“${visible}` : '0';
+        if (rangeEl) rangeEl.textContent = visible > 0 ? `1–${visible}` : '0';
         if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
     }
 
@@ -480,12 +525,16 @@
 
     function openInvoiceModal(tx) {
         document.getElementById('inv-modal-number').textContent = tx.invoice;
-        document.getElementById('inv-modal-date').textContent = `${tx.tanggal} â€¢ ${tx.metode}`;
+        document.getElementById('inv-modal-date').textContent = `${tx.tanggal} • ${tx.metode}`;
         document.getElementById('inv-modal-nama').textContent = tx.nama;
         document.getElementById('inv-modal-properti').textContent = tx.properti;
         document.getElementById('inv-modal-paket').textContent = tx.paket;
         document.getElementById('inv-modal-masa').textContent = tx.masa;
         document.getElementById('inv-modal-nominal').textContent = tx.nominal;
+        const verifikasiLink = document.getElementById('inv-modal-verifikasi-link');
+        if (verifikasiLink && tx.verifikasi_url) {
+            verifikasiLink.href = tx.verifikasi_url;
+        }
         const modal = document.getElementById('invoice-modal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -503,5 +552,3 @@
     });
 </script>
 @endpush
-
-

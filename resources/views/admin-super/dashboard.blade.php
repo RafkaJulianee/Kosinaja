@@ -1,5 +1,5 @@
 @extends('layouts.admin-super')
-@section('title', 'Dashboard Admin Super â€” Kosin Aja')
+@section('title', 'Dashboard Admin Super — Kosin Aja')
 @section('active_menu', 'dashboard')
 
 @push('styles')
@@ -64,7 +64,7 @@
                             <circle cx="12" cy="12" r="9"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
                         </svg>
-                        <span id="topbar-qris-label">Verifikasi QRIS DANA (4)</span>
+                        <span id="topbar-qris-label">Verifikasi QRIS DANA ({{ $pembayaranPendingCount ?? 0 }})</span>
                     </a>
 
                     {{-- Profile Avatar --}}
@@ -117,7 +117,7 @@
             <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {{-- KPI 1: Dark Revenue Card --}}
                 <a href="{{ route('admin-super.laporan-pendapatan') }}"
-                   class="hero-revenue-card rounded-2xl p-5 text-white flex flex-col justify-between min-h-[196px] shadow-md hover:shadow-lg transition group">
+                   class="hero-revenue-card rounded-2xl p-5 text-white flex flex-col justify-between  shadow-md hover:shadow-lg transition group">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400 leading-snug">
                             PENDAPATAN<br>LANGGANAN (DES 2026)
@@ -131,9 +131,9 @@
                         </span>
                     </div>
 
-                    <div class="my-3">
+                    <div class="my-2.5">
                         <div class="text-[24px] xl:text-[26px] font-extrabold tracking-tight leading-[1.12] tabular-nums">
-                            Rp<br>{{ number_format($totalPendapatan, 0, ',', '.') }}
+                            Rp<br>{{ number_format($totalPendapatan ?? 0, 0, ',', '.') }}
                         </div>
                     </div>
 
@@ -142,7 +142,7 @@
                             <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 7-7M14 8h6v6"/>
                             </svg>
-                            +18,4% vs Nov &bull; QRIS DANA
+                            Terverifikasi &bull; QRIS DANA
                         </span>
                         <p class="text-[11px] text-slate-400 truncate">
                             Otomatisasi rekonsiliasi e-wallet aktif
@@ -152,7 +152,7 @@
 
                 {{-- KPI 2: Total Mitra Admin Kos --}}
                 <a href="{{ route('admin-super.admin-kos.index') }}"
-                   class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[196px] hover:border-slate-300 transition group">
+                   class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between  hover:border-slate-300 transition group">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500 leading-snug">
                             TOTAL MITRA ADMIN KOS
@@ -166,9 +166,9 @@
                         </span>
                     </div>
 
-                    <div class="my-3">
+                    <div class="my-2.5">
                         <div class="text-[28px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
-                            {{ number_format($totalAdminKos, 0, ',', '.') }} Mitra
+                            {{ $totalAdminKos ?? 0 }} Mitra
                         </div>
                     </div>
 
@@ -178,17 +178,17 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M19 8v6M22 11h-6"/>
                                 <circle cx="9" cy="7" r="3"/>
                             </svg>
-                            +12 mitra baru bulan ini
+                            {{ $totalMitraAktif ?? 0 }} Mitra Aktif
                         </span>
                         <p class="text-[11px] text-slate-500 truncate">
-                            {{ number_format($totalMitraAktif, 0, ',', '.') }} mitra aktif
+                            {{ ($totalAdminKos ?? 0) - ($totalMitraAktif ?? 0) }} menunggu / nonaktif
                         </p>
                     </div>
                 </a>
 
                 {{-- KPI 3: Kamar Dikelola di Platform --}}
                 <a href="{{ route('admin-super.admin-kos.index') }}"
-                   class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[196px] hover:border-slate-300 transition group">
+                   class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between  hover:border-slate-300 transition group">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500 leading-snug">
                             KAMAR DIKELOLA DI<br>PLATFORM
@@ -200,9 +200,9 @@
                         </span>
                     </div>
 
-                    <div class="my-3">
+                    <div class="my-2.5">
                         <div class="text-[27px] font-extrabold text-slate-900 tracking-tight leading-[1.12] tabular-nums">
-                            {{ number_format($totalKamar, 0, ',', '.') }}<br>Kamar
+                            {{ number_format($totalKamar ?? 0, 0, ',', '.') }}<br>Kamar
                         </div>
                     </div>
 
@@ -211,16 +211,16 @@
                             <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 20V8l6-4 6 4v12"/>
                             </svg>
-                            91,2% Okupansi Rata-rata
+                            Total Unit Terdaftar
                         </span>
                         <p class="text-[11px] text-slate-500 truncate">
-                            1.724 terisi sewa aktif se-Indonesia
+                            Tersebar di seluruh mitra kos
                         </p>
                     </div>
                 </a>
 
                 {{-- KPI 4: Menunggu Verifikasi QRIS --}}
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between min-h-[196px]">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 subtle-card flex flex-col justify-between ">
                     <div class="flex items-start justify-between gap-3">
                         <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500 leading-snug">
                             MENUNGGU VERIFIKASI<br>QRIS
@@ -233,9 +233,9 @@
                         </span>
                     </div>
 
-                    <div class="my-3">
+                    <div class="my-2.5">
                         <div id="kpi-pending-count" class="text-[28px] font-extrabold text-[#B45309] tracking-tight leading-tight tabular-nums">
-                            {{ $pembayaranPendingCount }} Transaksi
+                            {{ $pembayaranPendingCount ?? 0 }} Transaksi
                         </div>
                     </div>
 
@@ -245,7 +245,7 @@
                                 <circle cx="12" cy="12" r="9"/>
                                 <path stroke-linecap="round" d="M12 8v4m0 3h.01"/>
                             </svg>
-                            Total Rp {{ number_format($pembayaranPendingAmount, 0, ',', '.') }} butuh review
+                            Total Rp {{ number_format($pembayaranPendingAmount ?? 0, 0, ',', '.') }} butuh review
                         </span>
                         <div>
                             <a href="{{ route('admin-super.verifikasi-pembayaran.index') }}"
@@ -270,7 +270,7 @@
 
                         <div class="flex items-center gap-2.5">
                             <span id="table-pending-pill" class="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-bold tabular-nums">
-                                {{ $pembayaranPendingCount }} Tertunda
+                                {{ $pembayaranPendingCount ?? 0 }} Tertunda
                             </span>
                             <button type="button"
                                     onclick="markAllAutoVerified()"
@@ -298,58 +298,61 @@
                                     </tr>
                                 </thead>
                                 <tbody id="verification-table-body" class="divide-y divide-slate-100 text-[12.5px]">
-                                    @forelse ($pendingPayments as $item)
-                                        @php
-                                            $ownerName = $item->langganan?->adminKos?->nama ?? '-';
-                                            $kosName = $item->langganan?->adminKos?->kos?->first()?->nama_kos ?? 'Belum ada properti kos';
-                                            $paketName = $item->langganan?->paket?->nama_paket ?? '-';
-                                        @endphp
+                                    @foreach ($pendingPayments ?? [] as $item)
                                         <tr class="hover:bg-slate-50/70 transition tx-row"
-                                            data-search="{{ strtolower($item->id_pembayaran . ' ' . $kosName . ' ' . $ownerName . ' ' . $paketName) }}"
-                                            data-status="Menunggu">
+                                            data-search="{{ strtolower($item['id'] . ' ' . $item['kos'] . ' ' . $item['owner'] . ' ' . $item['paket']) }}"
+                                            data-status="{{ $item['status'] }}">
                                             <td class="py-3.5 px-4 align-middle whitespace-nowrap">
-                                                <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item->id_pembayaran) }}"
+                                                <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item['id']) }}"
                                                    class="font-bold text-[#2563EB] hover:text-blue-700 hover:underline tabular-nums leading-tight block">
-                                                    #{{ $item->id_pembayaran }}
+                                                    {{ $item['id'] }}
                                                 </a>
                                             </td>
                                             <td class="py-3.5 px-4 align-middle">
                                                 <a href="{{ route('admin-super.admin-kos.index') }}" class="block group">
                                                     <div class="font-bold text-slate-900 group-hover:text-[#2563EB] transition leading-snug">
-                                                        {{ $kosName }}
+                                                        {{ $item['kos'] }}
                                                     </div>
                                                     <div class="text-[11px] text-slate-400 mt-0.5">
-                                                        {{ $ownerName }}
+                                                        {{ $item['owner'] }}
                                                     </div>
                                                 </a>
                                             </td>
                                             <td class="py-3.5 px-4 align-middle">
-                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-slate-700 text-[11px] font-semibold leading-tight">
-                                                    {{ $paketName }}
-                                                </span>
+                                                @if ($item['paket_style'] === 'dark')
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0B0F19] text-white text-[11px] font-semibold leading-tight">
+                                                        {{ $item['paket'] }}
+                                                    </span>
+                                                @else
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-slate-700 text-[11px] font-semibold leading-tight">
+                                                        {{ $item['paket'] }}
+                                                    </span>
+                                                @endif
                                             </td>
                                             <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
-                                                <div class="font-bold text-slate-900 tabular-nums">Rp {{ number_format($item->jumlah_bayar, 0, ',', '.') }}</div>
-                                                <div class="text-[10px] font-semibold tracking-wide text-slate-400 mt-0.5">TRANSFER / QRIS</div>
+                                                <div class="font-bold text-slate-900 tabular-nums">{{ $item['nominal'] }}</div>
+                                                <div class="text-[10px] font-semibold tracking-wide text-slate-400 mt-0.5">{{ $item['metode'] }}</div>
                                             </td>
                                             <td class="py-3.5 px-4 align-middle whitespace-nowrap text-slate-500 text-[12px]">
-                                                {{ optional($item->tanggal_pembayaran)->format('d M Y H:i') ?? '-' }}
+                                                {{ $item['waktu'] }}
                                             </td>
                                             <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
-                                                <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item->id_pembayaran) }}"
-                                                   class="tx-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 hover:bg-amber-100 text-[11px] font-semibold transition">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                    Menunggu
-                                                </a>
+                                                @if ($item['status'] === 'Menunggu')
+                                                    <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item['id']) }}"
+                                                       class="tx-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 hover:bg-amber-100 text-[11px] font-semibold transition">
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                                        Menunggu
+                                                    </a>
+                                                @else
+                                                    <a href="{{ route('admin-super.verifikasi-pembayaran.show', $item['id']) }}"
+                                                       class="tx-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold transition">
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                        Terverifikasi
+                                                    </a>
+                                                @endif
                                             </td>
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="6" class="py-8 px-4 text-center text-sm text-slate-500">
-                                                Belum ada pembayaran langganan yang menunggu verifikasi.
-                                            </td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
                                 </tbody>
                             </table>
                         </div>
@@ -363,7 +366,7 @@
                     {{-- Table Footer --}}
                     <div class="mt-4 pt-1 flex flex-wrap items-center justify-between gap-2 text-[12px]">
                         <p class="text-slate-500">
-                            Menampilkan <span id="visible-count" class="font-bold text-slate-800">{{ count($pendingPayments ?? []) }}</span> antrean menunggu verifikasi
+                            Menampilkan <span id="visible-count" class="font-bold text-slate-800">5</span> dari <span class="font-bold text-slate-800">142</span> total transaksi bulan ini
                         </p>
                         <a href="{{ route('admin-super.transaksi-langganan') }}"
                            class="inline-flex items-center gap-1.5 font-bold text-[#2563EB] hover:text-blue-700 transition">
@@ -390,36 +393,56 @@
                                 </h3>
                             </div>
                             <span class="inline-flex flex-col items-center justify-center px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-slate-600 text-[11px] font-bold leading-tight tabular-nums shrink-0">
-                                <span>{{ $totalLanggananAktif ?? 0 }}</span>
+                                <span>142</span>
                                 <span class="text-[10px] font-semibold text-slate-500">Total</span>
                             </span>
                         </div>
 
                         <div class="mt-5 space-y-4">
-                            @forelse ($paketDistribusi ?? [] as $pkt)
-                                @php
-                                    $aktif = (int) ($pkt->aktif_count ?? 0);
-                                    $persen = ($totalLanggananAktif ?? 0) > 0 ? round(($aktif / $totalLanggananAktif) * 100) : 0;
-                                    $omzetPaket = $aktif * (float) $pkt->harga;
-                                @endphp
-                                <div>
-                                    <div class="flex items-center justify-between text-[12px] gap-2">
-                                        <span class="font-bold text-slate-900">{{ $pkt->nama_paket }} ({{ $pkt->batas_kamar }} Kamar)</span>
-                                        <span class="font-bold text-[#2563EB] tabular-nums">{{ $aktif }} Mitra ({{ $persen }}%)</span>
-                                    </div>
-                                    <div class="mt-1.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                                        <div class="h-full rounded-full bg-[#2563EB]" style="width: {{ $persen }}%"></div>
-                                    </div>
-                                    <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums">
-                                        <span class="text-slate-400">Rp {{ number_format($pkt->harga, 0, ',', '.') }} / bln</span>
-                                        <span class="font-bold text-slate-700">Rp {{ number_format($omzetPaket, 0, ',', '.') }} / bln</span>
-                                    </div>
+                            {{-- Paket Juragan --}}
+                            <div>
+                                <div class="flex items-center justify-between text-[12px] gap-2">
+                                    <span class="font-bold text-slate-900">Paket Juragan (50 Kamar)</span>
+                                    <span class="font-bold text-[#2563EB] tabular-nums">68 Mitra (48%)</span>
                                 </div>
-                            @empty
-                                <div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-400">
-                                    Belum ada paket langganan di database.
+                                <div class="mt-1.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                                    <div class="h-full rounded-full bg-[#2563EB]" style="width: 48%"></div>
                                 </div>
-                            @endforelse
+                                <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums">
+                                    <span class="text-slate-400">Rp 350.000 / bln</span>
+                                    <span class="font-bold text-slate-700">Rp 23.800.000 / bln</span>
+                                </div>
+                            </div>
+
+                            {{-- Paket Sultan --}}
+                            <div>
+                                <div class="flex items-center justify-between text-[12px] gap-2">
+                                    <span class="font-bold text-slate-900">Paket Sultan (100+ Kamar)</span>
+                                    <span class="font-bold text-slate-800 tabular-nums">42 Mitra (30%)</span>
+                                </div>
+                                <div class="mt-1.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                                    <div class="h-full rounded-full bg-[#0B0F19]" style="width: 30%"></div>
+                                </div>
+                                <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums">
+                                    <span class="text-slate-400">Rp 600.000 / bln</span>
+                                    <span class="font-bold text-slate-700">Rp 25.200.000 / bln</span>
+                                </div>
+                            </div>
+
+                            {{-- Paket Pemula --}}
+                            <div>
+                                <div class="flex items-center justify-between text-[12px] gap-2">
+                                    <span class="font-bold text-slate-900">Paket Pemula (15 Kamar)</span>
+                                    <span class="font-semibold text-slate-500 tabular-nums">32 Mitra (22%)</span>
+                                </div>
+                                <div class="mt-1.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                                    <div class="h-full rounded-full bg-slate-400" style="width: 22%"></div>
+                                </div>
+                                <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums">
+                                    <span class="text-slate-400">Rp 150.000 / bln</span>
+                                    <span class="font-bold text-slate-700">Rp 4.800.000 / bln</span>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -556,7 +579,7 @@
         const mm = String(now.getMinutes()).padStart(2, '0');
         const el = document.getElementById('sync-timestamp');
         if (el) {
-            el.textContent = `Pembaruan Terakhir: Hari ini â€¢ ${hh}:${mm} WIB`;
+            el.textContent = `Pembaruan Terakhir: Hari ini • ${hh}:${mm} WIB`;
         }
         showToast('Data mutasi QRIS DANA berhasil disinkronkan.');
     }
@@ -614,5 +637,4 @@
     }
 </script>
 @endpush
-
 

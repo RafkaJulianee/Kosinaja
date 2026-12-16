@@ -4,6 +4,7 @@ namespace App\Http\Controllers\AdminSuper;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminKos;
+use App\Models\PaketLangganan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,9 +14,12 @@ class AdminKosController extends Controller
 
     public function index(Request $request): View
     {
-        $query = AdminKos::withCount('kos')->with(['langganan' => function ($q) {
-            $q->latest()->with('paket');
-        }]);
+        $query = AdminKos::withCount('kos')->with([
+            'kos',
+            'langganan' => function ($q) {
+                $q->latest()->with('paket');
+            },
+        ]);
 
         if ($request->filled('status_akun')) {
             $query->where('status_akun', $request->string('status_akun'));
@@ -29,27 +33,44 @@ class AdminKosController extends Controller
             });
         }
 
-        $adminKosList = $query->latest()->paginate(15);
+        $adminKosList = $query->latest()->paginate(15)->withQueryString();
 
         $totalMitra = AdminKos::count();
-        $aktifCount = AdminKos::where('status_akun', 'aktif')->count();
-        $pendingCount = AdminKos::where('status_akun', 'pending')->count();
-        $nonaktifCount = AdminKos::where('status_akun', 'nonaktif')->count();
+        $mitraBulanIni = AdminKos::whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->count();
+        $totalAktif = AdminKos::where('status_akun', 'aktif')->count();
+        $totalPending = AdminKos::where('status_akun', 'pending')->count();
+        $totalNonaktif = AdminKos::where('status_akun', 'nonaktif')->count();
+        $paketList = PaketLangganan::orderBy('harga')->pluck('nama_paket');
 
         return view('admin-super.admin-kos.index', compact(
             'adminKosList',
             'totalMitra',
-            'aktifCount',
-            'pendingCount',
-            'nonaktifCount'
+            'mitraBulanIni',
+            'totalAktif',
+            'totalPending',
+            'totalNonaktif',
+            'paketList'
         ));
     }
 
     public function show(AdminKos $adminKos): View
     {
-        $adminKos->load(['kos.kamar', 'langganan.paket', 'langganan.pembayaranLangganan']);
+        $adminKos->load(['kos.kamar', 'langganan' => fn ($q) => $q->latest()->with('paket'), 'langganan.pembayaranLangganan']);
 
-        return view('admin-super.admin-kos.show', compact('adminKos'));
+        $totalMitra = AdminKos::count();
+        $totalAktif = AdminKos::where('status_akun', 'aktif')->count();
+        $totalPending = AdminKos::where('status_akun', 'pending')->count();
+        $totalNonaktif = AdminKos::where('status_akun', 'nonaktif')->count();
+
+        return view('admin-super.admin-kos.show', compact(
+            'adminKos',
+            'totalMitra',
+            'totalAktif',
+            'totalPending',
+            'totalNonaktif'
+        ));
     }
 
     public function store(Request $request): RedirectResponse
@@ -103,14 +124,14 @@ class AdminKosController extends Controller
     {
         $adminKos->update(['status_akun' => 'aktif']);
 
-        return back()->with('success', "Akun mitra {$adminKos->nama} berhasil diaktifkan.");
+        return back()->with('success', 'Akun Admin Kos berhasil diaktifkan.');
     }
 
     public function nonaktifkan(AdminKos $adminKos): RedirectResponse
     {
         $adminKos->update(['status_akun' => 'nonaktif']);
 
-        return back()->with('success', "Akun mitra {$adminKos->nama} berhasil dinonaktifkan.");
+        return back()->with('success', 'Akun Admin Kos berhasil dinonaktifkan.');
     }
 
     public function destroy(AdminKos $adminKos): RedirectResponse
