@@ -34,9 +34,10 @@ Route::prefix('admin-super')
         Route::patch('/notifikasi/baca-semua', [\App\Http\Controllers\AdminSuper\NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
         Route::patch('/notifikasi/{notifikasi}/baca', [\App\Http\Controllers\AdminSuper\NotifikasiController::class, 'baca'])->name('notifikasi.baca');
 
-        Route::get('/pengaturan-platform', [\App\Http\Controllers\AdminSuper\PengaturanPlatformController::class, 'index'])->name('pengaturan-platform');
-        Route::put('/pengaturan-platform', [\App\Http\Controllers\AdminSuper\PengaturanPlatformController::class, 'update'])->name('pengaturan-platform.update');
-        Route::get('/pengaturan', [\App\Http\Controllers\AdminSuper\PengaturanPlatformController::class, 'index'])->name('pengaturan');
+        Route::get('/pengaturan-pembayaran', [\App\Http\Controllers\AdminSuper\PengaturanPembayaranController::class, 'index'])->name('pengaturan-pembayaran.index');
+        Route::put('/pengaturan-pembayaran', [\App\Http\Controllers\AdminSuper\PengaturanPembayaranController::class, 'update'])->name('pengaturan-pembayaran.update');
+        Route::redirect('/pengaturan-platform', '/admin-super/pengaturan-pembayaran')->name('pengaturan-platform');
+        Route::redirect('/pengaturan', '/admin-super/pengaturan-pembayaran')->name('pengaturan');
 
         // Fallback aman jika halaman laporan-pendapatan / profil belum diisi
         Route::get('/laporan-pendapatan', function () {
@@ -55,3 +56,4 @@ Route::prefix('admin-super')
                 : redirect()->route('admin-super.pengaturan-platform');
         })->name('profil');
     });
+

@@ -38,6 +38,10 @@ class PaketLanggananController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'harga' => preg_replace('/[^0-9]/', '', (string) $request->input('harga')),
+        ]);
+
         $validated = $request->validate([
             'nama_paket' => ['required', 'string', 'max:100'],
             'harga' => ['required', 'numeric', 'min:0'],
@@ -59,6 +63,10 @@ class PaketLanggananController extends Controller
 
     public function update(Request $request, PaketLangganan $paketLangganan): RedirectResponse
     {
+        $request->merge([
+            'harga' => preg_replace('/[^0-9]/', '', (string) $request->input('harga')),
+        ]);
+
         $validated = $request->validate([
             'nama_paket' => ['required', 'string', 'max:100'],
             'harga' => ['required', 'numeric', 'min:0'],

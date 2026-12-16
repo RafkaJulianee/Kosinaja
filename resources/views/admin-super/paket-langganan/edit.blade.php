@@ -111,6 +111,16 @@
         </div>
 
         {{-- Form --}}
+        @if ($errors->any())
+            <div class="mb-4 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+                <ul class="list-disc pl-4 space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form id="paket-edit-form" action="{{ route('admin-super.paket-langganan.update', $paketLangganan) }}" method="POST" class="mt-5 space-y-4">
             @csrf
             @method('PUT')
@@ -136,7 +146,7 @@
                     <div class="mt-1.5 flex items-center rounded-xl bg-[#F8FAFC] border border-slate-200/90 px-3.5 py-2.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-400 transition">
                         <span class="text-[12.5px] font-semibold text-slate-400 mr-2 select-none">Rp</span>
                         <input id="harga-paket"
-                               name="harga_paket"
+                               name="harga"
                                type="text"
                                required
                                value="{{ old('harga', $paketLangganan->harga) }}"
@@ -150,7 +160,7 @@
                         DURASI MASA AKTIF (HARI)
                     </label>
                     <input id="durasi-paket"
-                           name="durasi_hari"
+                           name="durasi"
                            type="number"
                            min="1"
                            required
@@ -182,7 +192,7 @@
                     DAFTAR FITUR PAKET
                 </label>
                 <textarea id="fitur-paket"
-                          name="fitur_paket"
+                          name="fitur"
                           rows="4"
                           required
                           class="mt-1.5 w-full rounded-xl bg-[#F8FAFC] border border-slate-200/90 px-3.5 py-3 text-[12.5px] font-medium text-slate-700 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition resize-y">{{ old('fitur', $paketLangganan->fitur) }}</textarea>
