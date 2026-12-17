@@ -14,6 +14,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $totalAdminKos = AdminKos::count();
@@ -41,6 +42,7 @@ class DashboardController extends Controller
         ));
     }
 
+    /** Tampilkan laporan pendapatan platform terverifikasi. */
     public function laporanPendapatan(Request $request): View
     {
         $query = PembayaranLangganan::with(['langganan.adminKos', 'langganan.paket', 'adminSuper'])

@@ -12,6 +12,7 @@ use Illuminate\View\View;
 
 class KontrakSewaController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -28,6 +29,7 @@ class KontrakSewaController extends Controller
         return view('admin-kos.kontrak.index', compact('kontrakList'));
     }
 
+    /** Tampilkan detail data yang dipilih. */
     public function show(KontrakSewa $kontrak): View
     {
         $this->authorizeOwner($kontrak);
@@ -36,6 +38,7 @@ class KontrakSewaController extends Controller
         return view('admin-kos.kontrak.show', compact('kontrak'));
     }
 
+    /** Validasi dan perbarui data di database. */
     public function update(Request $request, KontrakSewa $kontrak): RedirectResponse
     {
         $this->authorizeOwner($kontrak);
@@ -65,6 +68,7 @@ class KontrakSewaController extends Controller
             ->with('success', 'Kontrak sewa berhasil diperbarui.');
     }
 
+    /** Pastikan data ini milik Admin Kos yang sedang login. */
     private function authorizeOwner(KontrakSewa $kontrak): void
     {
         abort_if($kontrak->booking->kamar->kos->id_admin_kos !== Auth::guard('admin_kos')->id(), 403);

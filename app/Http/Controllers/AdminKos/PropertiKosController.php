@@ -14,6 +14,7 @@ use Illuminate\View\View;
 
 class PropertiKosController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $adminKos = Auth::guard('admin_kos')->user();
@@ -27,11 +28,13 @@ class PropertiKosController extends Controller
         return view('admin-kos.properti-kos.index', compact('kosList'));
     }
 
+    /** Tampilkan form untuk menambahkan data baru. */
     public function create(): View
     {
         return view('admin-kos.properti-kos.create');
     }
 
+    /** Validasi dan simpan data baru ke database. */
     public function store(Request $request): RedirectResponse
     {
         $adminKos = Auth::guard('admin_kos')->user();
@@ -77,6 +80,7 @@ class PropertiKosController extends Controller
             ->with('success', 'Properti kos berhasil ditambahkan.');
     }
 
+    /** Tampilkan form untuk mengubah data yang dipilih. */
     public function edit(Kos $kos): View
     {
         $this->authorizeOwner($kos);
@@ -85,6 +89,7 @@ class PropertiKosController extends Controller
         return view('admin-kos.properti-kos.edit', compact('kos'));
     }
 
+    /** Validasi dan perbarui data di database. */
     public function update(Request $request, Kos $kos): RedirectResponse
     {
         $this->authorizeOwner($kos);
@@ -109,6 +114,7 @@ class PropertiKosController extends Controller
             ->with('success', 'Data properti kos berhasil diperbarui.');
     }
 
+    /** Hapus data yang dipilih dari database. */
     public function destroy(Kos $kos): RedirectResponse
     {
         $this->authorizeOwner($kos);
@@ -123,6 +129,7 @@ class PropertiKosController extends Controller
             ->with('success', 'Properti kos berhasil dihapus.');
     }
 
+    /** Jalankan proses storeFasilitas. */
     public function storeFasilitas(Request $request, Kos $kos): RedirectResponse
     {
         $this->authorizeOwner($kos);
@@ -136,6 +143,7 @@ class PropertiKosController extends Controller
         return back()->with('success', 'Fasilitas berhasil ditambahkan.');
     }
 
+    /** Jalankan proses destroyFasilitas. */
     public function destroyFasilitas(Kos $kos, Fasilitas $fasilitas): RedirectResponse
     {
         $this->authorizeOwner($kos);
@@ -146,6 +154,7 @@ class PropertiKosController extends Controller
         return back()->with('success', 'Fasilitas berhasil dihapus.');
     }
 
+    /** Jalankan proses storePeraturan. */
     public function storePeraturan(Request $request, Kos $kos): RedirectResponse
     {
         $this->authorizeOwner($kos);
@@ -159,6 +168,7 @@ class PropertiKosController extends Controller
         return back()->with('success', 'Peraturan berhasil ditambahkan.');
     }
 
+    /** Jalankan proses destroyPeraturan. */
     public function destroyPeraturan(Kos $kos, Peraturan $peraturan): RedirectResponse
     {
         $this->authorizeOwner($kos);
@@ -169,6 +179,7 @@ class PropertiKosController extends Controller
         return back()->with('success', 'Peraturan berhasil dihapus.');
     }
 
+    /** Pastikan data ini milik Admin Kos yang sedang login. */
     private function authorizeOwner(Kos $kos): void
     {
         abort_if($kos->id_admin_kos !== Auth::guard('admin_kos')->id(), 403);

@@ -11,7 +11,7 @@ use Illuminate\View\View;
 
 class AdminKosController extends Controller
 {
-
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
         $query = AdminKos::withCount('kos')->with([
@@ -55,6 +55,7 @@ class AdminKosController extends Controller
         ));
     }
 
+    /** Tampilkan detail data yang dipilih. */
     public function show(AdminKos $adminKos): View
     {
         $adminKos->load(['kos.kamar', 'langganan' => fn ($q) => $q->latest()->with('paket'), 'langganan.pembayaranLangganan']);
@@ -73,6 +74,7 @@ class AdminKosController extends Controller
         ));
     }
 
+    /** Validasi dan simpan data baru ke database. */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -89,6 +91,7 @@ class AdminKosController extends Controller
             ->with('success', 'Data Admin Kos berhasil ditambahkan.');
     }
 
+    /** Validasi dan perbarui data di database. */
     public function update(Request $request, AdminKos $adminKos): RedirectResponse
     {
         $validated = $request->validate([
@@ -109,6 +112,7 @@ class AdminKosController extends Controller
             ->with('success', 'Data Admin Kos berhasil diperbarui.');
     }
 
+    /** Perbarui status data yang dipilih. */
     public function updateStatus(Request $request, AdminKos $adminKos): RedirectResponse
     {
         $validated = $request->validate([
@@ -118,7 +122,7 @@ class AdminKosController extends Controller
         if ($validated['status_akun'] === 'nonaktif' && ! $adminKos->canBeDeactivatedBySuperAdmin()) {
             $reason = $adminKos->hasActiveSubscription()
                 ? 'Akun mitra ini masih memiliki paket langganan aktif sehingga tidak dapat dinonaktifkan.'
-                : 'Akun mitra masih dalam masa Uji Coba Gratis 1 Bulan (hingga ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y') . '). Baru dapat dinonaktifkan setelah lewat 1 bulan dan belum berlangganan.';
+                : 'Akun mitra masih dalam masa Uji Coba Gratis 1 Bulan (hingga '.$adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y').'). Baru dapat dinonaktifkan setelah lewat 1 bulan dan belum berlangganan.';
 
             return back()->withErrors(['status_akun' => $reason]);
         }
@@ -128,6 +132,7 @@ class AdminKosController extends Controller
         return back()->with('success', 'Status akun Admin Kos berhasil diperbarui.');
     }
 
+    /** Aktifkan akun atau data yang dipilih. */
     public function aktifkan(AdminKos $adminKos): RedirectResponse
     {
         $adminKos->update(['status_akun' => 'aktif']);
@@ -135,12 +140,13 @@ class AdminKosController extends Controller
         return back()->with('success', 'Akun Admin Kos berhasil diaktifkan.');
     }
 
+    /** Nonaktifkan akun atau data yang dipilih. */
     public function nonaktifkan(AdminKos $adminKos): RedirectResponse
     {
         if (! $adminKos->canBeDeactivatedBySuperAdmin()) {
             $reason = $adminKos->hasActiveSubscription()
                 ? 'Akun mitra ini masih memiliki paket langganan aktif sehingga tidak dapat dinonaktifkan.'
-                : 'Akun mitra masih dalam masa Uji Coba Gratis 1 Bulan (hingga ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y') . '). Baru dapat dinonaktifkan setelah lewat 1 bulan dan belum berlangganan.';
+                : 'Akun mitra masih dalam masa Uji Coba Gratis 1 Bulan (hingga '.$adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y').'). Baru dapat dinonaktifkan setelah lewat 1 bulan dan belum berlangganan.';
 
             return back()->withErrors(['status_akun' => $reason]);
         }
@@ -150,6 +156,7 @@ class AdminKosController extends Controller
         return back()->with('success', 'Akun Admin Kos berhasil dinonaktifkan karena masa uji coba 1 bulan telah berakhir dan belum berlangganan.');
     }
 
+    /** Hapus data yang dipilih dari database. */
     public function destroy(AdminKos $adminKos): RedirectResponse
     {
         $adminKos->delete();

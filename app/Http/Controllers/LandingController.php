@@ -16,10 +16,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class LandingController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
         $query = Kos::with(['adminKos', 'kamar' => function ($q) {
@@ -42,6 +44,7 @@ class LandingController extends Controller
         return view('public.landing', compact('kosList', 'paketList'));
     }
 
+    /** Tampilkan halaman detail properti kos untuk publik. */
     public function detailKos(?Kos $kos = null): View
     {
         $kos = $kos ?? Kos::latest()->first();
@@ -53,6 +56,7 @@ class LandingController extends Controller
         return view('public.detail-kos', compact('kos'));
     }
 
+    /** Tampilkan halaman detail kamar kos untuk publik. */
     public function detailKamar(Kamar $kamar): View
     {
         $kamar->load(['kos.adminKos', 'kos.fasilitas', 'kos.peraturan', 'kos.durasiSewa', 'fotoKamar']);
@@ -60,6 +64,7 @@ class LandingController extends Controller
         return view('public.detail-kamar', compact('kamar'));
     }
 
+    /** Tampilkan formulir pengajuan sewa kamar. */
     public function showBookingForm(?Kamar $kamar = null): View
     {
         $kamar = $kamar ?? Kamar::latest()->first();
@@ -71,6 +76,7 @@ class LandingController extends Controller
         return view('public.booking-kamar', compact('kamar'));
     }
 
+    /** Simpan pengajuan booking kamar dan buat akun penghuni. */
     public function storeBooking(Request $request, Kamar $kamar): RedirectResponse
     {
         if ($kamar->status !== 'tersedia') {
@@ -130,7 +136,7 @@ class LandingController extends Controller
         DB::transaction(function () use ($validated, $kamar, $penghuniAuth, $googleData, $durasiBulan, $totalTagihan, $ktpPath) {
             $noHp = $validated['no_wa'] ?? ($penghuniAuth->no_hp ?? '-');
             if (! str_starts_with($noHp, '+') && ! str_starts_with($noHp, '0')) {
-                $noHp = '+62' . ltrim($noHp, '0');
+                $noHp = '+62'.ltrim($noHp, '0');
             }
 
             $penghuni = $penghuniAuth ?? Penghuni::create([
@@ -138,7 +144,7 @@ class LandingController extends Controller
                 'email' => $validated['email'],
                 'google_id' => $googleData['google_id'] ?? null,
                 'avatar' => $googleData['avatar'] ?? null,
-                'password' => ! empty($validated['password']) ? $validated['password'] : \Illuminate\Support\Str::random(32),
+                'password' => ! empty($validated['password']) ? $validated['password'] : Str::random(32),
                 'no_hp' => $noHp,
                 'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
                 'pekerjaan' => $validated['pekerjaan'] ?? null,
@@ -170,6 +176,7 @@ class LandingController extends Controller
         return back()->with('success', 'Pengajuan sewa kamar berhasil dikirim! Akun portal penghuni Anda sudah dibuat dan sedang menunggu persetujuan Admin Kos.');
     }
 
+    /** Tampilkan halaman pendaftaran mitra pemilik kos. */
     public function showRegistrasiMitra(): View
     {
         $paketList = PaketLangganan::orderBy('harga')->get();
@@ -177,6 +184,7 @@ class LandingController extends Controller
         return view('public.registrasi-mitra', compact('paketList'));
     }
 
+    /** Simpan pendaftaran mitra pemilik kos baru. */
     public function storeRegistrasiMitra(Request $request): RedirectResponse
     {
         $validated = $request->validate([

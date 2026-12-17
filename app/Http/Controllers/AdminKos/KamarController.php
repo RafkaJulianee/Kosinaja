@@ -15,6 +15,7 @@ use Illuminate\View\View;
 
 class KamarController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -29,6 +30,7 @@ class KamarController extends Controller
         return view('admin-kos.kamar.index', compact('kamarList', 'kosList'));
     }
 
+    /** Tampilkan form untuk menambahkan data baru. */
     public function create(): View
     {
         $kosList = Kos::where('id_admin_kos', Auth::guard('admin_kos')->id())->get();
@@ -36,6 +38,7 @@ class KamarController extends Controller
         return view('admin-kos.kamar.create', compact('kosList'));
     }
 
+    /** Validasi dan simpan data baru ke database. */
     public function store(Request $request): RedirectResponse
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -94,6 +97,7 @@ class KamarController extends Controller
             ->with('success', 'Data kamar beserta foto berhasil ditambahkan.');
     }
 
+    /** Tampilkan form untuk mengubah data yang dipilih. */
     public function edit(Kamar $kamar): View
     {
         $this->authorizeOwner($kamar);
@@ -103,6 +107,7 @@ class KamarController extends Controller
         return view('admin-kos.kamar.edit', compact('kamar', 'kosList'));
     }
 
+    /** Validasi dan perbarui data di database. */
     public function update(Request $request, Kamar $kamar): RedirectResponse
     {
         $this->authorizeOwner($kamar);
@@ -162,6 +167,7 @@ class KamarController extends Controller
             ->with('success', 'Data kamar & foto berhasil diperbarui.');
     }
 
+    /** Hapus data yang dipilih dari database. */
     public function destroy(Kamar $kamar): RedirectResponse
     {
         $this->authorizeOwner($kamar);
@@ -177,6 +183,7 @@ class KamarController extends Controller
             ->with('success', 'Data kamar berhasil dihapus.');
     }
 
+    /** Pastikan data ini milik Admin Kos yang sedang login. */
     private function authorizeOwner(Kamar $kamar): void
     {
         abort_if($kamar->kos->id_admin_kos !== Auth::guard('admin_kos')->id(), 403);

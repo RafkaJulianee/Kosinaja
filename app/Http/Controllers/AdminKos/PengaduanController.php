@@ -12,6 +12,7 @@ use Illuminate\View\View;
 
 class PengaduanController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -28,6 +29,7 @@ class PengaduanController extends Controller
         return view('admin-kos.pengaduan.index', compact('pengaduanList'));
     }
 
+    /** Tampilkan detail data yang dipilih. */
     public function show(Pengaduan $pengaduan): View
     {
         $this->authorizeOwner($pengaduan);
@@ -36,6 +38,7 @@ class PengaduanController extends Controller
         return view('admin-kos.pengaduan.show', compact('pengaduan'));
     }
 
+    /** Perbarui status data yang dipilih. */
     public function updateStatus(Request $request, Pengaduan $pengaduan): RedirectResponse
     {
         $this->authorizeOwner($pengaduan);
@@ -64,6 +67,7 @@ class PengaduanController extends Controller
         return back()->with('success', 'Status pengaduan berhasil diperbarui.');
     }
 
+    /** Pastikan data ini milik Admin Kos yang sedang login. */
     private function authorizeOwner(Pengaduan $pengaduan): void
     {
         abort_if($pengaduan->kontrakSewa->booking->kamar->kos->id_admin_kos !== Auth::guard('admin_kos')->id(), 403);

@@ -13,6 +13,7 @@ use Illuminate\View\View;
 
 class VerifikasiPembayaranController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
         $query = PembayaranLangganan::with(['langganan.adminKos', 'langganan.paket', 'adminSuper']);
@@ -26,6 +27,7 @@ class VerifikasiPembayaranController extends Controller
         return view('admin-super.verifikasi-pembayaran.index', compact('pembayaranList'));
     }
 
+    /** Tampilkan detail data yang dipilih. */
     public function show(PembayaranLangganan $pembayaran): View
     {
         $pembayaran->load(['langganan.adminKos', 'langganan.paket', 'adminSuper']);
@@ -33,6 +35,7 @@ class VerifikasiPembayaranController extends Controller
         return view('admin-super.verifikasi-pembayaran.show', compact('pembayaran'));
     }
 
+    /** Jalankan proses verifikasi. */
     public function verifikasi(Request $request, PembayaranLangganan $pembayaran): RedirectResponse
     {
         $validated = $request->validate([

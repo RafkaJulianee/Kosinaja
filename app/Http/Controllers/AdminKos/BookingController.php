@@ -14,6 +14,7 @@ use Illuminate\View\View;
 
 class BookingController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -30,6 +31,7 @@ class BookingController extends Controller
         return view('admin-kos.booking.index', compact('bookingList'));
     }
 
+    /** Tampilkan detail data yang dipilih. */
     public function show(Booking $booking): View
     {
         $this->authorizeOwner($booking);
@@ -38,6 +40,7 @@ class BookingController extends Controller
         return view('admin-kos.booking.show', compact('booking'));
     }
 
+    /** Setujui pengajuan dan perbarui status terkait. */
     public function setujui(Request $request, Booking $booking): RedirectResponse
     {
         $this->authorizeOwner($booking);
@@ -82,6 +85,7 @@ class BookingController extends Controller
             ->with('success', 'Booking disetujui, akun penghuni diaktifkan, dan kontrak sewa berhasil dibuat.');
     }
 
+    /** Tolak pengajuan dan kirim pemberitahuan. */
     public function tolak(Request $request, Booking $booking): RedirectResponse
     {
         $this->authorizeOwner($booking);
@@ -111,6 +115,7 @@ class BookingController extends Controller
             ->with('success', 'Booking telah ditolak.');
     }
 
+    /** Pastikan data ini milik Admin Kos yang sedang login. */
     private function authorizeOwner(Booking $booking): void
     {
         abort_if($booking->kamar->kos->id_admin_kos !== Auth::guard('admin_kos')->id(), 403);

@@ -13,6 +13,7 @@ use Illuminate\View\View;
 
 class TagihanController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -29,6 +30,7 @@ class TagihanController extends Controller
         return view('admin-kos.tagihan.index', compact('tagihanList'));
     }
 
+    /** Tampilkan form untuk menambahkan data baru. */
     public function create(): View
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -41,6 +43,7 @@ class TagihanController extends Controller
         return view('admin-kos.tagihan.create', compact('kontrakList'));
     }
 
+    /** Validasi dan simpan data baru ke database. */
     public function store(Request $request): RedirectResponse
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -78,6 +81,7 @@ class TagihanController extends Controller
             ->with('success', 'Tagihan sewa berhasil dibuat.');
     }
 
+    /** Hapus data yang dipilih dari database. */
     public function destroy(Tagihan $tagihan): RedirectResponse
     {
         abort_if($tagihan->kontrakSewa->booking->kamar->kos->id_admin_kos !== Auth::guard('admin_kos')->id(), 403);

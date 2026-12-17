@@ -14,6 +14,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $adminKos = Auth::guard('admin_kos')->user();

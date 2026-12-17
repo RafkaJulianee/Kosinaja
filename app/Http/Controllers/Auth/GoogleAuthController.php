@@ -14,6 +14,7 @@ use Throwable;
 
 class GoogleAuthController extends Controller
 {
+    /** Arahkan pengguna ke halaman OAuth Google sambil menyimpan konteks niat & role. */
     public function redirect(Request $request): RedirectResponse
     {
         $request->session()->put('google_auth_context', [
@@ -24,9 +25,13 @@ class GoogleAuthController extends Controller
             'kamar_id' => $request->query('kamar'),
         ]);
 
-        return Socialite::driver('google')->redirect();
+        /** @var \Laravel\Socialite\Two\AbstractProvider $provider */
+        $provider = Socialite::driver('google');
+
+        return $provider->redirect();
     }
 
+    /** Proses callback dari Google OAuth: login langsung jika terdaftar, atau arahkan ke form daftar. */
     public function callback(Request $request): RedirectResponse
     {
         if ($request->filled('error')) {
@@ -35,11 +40,14 @@ class GoogleAuthController extends Controller
             ]);
         }
 
+        /** @var \Laravel\Socialite\Two\AbstractProvider $provider */
+        $provider = Socialite::driver('google');
+
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = $provider->user();
         } catch (Throwable) {
             try {
-                $googleUser = Socialite::driver('google')->stateless()->user();
+                $googleUser = $provider->stateless()->user();
             } catch (Throwable) {
                 return redirect()->route('login')->withErrors([
                     'email' => 'Gagal menghubungkan akun Google. Silakan coba lagi.',
@@ -163,6 +171,7 @@ class GoogleAuthController extends Controller
             ->with('info', 'Akun Google berhasil terhubung! Silakan lengkapi data pendaftaran Admin Kos di bawah ini.');
     }
 
+    /** Putuskan koneksi akun Google sementara dari session pendaftaran. */
     public function disconnect(Request $request): RedirectResponse
     {
         $request->session()->forget('google_register_data');

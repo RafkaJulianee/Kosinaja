@@ -9,6 +9,7 @@ use Illuminate\View\View;
 
 class KontrakSewaController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $penghuniId = Auth::guard('penghuni')->id();

@@ -14,6 +14,7 @@ use Illuminate\View\View;
 
 class TagihanController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $penghuniId = Auth::guard('penghuni')->id();
@@ -26,6 +27,7 @@ class TagihanController extends Controller
         return view('penghuni.tagihan-sewa', compact('tagihanList'));
     }
 
+    /** Proses dan simpan bukti pembayaran sewa. */
     public function bayar(Request $request, Tagihan $tagihan): RedirectResponse
     {
         $penghuni = Auth::guard('penghuni')->user();

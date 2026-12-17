@@ -13,6 +13,7 @@ class ExpireAdminKosTrials extends Command
 
     protected $description = 'Menonaktifkan otomatis akun Admin Kos yang masa uji coba 1 bulannya telah berakhir dan belum berlangganan';
 
+    /** Nonaktifkan otomatis Admin Kos yang masa uji coba 1 bulannya habis dan belum berlangganan. */
     public function handle(): int
     {
         $expiredCount = 0;

@@ -16,6 +16,7 @@ use Illuminate\View\View;
 
 class LanggananController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $adminKos = Auth::guard('admin_kos')->user();
@@ -36,6 +37,7 @@ class LanggananController extends Controller
         return view('admin-kos.langganan', compact('langgananAktif', 'riwayatLangganan', 'paketList'));
     }
 
+    /** Validasi dan simpan data baru ke database. */
     public function store(Request $request): RedirectResponse
     {
         $adminKos = Auth::guard('admin_kos')->user();

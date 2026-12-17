@@ -12,6 +12,7 @@ use Illuminate\View\View;
 
 class BerandaController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $penghuni = Auth::guard('penghuni')->user();

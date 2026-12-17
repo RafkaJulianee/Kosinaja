@@ -15,6 +15,7 @@ use Illuminate\View\View;
 
 class ProfilController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         /** @var AdminKos $adminKos */
@@ -26,6 +27,7 @@ class ProfilController extends Controller
         return view('admin-kos.profil', compact('adminKos', 'kos'));
     }
 
+    /** Validasi dan perbarui data di database. */
     public function update(Request $request): RedirectResponse|JsonResponse
     {
         /** @var AdminKos $adminKos */

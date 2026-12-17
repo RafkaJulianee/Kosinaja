@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -39,7 +40,7 @@ class AdminKos extends Authenticatable
         ];
     }
 
-    public function effectiveTrialEndsAt(): \Carbon\Carbon
+    public function effectiveTrialEndsAt(): Carbon
     {
         if ($this->trial_ends_at) {
             return $this->trial_ends_at->copy();

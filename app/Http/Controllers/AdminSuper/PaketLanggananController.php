@@ -10,6 +10,7 @@ use Illuminate\View\View;
 
 class PaketLanggananController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $paketList = PaketLangganan::withCount([
@@ -31,11 +32,13 @@ class PaketLanggananController extends Controller
         ));
     }
 
+    /** Tampilkan form untuk menambahkan data baru. */
     public function create(): View
     {
         return view('admin-super.paket-langganan.create');
     }
 
+    /** Validasi dan simpan data baru ke database. */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -52,11 +55,13 @@ class PaketLanggananController extends Controller
             ->with('success', 'Paket langganan berhasil ditambahkan.');
     }
 
+    /** Tampilkan form untuk mengubah data yang dipilih. */
     public function edit(PaketLangganan $paketLangganan): View
     {
         return view('admin-super.paket-langganan.edit', compact('paketLangganan'));
     }
 
+    /** Validasi dan perbarui data di database. */
     public function update(Request $request, PaketLangganan $paketLangganan): RedirectResponse
     {
         $validated = $request->validate([
@@ -73,6 +78,7 @@ class PaketLanggananController extends Controller
             ->with('success', 'Paket langganan berhasil diperbarui.');
     }
 
+    /** Hapus data yang dipilih dari database. */
     public function destroy(PaketLangganan $paketLangganan): RedirectResponse
     {
         if ($paketLangganan->langganan()->exists()) {

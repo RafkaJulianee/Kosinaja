@@ -14,16 +14,19 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    /** Tampilkan halaman form login. */
     public function showLoginForm(): View
     {
         return view('auth.login');
     }
 
+    /** Proses autentikasi pengguna (Admin Super, Admin Kos, atau Penghuni). */
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -81,6 +84,7 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
+    /** Tampilkan halaman pendaftaran Admin Kos. */
     public function showRegisterForm(Request $request): View
     {
         $googleData = $request->session()->get('google_register_data');
@@ -105,6 +109,7 @@ class AuthController extends Controller
         ));
     }
 
+    /** Simpan pendaftaran akun baru (Admin Kos langsung aktif uji coba 1 bulan). */
     public function register(Request $request): RedirectResponse
     {
         $googleData = $request->session()->get('google_register_data');
@@ -192,7 +197,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             return redirect()->route('admin.dashboard')
-                ->with('success', 'Selamat datang! Akun Admin Kos Anda langsung aktif dengan Uji Coba Gratis 1 Bulan hingga ' . $trialEndsAt->translatedFormat('d M Y') . '.');
+                ->with('success', 'Selamat datang! Akun Admin Kos Anda langsung aktif dengan Uji Coba Gratis 1 Bulan hingga '.$trialEndsAt->translatedFormat('d M Y').'.');
         }
 
         // Role: Penghuni (Wajib konfirmasi Admin Kos terlebih dahulu)
@@ -281,6 +286,7 @@ class AuthController extends Controller
             ->with('success', 'Pendaftaran Penghuni berhasil dikirim! Silakan tunggu konfirmasi persetujuan dari Admin Kos sebelum dapat masuk ke portal.');
     }
 
+    /** Keluarkan sesi pengguna dari semua guard aktif. */
     public function logout(Request $request): RedirectResponse
     {
         foreach (['admin_super', 'admin_kos', 'penghuni', 'web'] as $guard) {
@@ -295,6 +301,7 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 
+    /** Buat token reset kata sandi dan arahkan ke halaman atur ulang. */
     public function sendResetLink(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -322,12 +329,13 @@ class AuthController extends Controller
         );
 
         $resetUrl = route('password.reset', ['token' => $token, 'email' => $email]);
-        \Illuminate\Support\Facades\Log::info("Reset password link for {$email}: {$resetUrl}");
+        Log::info("Reset password link for {$email}: {$resetUrl}");
 
         return redirect()->route('password.reset', ['token' => $token, 'email' => $email])
             ->with('info', 'Tautan pemulihan terverifikasi. Silakan buat kata sandi baru Anda di bawah ini.');
     }
 
+    /** Tampilkan form atur ulang kata sandi baru. */
     public function showResetForm(Request $request, string $token): View
     {
         $email = (string) $request->query('email', '');
@@ -335,6 +343,7 @@ class AuthController extends Controller
         return view('auth.reset-password', compact('token', 'email'));
     }
 
+    /** Simpan kata sandi baru setelah token tervalidasi. */
     public function resetPassword(Request $request): RedirectResponse
     {
         $validated = $request->validate([

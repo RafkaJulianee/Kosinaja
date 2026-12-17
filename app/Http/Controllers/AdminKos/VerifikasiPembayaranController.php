@@ -13,6 +13,7 @@ use Illuminate\View\View;
 
 class VerifikasiPembayaranController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -29,6 +30,7 @@ class VerifikasiPembayaranController extends Controller
         return view('admin-kos.verifikasi-pembayaran.index', compact('pembayaranList'));
     }
 
+    /** Tampilkan detail data yang dipilih. */
     public function show(PembayaranSewa $pembayaran): View
     {
         $this->authorizeOwner($pembayaran);
@@ -37,6 +39,7 @@ class VerifikasiPembayaranController extends Controller
         return view('admin-kos.verifikasi-pembayaran.show', compact('pembayaran'));
     }
 
+    /** Jalankan proses verifikasi. */
     public function verifikasi(Request $request, PembayaranSewa $pembayaran): RedirectResponse
     {
         $this->authorizeOwner($pembayaran);
@@ -79,6 +82,7 @@ class VerifikasiPembayaranController extends Controller
             ->with('success', 'Pembayaran sewa berhasil diverifikasi.');
     }
 
+    /** Pastikan data ini milik Admin Kos yang sedang login. */
     private function authorizeOwner(PembayaranSewa $pembayaran): void
     {
         abort_if($pembayaran->tagihan->kontrakSewa->booking->kamar->kos->id_admin_kos !== Auth::guard('admin_kos')->id(), 403);
