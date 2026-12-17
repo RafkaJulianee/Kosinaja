@@ -1,9 +1,15 @@
 <?php
 
 use App\Http\Controllers\AdminKos\BookingController;
+use App\Http\Controllers\AdminKos\DashboardController;
 use App\Http\Controllers\AdminKos\KamarController;
+use App\Http\Controllers\AdminKos\KontrakSewaController;
+use App\Http\Controllers\AdminKos\LanggananController;
+use App\Http\Controllers\AdminKos\NotifikasiController;
 use App\Http\Controllers\AdminKos\PengaduanController;
 use App\Http\Controllers\AdminKos\ProfilController;
+use App\Http\Controllers\AdminKos\TagihanController;
+use App\Http\Controllers\AdminKos\VerifikasiPembayaranController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,7 +25,7 @@ Route::prefix('admin-kos')
     ->name('admin.')
     ->middleware('role:admin_kos')
     ->group(function () {
-        Route::view('/dashboard', 'admin-kos.dashboard')->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
         Route::match(['put', 'post'], '/profil', [ProfilController::class, 'update'])->name('profil.update');
         Route::resource('kamar', KamarController::class)->except(['show']);
@@ -28,17 +34,24 @@ Route::prefix('admin-kos')
         Route::post('/booking/{booking}/setujui', [BookingController::class, 'setujui'])->name('booking.setujui');
         Route::post('/booking/{booking}/tolak', [BookingController::class, 'tolak'])->name('booking.tolak');
 
-        Route::view('/kontrak', 'admin-kos.kontrak.index')->name('kontrak.index');
+        Route::get('/kontrak', [KontrakSewaController::class, 'index'])->name('kontrak.index');
+        Route::get('/kontrak/{kontrak}', [KontrakSewaController::class, 'show'])->name('kontrak.show');
 
-        Route::view('/tagihan', 'admin-kos.tagihan.index')->name('tagihan.index');
-        Route::view('/tagihan/create', 'admin-kos.tagihan.create')->name('tagihan.create');
+        Route::get('/tagihan', [TagihanController::class, 'index'])->name('tagihan.index');
+        Route::get('/tagihan/create', [TagihanController::class, 'create'])->name('tagihan.create');
+        Route::post('/tagihan', [TagihanController::class, 'store'])->name('tagihan.store');
 
         Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
         Route::get('/pengaduan/{pengaduan}', [PengaduanController::class, 'show'])->name('pengaduan.show');
         Route::patch('/pengaduan/{pengaduan}/status', [PengaduanController::class, 'updateStatus'])->name('pengaduan.update-status');
 
-        Route::view('/verifikasi-pembayaran', 'admin-kos.verifikasi-pembayaran.index')->name('verifikasi.index');
-        Route::view('/verifikasi-pembayaran/detail', 'admin-kos.verifikasi-pembayaran.show')->name('verifikasi.show');
+        Route::get('/verifikasi-pembayaran', [VerifikasiPembayaranController::class, 'index'])->name('verifikasi.index');
+        Route::get('/verifikasi-pembayaran/{pembayaran}', [VerifikasiPembayaranController::class, 'show'])->name('verifikasi.show');
+        Route::patch('/verifikasi-pembayaran/{pembayaran}/setujui', [VerifikasiPembayaranController::class, 'setujui'])->name('verifikasi.setujui');
+        Route::patch('/verifikasi-pembayaran/{pembayaran}/tolak', [VerifikasiPembayaranController::class, 'tolak'])->name('verifikasi.tolak');
 
-        Route::view('/notifikasi', 'admin-kos.notifikasi')->name('notifikasi');
+        Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
+
+        Route::get('/langganan', [LanggananController::class, 'index'])->name('langganan');
+        Route::post('/langganan', [LanggananController::class, 'store'])->name('langganan.store');
     });

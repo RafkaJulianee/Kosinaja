@@ -18,6 +18,7 @@ class AdminSuper extends Authenticatable
     protected $fillable = [
         'nama',
         'email',
+        'google_id',
         'password',
     ];
 

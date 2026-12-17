@@ -21,6 +21,9 @@
     {{-- Kerangka halaman (sidebar + area konten) dibangun oleh layout role --}}
     @yield('shell')
 
+    {{-- Modal Konfirmasi Global Berdesain --}}
+    <x-ui.confirm-modal />
+
     {{-- Script khusus halaman: @push('scripts') ... @endpush --}}
     @stack('scripts')
 </body>

@@ -44,6 +44,20 @@ class DashboardController extends Controller
             ->whereIn('status', ['menunggu_penanganan', 'diproses'])
             ->count();
 
+        $kosUtama = Kos::where('id_admin_kos', $adminKos->id_admin_kos)->first();
+
+        $recentBookings = Booking::with(['kamar', 'penghuni'])
+            ->whereHas('kamar', fn ($q) => $q->whereIn('id_kos', $kosIds))
+            ->latest('tanggal_booking')
+            ->take(5)
+            ->get();
+
+        $recentPayments = PembayaranSewa::with(['tagihan.kontrakSewa.booking.penghuni', 'tagihan.kontrakSewa.booking.kamar'])
+            ->whereHas('tagihan.kontrakSewa.booking.kamar', fn ($q) => $q->whereIn('id_kos', $kosIds))
+            ->latest('tanggal_pembayaran')
+            ->take(5)
+            ->get();
+
         return view('admin-kos.dashboard', compact(
             'totalKos',
             'totalKamar',
@@ -53,7 +67,10 @@ class DashboardController extends Controller
             'tagihanBelumLunas',
             'pembayaranMenunggu',
             'totalPendapatan',
-            'pengaduanTerbuka'
+            'pengaduanTerbuka',
+            'kosUtama',
+            'recentBookings',
+            'recentPayments'
         ));
     }
 }

@@ -78,6 +78,7 @@ class LandingController extends Controller
         }
 
         $penghuniAuth = Auth::guard('penghuni')->user();
+        $googleData = $request->session()->get('google_register_data');
 
         $rules = [
             'tanggal_masuk' => ['required', 'date', 'after_or_equal:today'],
@@ -86,10 +87,14 @@ class LandingController extends Controller
         ];
 
         if (! $penghuniAuth) {
+            if ($googleData && ! empty($googleData['email'])) {
+                $request->merge(['email' => $googleData['email']]);
+            }
+
             $rules = array_merge($rules, [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:100', 'unique:tb_penghuni,email'],
-                'password' => ['required', 'string', 'min:6'],
+                'password' => $googleData ? ['nullable', 'string', 'min:6'] : ['required', 'string', 'min:6'],
                 'no_wa' => ['required', 'string', 'max:20'],
                 'jenis_kelamin' => ['nullable', 'in:L,P'],
                 'pekerjaan' => ['nullable', 'string', 'max:50'],
@@ -122,7 +127,7 @@ class LandingController extends Controller
             $ktpPath = $request->file('foto_ktp')->store('ktp', 'public');
         }
 
-        DB::transaction(function () use ($validated, $kamar, $penghuniAuth, $durasiBulan, $totalTagihan, $ktpPath) {
+        DB::transaction(function () use ($validated, $kamar, $penghuniAuth, $googleData, $durasiBulan, $totalTagihan, $ktpPath) {
             $noHp = $validated['no_wa'] ?? ($penghuniAuth->no_hp ?? '-');
             if (! str_starts_with($noHp, '+') && ! str_starts_with($noHp, '0')) {
                 $noHp = '+62' . ltrim($noHp, '0');
@@ -131,7 +136,9 @@ class LandingController extends Controller
             $penghuni = $penghuniAuth ?? Penghuni::create([
                 'nama' => $validated['nama'],
                 'email' => $validated['email'],
-                'password' => $validated['password'],
+                'google_id' => $googleData['google_id'] ?? null,
+                'avatar' => $googleData['avatar'] ?? null,
+                'password' => ! empty($validated['password']) ? $validated['password'] : \Illuminate\Support\Str::random(32),
                 'no_hp' => $noHp,
                 'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
                 'pekerjaan' => $validated['pekerjaan'] ?? null,

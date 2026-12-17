@@ -115,6 +115,14 @@ class AdminKosController extends Controller
             'status_akun' => ['required', 'in:pending,aktif,nonaktif'],
         ]);
 
+        if ($validated['status_akun'] === 'nonaktif' && ! $adminKos->canBeDeactivatedBySuperAdmin()) {
+            $reason = $adminKos->hasActiveSubscription()
+                ? 'Akun mitra ini masih memiliki paket langganan aktif sehingga tidak dapat dinonaktifkan.'
+                : 'Akun mitra masih dalam masa Uji Coba Gratis 1 Bulan (hingga ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y') . '). Baru dapat dinonaktifkan setelah lewat 1 bulan dan belum berlangganan.';
+
+            return back()->withErrors(['status_akun' => $reason]);
+        }
+
         $adminKos->update($validated);
 
         return back()->with('success', 'Status akun Admin Kos berhasil diperbarui.');
@@ -129,9 +137,17 @@ class AdminKosController extends Controller
 
     public function nonaktifkan(AdminKos $adminKos): RedirectResponse
     {
+        if (! $adminKos->canBeDeactivatedBySuperAdmin()) {
+            $reason = $adminKos->hasActiveSubscription()
+                ? 'Akun mitra ini masih memiliki paket langganan aktif sehingga tidak dapat dinonaktifkan.'
+                : 'Akun mitra masih dalam masa Uji Coba Gratis 1 Bulan (hingga ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y') . '). Baru dapat dinonaktifkan setelah lewat 1 bulan dan belum berlangganan.';
+
+            return back()->withErrors(['status_akun' => $reason]);
+        }
+
         $adminKos->update(['status_akun' => 'nonaktif']);
 
-        return back()->with('success', 'Akun Admin Kos berhasil dinonaktifkan.');
+        return back()->with('success', 'Akun Admin Kos berhasil dinonaktifkan karena masa uji coba 1 bulan telah berakhir dan belum berlangganan.');
     }
 
     public function destroy(AdminKos $adminKos): RedirectResponse

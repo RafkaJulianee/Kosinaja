@@ -182,17 +182,8 @@
                                 </svg>
                                 <div>
                                     <h2 class="text-[15.5px] font-bold text-slate-900">Titik Lokasi Google Maps</h2>
-                                    <p class="text-[11.5px] text-slate-500">Klik atau geser pin di peta agar titik kos benar-benar pas, bisa diedit kapan saja.</p>
+                                    <p class="text-[11.5px] text-slate-500">Gunakan lokasi GPS, cari dari alamat, atau tempel link Google Maps.</p>
                                 </div>
-                            </div>
-
-                            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-[11.5px] font-semibold">
-                                <button type="button" id="btnModePin" onclick="switchMapTab('pin')" class="rounded-lg bg-[#0B1220] px-2.5 py-1 text-white transition">
-                                    Geser Pin
-                                </button>
-                                <button type="button" id="btnModeGmaps" onclick="switchMapTab('gmaps')" class="rounded-lg px-2.5 py-1 text-slate-600 hover:text-slate-900 transition">
-                                    Preview Google Maps
-                                </button>
                             </div>
                         </div>
 
@@ -230,14 +221,18 @@
                             </div>
                         </div>
 
-                        <!-- Interactive Leaflet Map (Pin Picker) -->
-                        <div id="pinPickerWrapper" class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-[260px]">
-                            <div id="kosPickerMap" class="w-full h-full"></div>
-                        </div>
-
-                        <!-- Live Google Maps Embed Preview -->
-                        <div id="gmapsPreviewWrapper" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-[260px]">
-                            <iframe id="gmapsEmbedIframe" title="Preview Google Maps" src="" class="w-full h-full border-0" loading="lazy"></iframe>
+                        <!-- Live Google Maps Embed Preview (Single View) -->
+                        @php
+                            $initialGmapsQuery = ($initialLat && $initialLng)
+                                ? ($initialLat . ',' . $initialLng)
+                                : ($kos?->alamat ?: 'Indonesia');
+                        @endphp
+                        <div id="gmapsPreviewWrapper" class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-[280px]">
+                            <iframe id="gmapsEmbedIframe"
+                                    title="Preview Google Maps"
+                                    src="https://maps.google.com/maps?q={{ urlencode($initialGmapsQuery) }}&z=17&output=embed"
+                                    class="w-full h-full border-0"
+                                    loading="lazy"></iframe>
                         </div>
 
                         <!-- Coordinate Inputs (Editable manually too) -->
@@ -830,7 +825,7 @@
                 gmapsLink.classList.remove('hidden');
                 gmapsLink.classList.add('inline-flex');
             }
-            if (iframe && !document.getElementById('gmapsPreviewWrapper').classList.contains('hidden')) {
+            if (iframe) {
                 iframe.src = `https://maps.google.com/maps?q=${fixedLat},${fixedLng}&z=17&output=embed`;
             }
         }
@@ -928,21 +923,39 @@
         }
     }
 
+    async function fallbackIpLocation() {
+        try {
+            const res = await fetch('https://ipapi.co/json/');
+            const data = await res.json();
+            if (data && data.latitude && data.longitude) {
+                setPinPosition(data.latitude, data.longitude, 15);
+                notifyUser('Lokasi perkiraan diterapkan dari jaringan Anda. Sesuaikan koordinat bila perlu.');
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
     function useCurrentGps() {
         if (!navigator.geolocation) {
-            notifyUser('Browser Anda tidak mendukung fitur GPS.');
+            fallbackIpLocation().then((ok) => {
+                if (!ok) notifyUser('Browser Anda tidak mendukung fitur GPS.');
+            });
             return;
         }
-        notifyUser('Mengambil titik GPS lokasi Anda...');
+        notifyUser('Mengambil lokasi Anda...');
         navigator.geolocation.getCurrentPosition(
             function (pos) {
                 setPinPosition(pos.coords.latitude, pos.coords.longitude, 18);
-                notifyUser('Titik GPS berhasil diterapkan! Geser pin bila perlu penyesuaian.');
+                notifyUser('Lokasi berhasil diterapkan ke Google Maps!');
             },
-            function () {
-                notifyUser('Izin lokasi GPS ditolak atau gagal diambil.');
+            async function () {
+                const ok = await fallbackIpLocation();
+                if (!ok) {
+                    notifyUser('Izin lokasi ditolak atau GPS tidak tersedia. Silakan tempel link Google Maps atau cari dari alamat.');
+                }
             },
-            { enableHighAccuracy: true, timeout: 10000 }
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
         );
     }
 

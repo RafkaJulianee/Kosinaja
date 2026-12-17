@@ -23,10 +23,22 @@
     $alamat = $firstKos?->alamat ?: 'Belum mengatur alamat properti kos';
 
     $langgananTerbaru = $adminKos->langganan->first();
-    $paketNama = $langgananTerbaru?->paket?->nama_paket ?? 'Belum berlangganan';
-    $masaBerlaku = $langgananTerbaru?->tanggal_berakhir
-        ? 'Aktif s/d ' . $langgananTerbaru->tanggal_berakhir->translatedFormat('d M Y')
-        : ($langgananTerbaru ? ucfirst(str_replace('_', ' ', $langgananTerbaru->status)) : '-');
+    $hasPaidSub = $adminKos->hasActiveSubscription();
+    $isOnTrial = $adminKos->isOnTrial();
+    $canDeactivate = $adminKos->canBeDeactivatedBySuperAdmin();
+
+    if ($hasPaidSub && $langgananTerbaru?->paket) {
+        $paketNama = $langgananTerbaru->paket->nama_paket;
+        $masaBerlaku = $langgananTerbaru->tanggal_berakhir
+            ? 'Aktif s/d ' . $langgananTerbaru->tanggal_berakhir->translatedFormat('d M Y')
+            : 'Langganan Aktif';
+    } elseif ($isOnTrial) {
+        $paketNama = 'Uji Coba Gratis (1 Bulan)';
+        $masaBerlaku = 'Sisa ' . $adminKos->trialDaysRemaining() . ' hari (s/d ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y') . ')';
+    } else {
+        $paketNama = 'Uji Coba Habis (Belum Langganan)';
+        $masaBerlaku = 'Berakhir ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y');
+    }
 
     $statusLabel = match ($adminKos->status_akun) {
         'aktif' => 'Aktif',
@@ -155,6 +167,12 @@
                 </div>
             @endif
 
+            @if ($errors->any())
+                <div class="mt-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-[12.5px] font-semibold text-rose-700">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
             {{-- Two Column Detail Cards --}}
             <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                 {{-- Left Card: Data Akun Admin Kos --}}
@@ -193,13 +211,25 @@
                                         class="w-full appearance-none rounded-xl border bg-white px-3.5 py-2.5 pr-9 text-[12.5px] font-bold focus:outline-none focus:ring-2 transition cursor-pointer
                                         {{ $adminKos->status_akun === 'aktif' ? 'border-emerald-400 text-emerald-700 focus:ring-emerald-500/20' : ($adminKos->status_akun === 'pending' ? 'border-amber-400 text-amber-700 focus:ring-amber-500/20' : 'border-rose-400 text-rose-600 focus:ring-rose-500/20') }}">
                                     <option value="aktif" {{ $adminKos->status_akun === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                                    <option value="pending" {{ $adminKos->status_akun === 'pending' ? 'selected' : '' }}>Menunggu Aktivasi</option>
-                                    <option value="nonaktif" {{ $adminKos->status_akun === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                                    <option value="nonaktif"
+                                            {{ $adminKos->status_akun === 'nonaktif' ? 'selected' : '' }}
+                                            {{ (! $canDeactivate && $adminKos->status_akun !== 'nonaktif') ? 'disabled' : '' }}>
+                                        Nonaktif {{ (! $canDeactivate && $adminKos->status_akun !== 'nonaktif') ? '(Terkunci selama Uji Coba / Langganan Aktif)' : '' }}
+                                    </option>
                                 </select>
                                 <svg class="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
                                 </svg>
                             </div>
+                            <p class="mt-1.5 text-[11px] {{ $canDeactivate ? 'text-rose-600 font-semibold' : 'text-slate-400' }}">
+                                @if ($hasPaidSub)
+                                    Mitra sedang berlangganan aktif.
+                                @elseif ($isOnTrial)
+                                    Mitra dalam masa Uji Coba 1 Bulan (sisa {{ $adminKos->trialDaysRemaining() }} hari). Baru dapat dinonaktifkan jika lewat 1 bulan belum berlangganan.
+                                @else
+                                    Masa uji coba 1 bulan telah berakhir dan mitra belum berlangganan. Akun dapat dinonaktifkan.
+                                @endif
+                            </p>
                         </div>
                     </div>
                 </div>

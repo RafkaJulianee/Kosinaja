@@ -38,20 +38,22 @@ Route::prefix('admin-super')
         Route::put('/pengaturan-platform', [\App\Http\Controllers\AdminSuper\PengaturanPlatformController::class, 'update'])->name('pengaturan-platform.update');
         Route::get('/pengaturan', [\App\Http\Controllers\AdminSuper\PengaturanPlatformController::class, 'index'])->name('pengaturan');
 
-        // Fallback aman jika halaman laporan-pendapatan / profil belum diisi
-        Route::get('/laporan-pendapatan', function () {
-            $path = resource_path('views/admin-super/laporan-pendapatan.blade.php');
+        Route::get('/laporan-pendapatan', [\App\Http\Controllers\AdminSuper\DashboardController::class, 'laporanPendapatan'])->name('laporan-pendapatan');
 
-            return (is_file($path) && filesize($path) > 0)
-                ? view('admin-super.laporan-pendapatan')
-                : redirect()->route('admin-super.transaksi-langganan');
-        })->name('laporan-pendapatan');
+        Route::view('/profil', 'admin-super.profil')->name('profil');
+        Route::put('/profil', function (\Illuminate\Http\Request $request) {
+            /** @var \App\Models\AdminSuper $adminSuper */
+            $adminSuper = \Illuminate\Support\Facades\Auth::guard('admin_super')->user();
+            $validated = $request->validate([
+                'nama' => ['required', 'string', 'max:100'],
+                'email' => ['required', 'email', 'max:100', "unique:tb_admin_super,email,{$adminSuper->id_admin_super},id_admin_super"],
+                'password' => ['nullable', 'string', 'min:6', 'confirmed'],
+            ]);
+            if (empty($validated['password'])) {
+                unset($validated['password']);
+            }
+            $adminSuper->update($validated);
 
-        Route::get('/profil', function () {
-            $path = resource_path('views/admin-super/profil.blade.php');
-
-            return (is_file($path) && filesize($path) > 0)
-                ? view('admin-super.profil')
-                : redirect()->route('admin-super.pengaturan-platform');
-        })->name('profil');
+            return back()->with('success', 'Profil Admin Super berhasil diperbarui.');
+        })->name('profil.update');
     });

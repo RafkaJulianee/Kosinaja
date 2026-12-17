@@ -58,7 +58,10 @@
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label for="harga" class="mb-1.5 block text-xs font-semibold text-slate-800">Harga Sewa / Bulan (Rp) <span class="text-rose-500">*</span></label>
-                        <input id="harga" name="harga" type="number" min="0" value="{{ old('harga') }}" placeholder="1450000" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none">
+                        <input id="harga_display" type="text" inputmode="numeric" value="{{ old('harga') ? number_format((int) old('harga'), 0, ',', '.') : '' }}" placeholder="1.450.000" required
+                               oninput="const raw = this.value.replace(/\D/g, ''); document.getElementById('harga').value = raw; this.value = raw ? raw.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';"
+                               class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none">
+                        <input id="harga" name="harga" type="hidden" value="{{ old('harga') }}">
                     </div>
 
                     <div>
