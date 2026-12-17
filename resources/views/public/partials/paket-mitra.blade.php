@@ -1,4 +1,4 @@
-<section id="paket-pemilik" data-nav-section="paket-pemilik" class="border-t border-slate-100 py-16 lg:py-24">
+<section id="paket-pemilik" data-nav-section="paket-pemilik" class="border-t border-slate-100 py-14 lg:py-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div data-reveal class="mx-auto max-w-2xl text-center">

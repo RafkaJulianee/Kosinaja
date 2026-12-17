@@ -54,8 +54,8 @@
         <section class="flex min-h-screen lg:h-screen flex-col justify-between bg-white px-6 py-5 sm:px-10 lg:col-span-6 lg:px-12 xl:px-16">
             <!-- Top Navigation Row -->
             <header class="flex items-center justify-between gap-4">
-                <a href="{{ route('public.landing') }}" data-nav-link class="group inline-flex items-center gap-2 text-xs font-semibold text-slate-500 transition hover:text-navy-900">
-                    <svg class="h-4 w-4 transition-transform group-hover:-translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <a href="{{ route('public.landing') }}" data-nav-link class="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-navy-900">
+                    <svg class="h-3.5 w-3.5 text-slate-500 transition-transform group-hover:-translate-x-0.5 group-hover:text-navy-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M11 18l-6-6 6-6" />
                     </svg>
                     <span>Kembali ke Beranda</span>

@@ -140,7 +140,7 @@
             ? Panduan Fitur
         </button>
 
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari akun ini?')">
             @csrf
             <button type="submit" class="btn-keluar">
                 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

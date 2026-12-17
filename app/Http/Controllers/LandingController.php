@@ -41,7 +41,17 @@ class LandingController extends Controller
             'langganan as aktif_count' => fn ($q) => $q->where('status', 'aktif'),
         ])->orderBy('harga')->get();
 
-        return view('public.landing', compact('kosList', 'paketList'));
+        $totalPenghuniAktif = Penghuni::where('status_akun', 'aktif')->count();
+        $totalMitraKos = AdminKos::where('status_akun', 'aktif')->count();
+        $totalKamarTersedia = Kamar::where('status', 'tersedia')->count();
+
+        return view('public.landing', compact(
+            'kosList',
+            'paketList',
+            'totalPenghuniAktif',
+            'totalMitraKos',
+            'totalKamarTersedia'
+        ));
     }
 
     /** Tampilkan halaman detail properti kos untuk publik. */
