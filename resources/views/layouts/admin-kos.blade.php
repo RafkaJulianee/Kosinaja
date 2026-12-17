@@ -91,8 +91,13 @@
                 border-radius: 12px;
                 box-shadow: 0 0 0 9999px rgba(11, 18, 32, 0.72), 0 0 0 3px #3b82f6;
                 pointer-events: none;
-                transition: all 0.25s ease;
+                transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+                animation: kosinSpotlightPulse 1.6s ease-in-out infinite;
                 display: none;
+            }
+            @keyframes kosinSpotlightPulse {
+                0%, 100% { box-shadow: 0 0 0 9999px rgba(11, 18, 32, 0.72), 0 0 0 3px #3b82f6; }
+                50% { box-shadow: 0 0 0 9999px rgba(11, 18, 32, 0.72), 0 0 0 6px rgba(59, 130, 246, 0.65); }
             }
             .kosin-tour-card {
                 position: fixed;
@@ -175,7 +180,8 @@
 
             function findTarget(href) {
                 if (window.innerWidth < 1024) {
-                    return document.querySelector(`nav.kosin-dock a[href="${href}"]`);
+                    return document.querySelector(`nav.kosin-dock a[href="${href}"]`)
+                        || document.querySelector('nav.kosin-dock button:last-child, nav.kosin-dock a:last-child');
                 }
                 return document.querySelector(`#sidebar nav a[href="${href}"]`);
             }
@@ -183,27 +189,34 @@
             function renderStep() {
                 const s = steps[currentIdx];
                 const target = findTarget(s.href);
-                if (!target) {
-                    endAdminTour();
-                    return;
+                let rect = null;
+                if (target) {
+                    target.scrollIntoView({ inline: 'center', block: 'nearest' });
+                    rect = target.getBoundingClientRect();
+                    spotlight.style.display = 'block';
+                    spotlight.style.top = (rect.top - 4) + 'px';
+                    spotlight.style.left = (rect.left - 4) + 'px';
+                    spotlight.style.width = (rect.width + 8) + 'px';
+                    spotlight.style.height = (rect.height + 8) + 'px';
+                } else {
+                    spotlight.style.display = 'none';
                 }
-
-                target.scrollIntoView({ inline: 'center', block: 'nearest' });
-                const rect = target.getBoundingClientRect();
-
-                spotlight.style.display = 'block';
-                spotlight.style.top = (rect.top - 4) + 'px';
-                spotlight.style.left = (rect.left - 4) + 'px';
-                spotlight.style.width = (rect.width + 8) + 'px';
-                spotlight.style.height = (rect.height + 8) + 'px';
 
                 card.style.display = 'block';
                 if (window.innerWidth < 1024) {
-                    card.style.left = Math.max(16, (window.innerWidth - 300) / 2) + 'px';
-                    card.style.top = Math.max(16, rect.top - 195) + 'px';
+                    card.style.top = 'auto';
+                    card.style.bottom = '96px';
+                    card.style.left = '50%';
+                    card.style.transform = 'translateX(-50%)';
+                    card.style.width = 'calc(100vw - 24px)';
+                    card.style.maxWidth = '340px';
                 } else {
-                    const cardLeft = Math.min(window.innerWidth - 316, rect.right + 18);
-                    const cardTop = Math.min(window.innerHeight - 210, Math.max(16, rect.top - 10));
+                    card.style.bottom = 'auto';
+                    card.style.transform = 'none';
+                    card.style.width = '320px';
+                    card.style.maxWidth = '320px';
+                    const cardLeft = rect ? Math.min(window.innerWidth - 340, rect.right + 18) : 260;
+                    const cardTop = rect ? Math.min(window.innerHeight - 220, Math.max(16, rect.top - 10)) : 80;
                     card.style.left = (cardLeft > 16 ? cardLeft : 16) + 'px';
                     card.style.top = cardTop + 'px';
                 }

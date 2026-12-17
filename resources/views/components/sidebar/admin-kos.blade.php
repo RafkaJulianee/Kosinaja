@@ -40,13 +40,21 @@
             </div>
         </a>
 
-        <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 mb-4">
-            <p id="sidebarKosName" class="text-[13px] font-semibold text-slate-800 truncate">
-                {{ $sidebarKos?->nama_kos ?: 'Kos Belum Diatur' }}
-            </p>
-            <div class="mt-1.5">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-medium">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <div class="rounded-2xl bg-white border border-slate-200/90 p-3.5 mb-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 text-blue-600">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Properti Aktif</p>
+                    <p id="sidebarKosName" class="text-[13px] font-bold text-slate-900 truncate leading-tight">
+                        {{ $sidebarKos?->nama_kos ?: 'Kos Belum Diatur' }}
+                    </p>
+                </div>
+            </div>
+            <div class="mt-2.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full {{ $sidebarKos ? 'bg-emerald-50 border border-emerald-200/80 text-emerald-700' : 'bg-amber-50 border border-amber-200/80 text-amber-700' }} text-[10.5px] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full {{ $sidebarKos ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
                     {{ $sidebarKos ? 'Terdaftar di Katalog' : 'Lengkapi Profil Kos' }}
                 </span>
             </div>
@@ -127,7 +135,7 @@
         </nav>
     </div>
 
-    <div class="p-4 border-t border-slate-200/80 bg-white">
+    <div class="p-4 pb-24 lg:pb-4 border-t border-slate-200/80 bg-white">
         <div class="flex items-center gap-3 mb-3">
             <div class="w-9 h-9 rounded-full bg-[#0B1220] text-white flex items-center justify-center shrink-0">
                 <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
