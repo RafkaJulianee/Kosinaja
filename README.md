@@ -67,33 +67,3 @@ flowchart TD
 | **Penghuni** | Beranda, info kamar, kontrak sewa, tagihan & upload bukti bayar, riwayat pembayaran, pengaduan, notifikasi, profil |
 | **Admin Kos** | Dashboard, profil & fasilitas kos (Google Maps), CRUD kamar & multi-foto, konfirmasi booking, kontrak sewa, tagihan & verifikasi bayar, pengaduan, notifikasi, paket & langganan |
 | **Super Admin** | Dashboard SaaS, kelola data Admin Kos, CRUD paket langganan, verifikasi pembayaran QRIS, transaksi langganan, laporan pendapatan, notifikasi, pengaturan platform |
-
----
-
-## Cara Menjalankan di Lokal
-
-1. **Clone & masuk ke folder proyek**
-   ```powershell
-   git clone https://github.com/RafkaJulianee/Kosinaja.git
-   cd Kosinaja
-   ```
-2. **Install dependency**
-   ```powershell
-   composer install
-   ```
-3. **Siapkan `.env` & App Key**
-   ```powershell
-   copy .env.example .env
-   php artisan key:generate
-   ```
-   Sesuaikan koneksi database MySQL (`DB_DATABASE=kosinaja`) dan kredensial Google OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback`).
-4. **Migrasi database & storage link**
-   ```powershell
-   php artisan migrate --seed
-   php artisan storage:link
-   ```
-5. **Jalankan server lokal**
-   ```powershell
-   php artisan serve
-   ```
-   Buka di browser: **`http://localhost:8000`**
