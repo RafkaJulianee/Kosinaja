@@ -31,6 +31,7 @@ Route::prefix('admin-super')
         Route::patch('/admin-kos/{adminKos}/status', [AdminKosController::class, 'updateStatus'])->name('admin-kos.status');
         Route::patch('/admin-kos/{adminKos}/aktifkan', [AdminKosController::class, 'aktifkan'])->name('admin-kos.aktifkan');
         Route::patch('/admin-kos/{adminKos}/nonaktifkan', [AdminKosController::class, 'nonaktifkan'])->name('admin-kos.nonaktifkan');
+        Route::delete('/admin-kos/{adminKos}', [AdminKosController::class, 'destroy'])->name('admin-kos.destroy');
 
         Route::resource('paket-langganan', PaketLanggananController::class)->except(['show']);
 

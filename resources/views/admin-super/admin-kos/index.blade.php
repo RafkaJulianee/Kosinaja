@@ -432,6 +432,15 @@
                                                 </svg>
                                                 <span>Detail &amp; Kelola</span>
                                             </a>
+
+                                            <form method="POST" action="{{ route('admin-super.admin-kos.destroy', $adminKos->id_admin_kos) }}" onsubmit="return confirm('Yakin ingin menghapus akun Admin Kos ini beserta seluruh datanya?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="inline-flex items-center px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11.5px] font-bold transition cursor-pointer">
+                                                    Hapus
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>

@@ -302,6 +302,18 @@
                 </div>
             </div>
         </form>
+
+        <div class="px-6 py-3 bg-rose-50/50 border-t border-rose-100 flex items-center justify-between">
+            <span class="text-[12px] text-rose-700 font-medium">Hapus permanen akun Admin Kos beserta seluruh data terkait.</span>
+            <form method="POST" action="{{ route('admin-super.admin-kos.destroy', $adminKos->id_admin_kos) }}" onsubmit="return confirm('Yakin ingin menghapus akun Admin Kos ini beserta seluruh datanya?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-bold transition shadow-sm cursor-pointer">
+                    <span>Hapus Akun</span>
+                </button>
+            </form>
+        </div>
     </div>
 </div>
 
