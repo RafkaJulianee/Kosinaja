@@ -33,7 +33,7 @@ Route::post('/auth/google/disconnect', [GoogleAuthController::class, 'disconnect
 
 Route::get('/registrasi-mitra', fn () => redirect()->route('register', ['role' => 'admin_kos']))->name('registrasi-mitra');
 
-Route::get('/storage/{path}', function (string $path) {
+Route::get('/media/{path}', function (string $path) {
     if (str_contains($path, "\0") || str_contains($path, '..')) {
         abort(403);
     }
@@ -56,14 +56,6 @@ Route::get('/storage/{path}', function (string $path) {
         'Content-Type' => $mimeType,
         'Cache-Control' => 'public, max-age=86400',
     ]);
-})->where('path', '.*')->name('storage.serve');
+})->where('path', '.*')->name('media.serve');
 
-/*
-|--------------------------------------------------------------------------
-| Role-Based Portal Routes
-|--------------------------------------------------------------------------
-*/
 
-require __DIR__.'/penghuni.php';
-require __DIR__.'/admin-kos.php';
-require __DIR__.'/admin-super.php';

@@ -9,9 +9,9 @@
     $kosAlamat = $kosBooking?->alamat ?? '-';
     $kamarHarga = $kamar ? (int) $kamar->harga : (int) request('harga', 1450000);
     $kamarFoto = ($kamar && $kamar->fotoKamar->isNotEmpty())
-        ? asset('storage/' . $kamar->fotoKamar->first()->path_foto)
+        ? url('media/' . $kamar->fotoKamar->first()->path_foto)
         : (($kosBooking && $kosBooking->gambar)
-            ? asset('storage/' . $kosBooking->gambar)
+            ? url('media/' . $kosBooking->gambar)
             : 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=200&q=80');
     $durasiList = ($kosBooking && $kosBooking->durasiSewa->isNotEmpty())
         ? $kosBooking->durasiSewa->map(fn($d) => [

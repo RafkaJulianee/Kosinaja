@@ -164,7 +164,7 @@
                                         <div class="flex items-center gap-3.5">
                                             <div class="relative w-14 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">
                                                 @if ($firstPhoto)
-                                                    <img src="{{ asset('storage/' . $firstPhoto->path_foto) }}" alt="{{ $km->nama_kamar }}" class="w-full h-full object-cover">
+                                                    <img src="{{ url('media/' . $firstPhoto->path_foto) }}" alt="{{ $km->nama_kamar }}" class="w-full h-full object-cover">
                                                     @if ($photos->count() > 1)
                                                         <span class="absolute bottom-1 right-1 rounded bg-slate-900/80 px-1 py-0.2 text-[9px] font-bold text-white">
                                                             +{{ $photos->count() - 1 }}

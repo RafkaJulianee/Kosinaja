@@ -70,7 +70,7 @@
                     <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
                         @foreach ($kamar->fotoKamar as $foto)
                             <div id="existingPhotoCard_{{ $foto->id_foto_kamar }}" class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-                                <img src="{{ asset('storage/' . $foto->path_foto) }}" alt="Foto Kamar" class="w-full h-full object-cover">
+                                <img src="{{ url('media/' . $foto->path_foto) }}" alt="Foto Kamar" class="w-full h-full object-cover">
                                 <button
                                     type="button"
                                     onclick="markExistingPhotoDeleted({{ $foto->id_foto_kamar }})"

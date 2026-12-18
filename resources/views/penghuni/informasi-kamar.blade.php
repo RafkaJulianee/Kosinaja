@@ -310,9 +310,9 @@
     $pAdminNama = $pKos?->adminKos?->nama ?? 'Pengelola Kos';
     $pAdminHp = $pKos?->adminKos?->no_hp ?? '-';
     $pFoto = ($pKamar && $pKamar->fotoKamar->isNotEmpty())
-        ? asset('storage/' . $pKamar->fotoKamar->first()->path_foto)
+        ? url('media/' . $pKamar->fotoKamar->first()->path_foto)
         : (($pKos && $pKos->gambar)
-            ? asset('storage/' . $pKos->gambar)
+            ? url('media/' . $pKos->gambar)
             : '{{ $pFoto }}');
     $pFasilitas = $pKos?->fasilitas ?? collect();
     $pPeraturan = $pKos?->peraturan ?? collect();

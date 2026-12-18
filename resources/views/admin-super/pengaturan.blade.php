@@ -12,7 +12,7 @@
 
 @section('content')
 @php
-    $qrisUrl = !empty($pengaturan->qris_image) ? asset('storage/' . $pengaturan->qris_image) : null;
+    $qrisUrl = !empty($pengaturan->qris_image) ? url('media/' . $pengaturan->qris_image) : null;
 @endphp
 
 {{-- Top Header Bar --}}

@@ -7,7 +7,7 @@
     /** @var \App\Models\AdminKos|null $adminKos */
     $adminKos = \Illuminate\Support\Facades\Auth::guard('admin_kos')->user();
     $pengaturan = \App\Models\PengaturanPlatform::current();
-    $qrisUrl = !empty($pengaturan->qris_image) ? asset('storage/' . $pengaturan->qris_image) : null;
+    $qrisUrl = !empty($pengaturan->qris_image) ? url('media/' . $pengaturan->qris_image) : null;
 @endphp
 
 <main class="flex-1 px-4 sm:px-6 lg:px-7 py-5 max-w-[1440px] w-full mx-auto space-y-5">

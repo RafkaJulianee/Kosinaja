@@ -5,7 +5,7 @@
     $alamatKos = $kos->alamat ?? 'Jl. Talagasari No. 25, Kawali, Ciamis, Jawa Barat';
     $pengelolaNama = $kos?->adminKos?->nama ?? 'Bapak Hendra';
     $fotoUtama = ($kos && $kos->gambar)
-        ? asset('storage/' . $kos->gambar)
+        ? url('media/' . $kos->gambar)
         : 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1200&q=80';
     $idProperti = $kos ? '#KM-' . str_pad((string) $kos->id_kos, 4, '0', STR_PAD_LEFT) : '#KM-9482';
     $dbFasilitas = $kos?->fasilitas ?? collect();
@@ -25,13 +25,13 @@
 
     $galleryPhotos = collect();
     if ($kos && $kos->gambar) {
-        $galleryPhotos->push(['url' => asset('storage/' . $kos->gambar), 'caption' => 'Foto Utama ' . $namaKos]);
+        $galleryPhotos->push(['url' => url('media/' . $kos->gambar), 'caption' => 'Foto Utama ' . $namaKos]);
     }
     if ($kos) {
         foreach ($kos->kamar as $roomItem) {
             foreach ($roomItem->fotoKamar as $idxFoto => $fk) {
                 $galleryPhotos->push([
-                    'url' => asset('storage/' . $fk->path_foto),
+                    'url' => url('media/' . $fk->path_foto),
                     'caption' => $roomItem->nama_kamar . ' (Foto ' . ($idxFoto + 1) . ')',
                 ]);
             }
@@ -268,7 +268,7 @@
                         @forelse ($dbKamar as $idx => $km)
                             @php
                                 $roomPhotos = $km->fotoKamar->map(fn($f, $i) => [
-                                    'url' => asset('storage/' . $f->path_foto),
+                                    'url' => url('media/' . $f->path_foto),
                                     'caption' => $km->nama_kamar . ' (Foto ' . ($i + 1) . ')',
                                 ])->values();
                                 $roomThumb = $roomPhotos->isNotEmpty() ? $roomPhotos->first()['url'] : $fotoUtama;

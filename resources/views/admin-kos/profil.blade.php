@@ -4,7 +4,7 @@
 
 @php
     $hasKos = isset($kos) && $kos !== null;
-    $initialPhotoUrl = ($hasKos && $kos->gambar) ? asset('storage/' . $kos->gambar) : '';
+    $initialPhotoUrl = ($hasKos && $kos->gambar) ? url('media/' . $kos->gambar) : '';
     $initialFacilities = $hasKos ? $kos->fasilitas->pluck('nama_fasilitas')->values()->all() : [];
     $initialRules = $hasKos ? $kos->peraturan->pluck('nama_peraturan')->values()->all() : [];
     $initialDurations = $hasKos ? $kos->durasiSewa->map(fn($d) => [

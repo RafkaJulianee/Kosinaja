@@ -6,11 +6,11 @@
     $alamatKos = $kos->alamat ?? '-';
     $pengelola = $kos?->adminKos?->nama ?? 'Pengelola Kos';
     $kosFoto = ($kos && $kos->gambar)
-        ? asset('storage/' . $kos->gambar)
+        ? url('media/' . $kos->gambar)
         : 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1200&q=80';
 
     $roomPhotos = $kamar->fotoKamar->map(fn ($f, $i) => [
-        'url' => asset('storage/' . $f->path_foto),
+        'url' => url('media/' . $f->path_foto),
         'caption' => $kamar->nama_kamar . ' — Foto ' . ($i + 1),
     ])->values();
 

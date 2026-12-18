@@ -39,7 +39,7 @@
             @if ($pengaduan->gambar)
                 <div class="mt-4">
                     <p class="text-xs font-semibold text-slate-700 mb-2">Foto Lampiran Penghuni:</p>
-                    <img src="{{ asset('storage/' . $pengaduan->gambar) }}" alt="Foto Pengaduan" class="max-h-72 rounded-xl border border-slate-200 object-cover">
+                    <img src="{{ url('media/' . $pengaduan->gambar) }}" alt="Foto Pengaduan" class="max-h-72 rounded-xl border border-slate-200 object-cover">
                 </div>
             @endif
         </div>

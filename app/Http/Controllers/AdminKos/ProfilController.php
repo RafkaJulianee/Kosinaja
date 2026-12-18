@@ -141,7 +141,7 @@ class ProfilController extends Controller
                     'kos' => [
                         'id_kos' => $kos->id_kos,
                         'nama_kos' => $kos->nama_kos,
-                        'gambar_url' => $kos->gambar ? asset('storage/'.$kos->gambar) : null,
+                        'gambar_url' => $kos->gambar ? url('media/'.$kos->gambar) : null,
                     ],
                 ]);
             }
