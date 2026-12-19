@@ -4,6 +4,7 @@ namespace App\Http\Controllers\AdminSuper;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminKos;
+use App\Models\Notifikasi;
 use App\Models\PaketLangganan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -124,12 +125,20 @@ class AdminKosController extends Controller
             'status_akun' => ['required', 'in:pending,aktif,nonaktif'],
         ]);
 
+        $previousStatus = $adminKos->status_akun;
         $updates = ['status_akun' => $validated['status_akun']];
         if ($validated['status_akun'] === 'aktif' && ! $adminKos->trial_ends_at) {
             $updates['trial_ends_at'] = now()->addMonth();
         }
 
         $adminKos->update($updates);
+        $adminKos->refresh();
+
+        if ($validated['status_akun'] === 'aktif' && $previousStatus !== 'aktif') {
+            $this->kirimNotifikasiKonfirmasi($adminKos, $previousStatus === 'pending');
+        } elseif ($validated['status_akun'] === 'nonaktif' && $previousStatus !== 'nonaktif') {
+            $this->kirimNotifikasiNonaktif($adminKos);
+        }
 
         return back()->with('success', 'Status akun Admin Kos berhasil diperbarui.');
     }
@@ -137,12 +146,16 @@ class AdminKosController extends Controller
     /** Aktifkan / konfirmasi akun Admin Kos yang dipilih. */
     public function aktifkan(AdminKos $adminKos): RedirectResponse
     {
+        $wasPending = $adminKos->status_akun === 'pending';
         $updates = ['status_akun' => 'aktif'];
         if (! $adminKos->trial_ends_at) {
             $updates['trial_ends_at'] = now()->addMonth();
         }
 
         $adminKos->update($updates);
+        $adminKos->refresh();
+
+        $this->kirimNotifikasiKonfirmasi($adminKos, $wasPending);
 
         return back()->with('success', 'Akun Admin Kos berhasil dikonfirmasi dan diaktifkan.');
     }
@@ -151,8 +164,37 @@ class AdminKosController extends Controller
     public function nonaktifkan(AdminKos $adminKos): RedirectResponse
     {
         $adminKos->update(['status_akun' => 'nonaktif']);
+        $this->kirimNotifikasiNonaktif($adminKos);
 
         return back()->with('success', 'Akun Admin Kos berhasil dinonaktifkan.');
+    }
+
+    /** Kirim notifikasi ke Admin Kos saat akunnya dikonfirmasi / diaktifkan Super Admin. */
+    private function kirimNotifikasiKonfirmasi(AdminKos $adminKos, bool $wasPending): void
+    {
+        $trialUntil = $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y');
+
+        Notifikasi::create([
+            'id_admin_kos' => $adminKos->id_admin_kos,
+            'judul' => $wasPending ? 'Akun Admin Kos Telah Dikonfirmasi' : 'Akun Admin Kos Diaktifkan Kembali',
+            'pesan' => $wasPending
+                ? "Selamat! Akun Admin Kos Anda telah dikonfirmasi oleh Super Admin. Masa Uji Coba Gratis 1 Bulan aktif hingga {$trialUntil}."
+                : 'Akun Admin Kos Anda telah diaktifkan kembali oleh Super Admin. Anda sudah dapat mengelola properti kos seperti biasa.',
+            'tanggal' => now(),
+            'status' => 'belum_dibaca',
+        ]);
+    }
+
+    /** Kirim notifikasi ke Admin Kos saat akunnya dinonaktifkan Super Admin. */
+    private function kirimNotifikasiNonaktif(AdminKos $adminKos): void
+    {
+        Notifikasi::create([
+            'id_admin_kos' => $adminKos->id_admin_kos,
+            'judul' => 'Akun Admin Kos Dinonaktifkan',
+            'pesan' => 'Akun Admin Kos Anda telah dinonaktifkan oleh Super Admin. Hubungi pengelola platform untuk informasi lebih lanjut.',
+            'tanggal' => now(),
+            'status' => 'belum_dibaca',
+        ]);
     }
 
     /** Hapus data yang dipilih dari database. */
