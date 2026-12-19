@@ -8,6 +8,7 @@ use App\Models\Notifikasi;
 use App\Models\PaketLangganan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AdminKosController extends Controller
@@ -15,10 +16,14 @@ class AdminKosController extends Controller
     /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
-        AdminKos::with('langganan')
-            ->where('status_akun', 'aktif')
-            ->get()
-            ->each(fn (AdminKos $item) => $item->deactivateIfExpired());
+        Cache::remember('kosin_expire_trials_check', 300, function () {
+            AdminKos::with('langganan')
+                ->where('status_akun', 'aktif')
+                ->get()
+                ->each(fn (AdminKos $item) => $item->deactivateIfExpired());
+
+            return true;
+        });
 
         $query = AdminKos::withCount('kos')->with([
             'kos',

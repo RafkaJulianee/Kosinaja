@@ -41,6 +41,13 @@ class PaketLanggananController extends Controller
     /** Validasi dan simpan data baru ke database. */
     public function store(Request $request): RedirectResponse
     {
+        $rawHarga = preg_replace('/\D+/', '', (string) $request->input('harga', $request->input('harga_paket', '0')));
+        $request->merge([
+            'harga' => $rawHarga !== '' ? $rawHarga : 0,
+            'durasi' => $request->input('durasi', $request->input('durasi_hari', 30)),
+            'fitur' => $request->input('fitur', $request->input('fitur_paket')),
+        ]);
+
         $validated = $request->validate([
             'nama_paket' => ['required', 'string', 'max:100'],
             'harga' => ['required', 'numeric', 'min:0'],
@@ -64,6 +71,13 @@ class PaketLanggananController extends Controller
     /** Validasi dan perbarui data di database. */
     public function update(Request $request, PaketLangganan $paketLangganan): RedirectResponse
     {
+        $rawHarga = preg_replace('/\D+/', '', (string) $request->input('harga', $request->input('harga_paket', '0')));
+        $request->merge([
+            'harga' => $rawHarga !== '' ? $rawHarga : 0,
+            'durasi' => $request->input('durasi', $request->input('durasi_hari', 30)),
+            'fitur' => $request->input('fitur', $request->input('fitur_paket')),
+        ]);
+
         $validated = $request->validate([
             'nama_paket' => ['required', 'string', 'max:100'],
             'harga' => ['required', 'numeric', 'min:0'],

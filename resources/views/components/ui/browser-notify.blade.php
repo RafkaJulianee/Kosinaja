@@ -45,7 +45,7 @@
 (function () {
     const POLL_URL = @json(route('notifikasi.poll'));
     const ICON_URL = @json(asset('images/Logo/Logo Doang putih.png'));
-    const POLL_MS = 10000;
+    const POLL_MS = 20000;
 
     const banner = document.getElementById('kosinNotifBanner');
     const allowBtn = document.getElementById('kosinNotifAllowBtn');
@@ -117,6 +117,7 @@
     }
 
     async function pollNotifications() {
+        if (document.hidden) return;
         try {
             const res = await fetch(POLL_URL, {
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },

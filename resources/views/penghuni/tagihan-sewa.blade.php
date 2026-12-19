@@ -103,13 +103,22 @@
                                     {{ ucfirst(str_replace('_', ' ', $t->status)) }}
                                 </span>
                             </td>
-                            <td class="py-3.5 pl-4 text-right">
+                            <td class="py-3.5 pl-4 text-right whitespace-nowrap">
                                 @if (in_array($t->status, ['belum_bayar', 'terlambat'], true))
-                                    <button type="button"
-                                            onclick="openBayarModal('{{ route('penghuni.tagihan-sewa.bayar', $t->id_tagihan) }}', '{{ (int) $t->jumlah_tagihan }}', '#INV-{{ str_pad((string) $t->id_tagihan, 4, '0', STR_PAD_LEFT) }}')"
-                                            class="px-3.5 py-1.5 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
-                                        Bayar &amp; Upload Bukti
-                                    </button>
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        @if (config('services.midtrans.client_key'))
+                                            <button type="button"
+                                                    onclick="payWithMidtrans(this, '{{ route('penghuni.tagihan-sewa.midtrans-token', $t->id_tagihan) }}', '{{ route('penghuni.tagihan-sewa.midtrans-confirm', $t->id_tagihan) }}')"
+                                                    class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
+                                                Bayar Otomatis
+                                            </button>
+                                        @endif
+                                        <button type="button"
+                                                onclick="openBayarModal('{{ route('penghuni.tagihan-sewa.bayar', $t->id_tagihan) }}', '{{ (int) $t->jumlah_tagihan }}', '#INV-{{ str_pad((string) $t->id_tagihan, 4, '0', STR_PAD_LEFT) }}')"
+                                                class="px-3 py-1.5 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+                                            Upload Bukti
+                                        </button>
+                                    </div>
                                 @else
                                     <span class="text-xs text-slate-400">-</span>
                                 @endif
@@ -168,7 +177,13 @@
 @endsection
 
 @push('scripts')
+@if (config('services.midtrans.client_key'))
+    <script src="{{ config('services.midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
+            data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+@endif
 <script>
+const CSRF_TOKEN = @json(csrf_token());
+
 function openBayarModal(actionUrl, amount, invoiceNo) {
     document.getElementById('bayarForm').action = actionUrl;
     document.getElementById('bayarJumlahInput').value = amount;
@@ -182,6 +197,77 @@ function closeBayarModal() {
     const modal = document.getElementById('bayarModal');
     modal.classList.add('hidden');
     modal.classList.remove('flex');
+}
+
+async function payWithMidtrans(btn, tokenUrl, confirmUrl) {
+    if (!window.snap) {
+        alert('Script Midtrans Snap belum termuat. Pastikan MIDTRANS_CLIENT_KEY di .env sudah benar.');
+        return;
+    }
+
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Memproses...';
+
+    try {
+        const res = await fetch(tokenUrl, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': CSRF_TOKEN,
+                'Accept': 'application/json',
+            },
+            credentials: 'same-origin',
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+            alert(data.message || 'Gagal membuat transaksi Midtrans.');
+            return;
+        }
+
+        const orderId = data.order_id;
+        window.snap.pay(data.token, {
+            onSuccess: async function (result) {
+                await confirmMidtransPayment(confirmUrl, orderId, result?.transaction_status || 'settlement');
+            },
+            onPending: async function (result) {
+                await confirmMidtransPayment(confirmUrl, orderId, result?.transaction_status || 'pending');
+            },
+            onError: function () {
+                alert('Pembayaran Midtrans gagal atau dibatalkan.');
+            },
+            onClose: function () {
+                // User menutup pop-up tanpa menyelesaikan pembayaran
+            },
+        });
+    } catch (e) {
+        alert('Terjadi kesalahan koneksi ke Midtrans.');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+    }
+}
+
+async function confirmMidtransPayment(confirmUrl, orderId, txStatus = '') {
+    try {
+        const res = await fetch(confirmUrl, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': CSRF_TOKEN,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ order_id: orderId, transaction_status: txStatus }),
+        });
+        const data = await res.json();
+        if (data.paid) {
+            window.location.reload();
+        } else {
+            alert(data.message || 'Pembayaran masih menunggu penyelesaian.');
+        }
+    } catch (e) {
+        alert('Gagal memverifikasi status pembayaran Midtrans.');
+    }
 }
 </script>
 @endpush

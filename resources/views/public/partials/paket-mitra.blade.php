@@ -40,7 +40,7 @@
                 @endphp
 
                 <div data-reveal="{{ $isPopular ? 'scale' : 'up' }}" style="--reveal-delay: {{ ($index % 3) * 80 + 60 }}ms;"
-                     class="relative flex flex-col justify-between rounded-3xl bg-white p-7 transition duration-300 hover:-translate-y-1.5 sm:p-8 {{ $isPopular ? 'border-2 border-brand-600 shadow-float lg:py-10' : 'border border-slate-200/80 shadow-card hover:shadow-float' }}">
+                     class="relative flex flex-col justify-between rounded-3xl p-7 transition duration-300 hover:-translate-y-1.5 sm:p-8 {{ $isPopular ? 'bg-[#0B1220] text-white border border-slate-800 shadow-float lg:py-10' : 'bg-white text-slate-900 border border-slate-200/80 shadow-card hover:shadow-float' }}">
                     @if ($isPopular)
                         <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
                             <span class="rounded-full bg-brand-600 px-4 py-1 text-[10px] font-extrabold uppercase tracking-widest text-white shadow-sm">
@@ -50,43 +50,40 @@
                     @endif
 
                     <div>
-                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 21h16M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16M10 9h4M10 13h4M10 17h4" />
-                            </svg>
-                        </div>
-
-                        <div class="mt-5 flex items-center justify-between gap-2">
-                            <h3 class="text-lg font-extrabold text-navy-900">{{ $paket->nama_paket }}</h3>
-                            <span class="rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider {{ $isPopular ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-600' }}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-lg font-extrabold tracking-tight {{ $isPopular ? 'text-white' : 'text-navy-900' }}">{{ $paket->nama_paket }}</h3>
+                                <p class="mt-0.5 text-xs {{ $isPopular ? 'text-slate-400' : 'text-slate-500' }}">
+                                    Durasi aktif {{ $paket->durasi }} hari &bull; {{ $batasLabel }}
+                                </p>
+                            </div>
+                            <span class="rounded-lg px-2.5 py-1 text-[10.5px] font-bold shrink-0 {{ $isPopular ? 'bg-blue-500/20 border border-blue-400/30 text-blue-300' : 'bg-brand-50 text-brand-600' }}">
                                 {{ $batasLabel }}
                             </span>
                         </div>
-                        <p class="mt-1 text-xs {{ $isPopular ? 'font-semibold text-brand-600' : 'text-slate-500' }}">
-                            {{ $isPopular ? 'Paling diminati mitra pengelola kos aktif' : 'Durasi aktif ' . $paket->durasi . ' hari' }}
-                        </p>
 
-                        <div class="mt-5 flex items-baseline gap-1">
-                            <span class="text-3xl font-extrabold tracking-tight text-navy-900">Rp {{ number_format((float) $paket->harga, 0, ',', '.') }}</span>
+                        <div class="mt-5 pb-5 border-b {{ $isPopular ? 'border-white/10' : 'border-slate-100' }} flex items-baseline gap-1.5">
+                            <span class="text-3xl font-extrabold tracking-tight tabular-nums {{ $isPopular ? 'text-white' : 'text-navy-900' }}">Rp {{ number_format((float) $paket->harga, 0, ',', '.') }}</span>
                             <span class="text-xs font-medium text-slate-400">{{ $durasiLabel }}</span>
                         </div>
 
-                        <ul class="mt-6 space-y-3.5 border-t border-slate-100 pt-6 text-xs text-slate-600">
+                        <p class="mt-5 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Fitur Termasuk</p>
+                        <ul class="mt-3 space-y-2.5 text-xs {{ $isPopular ? 'text-slate-200' : 'text-slate-600' }}">
                             @forelse ($fiturItems as $fitur)
                                 <li class="flex items-start gap-2.5">
-                                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.3 2.3 4.7-4.8"/></svg>
+                                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                     <span>{{ $fitur }}</span>
                                 </li>
                             @empty
                                 <li class="flex items-start gap-2.5">
-                                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.3 2.3 4.7-4.8"/></svg>
+                                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                     <span>Kelola hingga {{ $paket->batas_kamar }} kamar &amp; pencatatan penghuni</span>
                                 </li>
                             @endforelse
                         </ul>
                     </div>
 
-                    <a href="{{ route('registrasi-mitra') }}" data-page-transition class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-navy-900 py-3 px-5 text-xs font-bold text-white shadow-soft transition hover:bg-slate-800">
+                    <a href="{{ route('registrasi-mitra') }}" data-page-transition class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full py-3 px-5 text-xs font-bold shadow-soft transition {{ $isPopular ? 'bg-white text-slate-900 hover:bg-slate-100' : 'bg-navy-900 text-white hover:bg-slate-800' }}">
                         <span>Pilih {{ $paket->nama_paket }}</span>
                         <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-white">
                             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">

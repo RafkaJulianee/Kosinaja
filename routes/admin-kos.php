@@ -59,4 +59,6 @@ Route::prefix('admin-kos')
 
         Route::get('/langganan', [LanggananController::class, 'index'])->name('langganan');
         Route::post('/langganan', [LanggananController::class, 'store'])->name('langganan.store');
+        Route::post('/langganan/{paket}/midtrans-token', [LanggananController::class, 'midtransToken'])->name('langganan.midtrans-token');
+        Route::post('/langganan/{paket}/midtrans-confirm', [LanggananController::class, 'midtransConfirm'])->name('langganan.midtrans-confirm');
     });
