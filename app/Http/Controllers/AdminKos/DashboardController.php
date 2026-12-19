@@ -5,6 +5,7 @@ namespace App\Http\Controllers\AdminKos;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Kamar;
+use App\Models\KontrakSewa;
 use App\Models\Kos;
 use App\Models\PembayaranSewa;
 use App\Models\Pengaduan;
@@ -41,6 +42,10 @@ class DashboardController extends Controller
             ->where('status', 'disetujui')
             ->sum('jumlah_bayar');
 
+        $totalNilaiKontrakAktif = KontrakSewa::whereHas('booking.kamar', fn ($q) => $q->whereIn('id_kos', $kosIds))
+            ->where('status', 'aktif')
+            ->sum('total_harga');
+
         $pengaduanTerbuka = Pengaduan::whereHas('kontrakSewa.booking.kamar', fn ($q) => $q->whereIn('id_kos', $kosIds))
             ->whereIn('status', ['menunggu_penanganan', 'diproses'])
             ->count();
@@ -68,6 +73,7 @@ class DashboardController extends Controller
             'tagihanBelumLunas',
             'pembayaranMenunggu',
             'totalPendapatan',
+            'totalNilaiKontrakAktif',
             'pengaduanTerbuka',
             'kosUtama',
             'recentBookings',

@@ -21,6 +21,14 @@ class RoleMiddleware
         }
 
         $user = Auth::guard($role)->user();
+        if ($role === 'admin_kos' && method_exists($user, 'deactivateIfExpired') && $user->deactivateIfExpired()) {
+            Auth::guard($role)->logout();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun Admin Kos Anda telah dinonaktifkan otomatis karena masa uji coba / langganan telah berakhir.',
+            ]);
+        }
+
         if (in_array($role, ['admin_kos', 'penghuni'], true) && ($user->status_akun ?? null) !== 'aktif') {
             Auth::guard($role)->logout();
 

@@ -24,6 +24,9 @@
     {{-- Modal Konfirmasi Global Berdesain --}}
     <x-ui.confirm-modal />
 
+    {{-- Browser Notification (Pop-up Notifikasi Perangkat) --}}
+    <x-ui.browser-notify />
+
     {{-- Live Auto-Sync: perbarui data & badge sidebar otomatis tanpa refresh --}}
     <script>
     (function () {

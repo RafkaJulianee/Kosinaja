@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\KontrakSewa;
 use App\Models\Notifikasi;
+use App\Models\Tagihan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -63,7 +64,7 @@ class BookingController extends Controller
             $tanggalBerakhir = $validated['tanggal_berakhir'] ?? $booking->tanggal_masuk->copy()->addMonths($durasiBulan)->toDateString();
             $totalHarga = $validated['total_harga'] ?? ($booking->total_tagihan ?? $booking->kamar->harga);
 
-            KontrakSewa::create([
+            $kontrak = KontrakSewa::create([
                 'id_booking' => $booking->id_booking,
                 'tanggal_mulai' => $tanggalMulai,
                 'tanggal_berakhir' => $tanggalBerakhir,
@@ -71,11 +72,19 @@ class BookingController extends Controller
                 'status' => 'aktif',
             ]);
 
+            Tagihan::create([
+                'id_kontrak' => $kontrak->id_kontrak,
+                'tanggal_tagihan' => now()->toDateString(),
+                'tanggal_jatuh_tempo' => now()->addDays(7)->toDateString(),
+                'jumlah_tagihan' => $totalHarga,
+                'status' => 'belum_bayar',
+            ]);
+
             Notifikasi::create([
                 'id_admin_kos' => $adminKosId,
                 'id_penghuni' => $booking->id_penghuni,
                 'judul' => 'Booking Kamar Disetujui',
-                'pesan' => "Booking Anda untuk kamar {$booking->kamar->nama_kamar} telah disetujui. Akun Anda kini aktif dan kontrak sewa telah dibuat.",
+                'pesan' => "Booking Anda untuk kamar {$booking->kamar->nama_kamar} telah disetujui. Akun Anda kini aktif, kontrak sewa dan tagihan awal telah dibuat.",
                 'tanggal' => now(),
                 'status' => 'belum_dibaca',
             ]);

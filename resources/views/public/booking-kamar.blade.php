@@ -185,21 +185,6 @@
                         </div>
 
                         <div>
-                            <span class="mb-1.5 block text-xs font-semibold text-slate-800">Pekerjaan / Status Saat Ini <span class="text-rose-500">*</span></span>
-                            <div class="grid grid-cols-3 gap-2.5" id="jobGroup">
-                                <button type="button" data-job="Mahasiswa" class="rounded-xl border border-blue-600 bg-blue-50/60 py-2 text-xs font-bold text-blue-700 transition">Mahasiswa</button>
-                                <button type="button" data-job="Karyawan" class="rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Karyawan / Profesional</button>
-                                <button type="button" data-job="Lainnya" class="rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Lainnya</button>
-                            </div>
-                            <input type="hidden" name="pekerjaan" id="jobInput" value="Mahasiswa">
-                        </div>
-
-                        <div>
-                            <label for="instansi" class="mb-1.5 block text-xs font-semibold text-slate-800">Nama Kampus / Kantor</label>
-                            <input id="instansi" name="instansi" type="text" value="{{ old('instansi') }}" placeholder="Universitas Padjadjaran (Kampus Jatinangor)" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none">
-                        </div>
-
-                        <div>
                             <label for="fotoKtp" class="mb-1.5 block text-xs font-semibold text-slate-800">
                                 Foto KTP Elektronik <span class="text-rose-500">*</span>
                             </label>
@@ -464,18 +449,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 b.className = active
                     ? 'rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white transition'
                     : 'rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50';
-            });
-        });
-    });
-
-    document.querySelectorAll('#jobGroup button').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            document.getElementById('jobInput').value = btn.dataset.job;
-            document.querySelectorAll('#jobGroup button').forEach((b) => {
-                const active = b === btn;
-                b.className = active
-                    ? 'rounded-xl border border-blue-600 bg-blue-50/60 py-2 text-xs font-bold text-blue-700 transition'
-                    : 'rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50';
             });
         });
     });

@@ -45,17 +45,26 @@ class AuthController extends Controller
         $adminKos = AdminKos::where('email', $credentials['email'])->first();
         if ($adminKos && Auth::guard('admin_kos')->attempt($credentials, $remember)) {
             if ($adminKos->status_akun === 'pending') {
-                $adminKos->update([
-                    'status_akun' => 'aktif',
-                    'trial_ends_at' => $adminKos->trial_ends_at ?? now()->addMonth(),
-                ]);
+                Auth::guard('admin_kos')->logout();
+
+                return back()->withErrors([
+                    'email' => 'Akun Admin Kos Anda sedang menunggu konfirmasi dari Super Admin. Silakan tunggu persetujuan sebelum dapat masuk.',
+                ])->onlyInput('email');
+            }
+
+            if ($adminKos->deactivateIfExpired()) {
+                Auth::guard('admin_kos')->logout();
+
+                return back()->withErrors([
+                    'email' => 'Akun Admin Kos Anda dinonaktifkan otomatis karena masa uji coba / langganan telah berakhir.',
+                ])->onlyInput('email');
             }
 
             if ($adminKos->status_akun === 'nonaktif') {
                 Auth::guard('admin_kos')->logout();
 
                 return back()->withErrors([
-                    'email' => 'Akun Admin Kos Anda sedang dinonaktifkan karena masa uji coba 1 bulan telah berakhir dan belum berlangganan.',
+                    'email' => 'Akun Admin Kos Anda sedang dinonaktifkan oleh Super Admin.',
                 ])->onlyInput('email');
             }
 
@@ -157,9 +166,8 @@ class AuthController extends Controller
             ]);
 
             $plainPassword = ! empty($validated['password']) ? $validated['password'] : Str::random(32);
-            $trialEndsAt = now()->addMonth();
 
-            $adminKos = DB::transaction(function () use ($validated, $googleData, $plainPassword, $trialEndsAt) {
+            DB::transaction(function () use ($validated, $googleData, $plainPassword) {
                 $admin = AdminKos::create([
                     'nama' => $validated['nama'],
                     'email' => strtolower(trim($validated['email'])),
@@ -167,8 +175,8 @@ class AuthController extends Controller
                     'avatar' => $googleData['avatar'] ?? null,
                     'password' => $plainPassword,
                     'no_hp' => $validated['no_hp'],
-                    'status_akun' => 'aktif',
-                    'trial_ends_at' => $trialEndsAt,
+                    'status_akun' => 'pending',
+                    'trial_ends_at' => null,
                 ]);
 
                 Kos::create([
@@ -182,8 +190,8 @@ class AuthController extends Controller
                     Notifikasi::create([
                         'id_admin_super' => $adminSuper->id_admin_super,
                         'id_admin_kos' => $admin->id_admin_kos,
-                        'judul' => 'Registrasi Mitra Baru (Uji Coba 1 Bulan)',
-                        'pesan' => "Mitra {$admin->nama} mendaftarkan properti {$validated['nama_kos']} dan langsung aktif dengan masa uji coba 1 bulan hingga {$trialEndsAt->translatedFormat('d M Y')}.",
+                        'judul' => 'Registrasi Mitra Baru (Menunggu Konfirmasi)',
+                        'pesan' => "Mitra {$admin->nama} mendaftarkan properti {$validated['nama_kos']} (Uji Coba 1 Bulan) dan menunggu konfirmasi dari Super Admin.",
                         'tanggal' => now(),
                         'status' => 'belum_dibaca',
                     ]);
@@ -193,11 +201,9 @@ class AuthController extends Controller
             });
 
             $request->session()->forget('google_register_data');
-            Auth::guard('admin_kos')->login($adminKos, true);
-            $request->session()->regenerate();
 
-            return redirect()->route('admin.dashboard')
-                ->with('success', 'Selamat datang! Akun Admin Kos Anda langsung aktif dengan Uji Coba Gratis 1 Bulan hingga '.$trialEndsAt->translatedFormat('d M Y').'.');
+            return redirect()->route('login')
+                ->with('success', 'Pendaftaran Admin Kos berhasil dikirim! Akun Anda (Uji Coba 1 Bulan) sedang menunggu konfirmasi dari Super Admin sebelum dapat masuk.');
         }
 
         // Role: Penghuni (Wajib konfirmasi Admin Kos terlebih dahulu)

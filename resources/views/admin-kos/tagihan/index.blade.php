@@ -32,6 +32,7 @@
                         <th class="py-3 px-4">JUMLAH TAGIHAN</th>
                         <th class="py-3 px-4">JATUH TEMPO</th>
                         <th class="py-3 px-4">STATUS</th>
+                        <th class="py-3 pl-4 text-right">AKSI</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -54,10 +55,23 @@
                                     {{ ucfirst(str_replace('_', ' ', $t->status)) }}
                                 </span>
                             </td>
+                            <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+                                @if ($t->status !== 'lunas')
+                                    <form method="POST" action="{{ route('admin.tagihan.lunas', $t->id_tagihan) }}" class="inline" onsubmit="return confirm('Tandai tagihan ini lunas dan masukkan nominalnya ke pemasukan Dashboard?')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                                            Tandai Lunas
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-xs font-semibold text-emerald-600">Sudah Lunas</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-10 text-center text-slate-400">
+                            <td colspan="6" class="py-10 text-center text-slate-400">
                                 Belum ada tagihan sewa tercatat.
                             </td>
                         </tr>

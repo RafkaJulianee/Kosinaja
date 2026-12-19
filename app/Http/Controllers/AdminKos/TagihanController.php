@@ -5,10 +5,12 @@ namespace App\Http\Controllers\AdminKos;
 use App\Http\Controllers\Controller;
 use App\Models\KontrakSewa;
 use App\Models\Notifikasi;
+use App\Models\PembayaranSewa;
 use App\Models\Tagihan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class TagihanController extends Controller
@@ -77,8 +79,56 @@ class TagihanController extends Controller
             'status' => 'belum_dibaca',
         ]);
 
-        return redirect()->route('admin-kos.tagihan.index')
+        return redirect()->route('admin.tagihan.index')
             ->with('success', 'Tagihan sewa berhasil dibuat.');
+    }
+
+    /** Tandai tagihan sebagai lunas dan catat pemasukan ke dashboard. */
+    public function tandaiLunas(Tagihan $tagihan): RedirectResponse
+    {
+        $adminKosId = Auth::guard('admin_kos')->id();
+        abort_if($tagihan->kontrakSewa->booking->kamar->kos->id_admin_kos !== $adminKosId, 403);
+
+        if ($tagihan->status === 'lunas') {
+            return back()->with('success', 'Tagihan ini sudah berstatus lunas.');
+        }
+
+        DB::transaction(function () use ($tagihan, $adminKosId) {
+            $tagihan->update(['status' => 'lunas']);
+
+            $pendingPayment = $tagihan->pembayaranSewa()
+                ->where('status', 'menunggu_verifikasi')
+                ->latest('tanggal_pembayaran')
+                ->first();
+
+            if ($pendingPayment) {
+                $pendingPayment->update([
+                    'status' => 'disetujui',
+                    'id_admin_kos' => $adminKosId,
+                ]);
+            } else {
+                PembayaranSewa::create([
+                    'id_tagihan' => $tagihan->id_tagihan,
+                    'id_admin_kos' => $adminKosId,
+                    'tanggal_pembayaran' => now(),
+                    'jumlah_bayar' => $tagihan->jumlah_tagihan,
+                    'bukti_pembayaran' => null,
+                    'status' => 'disetujui',
+                ]);
+            }
+
+            Notifikasi::create([
+                'id_admin_kos' => $adminKosId,
+                'id_penghuni' => $tagihan->kontrakSewa->booking->id_penghuni,
+                'judul' => 'Tagihan Sewa Lunas',
+                'pesan' => 'Tagihan sewa Anda sebesar Rp '.number_format((float) $tagihan->jumlah_tagihan, 0, ',', '.').' telah ditandai lunas oleh Admin Kos.',
+                'tanggal' => now(),
+                'status' => 'belum_dibaca',
+            ]);
+        });
+
+        return redirect()->route('admin.tagihan.index')
+            ->with('success', 'Tagihan ditandai lunas dan pemasukan telah masuk ke Dashboard.');
     }
 
     /** Hapus data yang dipilih dari database. */
@@ -88,7 +138,7 @@ class TagihanController extends Controller
 
         $tagihan->delete();
 
-        return redirect()->route('admin-kos.tagihan.index')
+        return redirect()->route('admin.tagihan.index')
             ->with('success', 'Tagihan berhasil dihapus.');
     }
 }

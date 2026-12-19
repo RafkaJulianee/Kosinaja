@@ -21,30 +21,10 @@ class ExpireAdminKosTrials extends Command
 
         AdminKos::with('langganan')
             ->where('status_akun', 'aktif')
-            ->chunkById(100, function ($admins) use (&$expiredCount, $adminSuper) {
+            ->chunkById(100, function ($admins) use (&$expiredCount) {
                 foreach ($admins as $adminKos) {
-                    if ($adminKos->isTrialExpiredWithoutSubscription()) {
-                        $adminKos->update(['status_akun' => 'nonaktif']);
+                    if ($adminKos->deactivateIfExpired()) {
                         $expiredCount++;
-
-                        Notifikasi::create([
-                            'id_admin_kos' => $adminKos->id_admin_kos,
-                            'judul' => 'Masa Uji Coba 1 Bulan Berakhir',
-                            'pesan' => 'Akun Anda dinonaktifkan sementara karena masa uji coba gratis 1 bulan telah berakhir dan belum berlangganan.',
-                            'tanggal' => now(),
-                            'status' => 'belum_dibaca',
-                        ]);
-
-                        if ($adminSuper) {
-                            Notifikasi::create([
-                                'id_admin_super' => $adminSuper->id_admin_super,
-                                'id_admin_kos' => $adminKos->id_admin_kos,
-                                'judul' => 'Mitra Dinonaktifkan Otomatis',
-                                'pesan' => "Akun {$adminKos->nama} dinonaktifkan otomatis karena masa uji coba 1 bulan telah berakhir tanpa langganan.",
-                                'tanggal' => now(),
-                                'status' => 'belum_dibaca',
-                            ]);
-                        }
                     }
                 }
             }, 'id_admin_kos');

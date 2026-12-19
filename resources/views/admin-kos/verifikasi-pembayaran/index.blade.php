@@ -48,10 +48,28 @@
                                     {{ ucfirst(str_replace('_', ' ', $p->status)) }}
                                 </span>
                             </td>
-                            <td class="py-3.5 pl-4 text-right">
-                                <a href="{{ route('admin.verifikasi.show', $p->id_pembayaran) }}" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
-                                    Detail
-                                </a>
+                            <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    @if ($p->status === 'menunggu_verifikasi')
+                                        <form method="POST" action="{{ route('admin.verifikasi.setujui', $p->id_pembayaran) }}" onsubmit="return confirm('Setujui pembayaran sewa ini dan masukkan ke pemasukan Dashboard?')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                                                Setujui
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.verifikasi.tolak', $p->id_pembayaran) }}" onsubmit="return confirm('Tolak bukti pembayaran ini?')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer">
+                                                Tolak
+                                            </button>
+                                        </form>
+                                    @endif
+                                    <a href="{{ route('admin.verifikasi.show', $p->id_pembayaran) }}" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
+                                        Detail
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

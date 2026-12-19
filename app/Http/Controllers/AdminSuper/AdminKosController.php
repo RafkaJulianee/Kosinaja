@@ -14,6 +14,11 @@ class AdminKosController extends Controller
     /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
+        AdminKos::with('langganan')
+            ->where('status_akun', 'aktif')
+            ->get()
+            ->each(fn (AdminKos $item) => $item->deactivateIfExpired());
+
         $query = AdminKos::withCount('kos')->with([
             'kos',
             'langganan' => function ($q) {
@@ -119,41 +124,35 @@ class AdminKosController extends Controller
             'status_akun' => ['required', 'in:pending,aktif,nonaktif'],
         ]);
 
-        if ($validated['status_akun'] === 'nonaktif' && ! $adminKos->canBeDeactivatedBySuperAdmin()) {
-            $reason = $adminKos->hasActiveSubscription()
-                ? 'Akun mitra ini masih memiliki paket langganan aktif sehingga tidak dapat dinonaktifkan.'
-                : 'Akun mitra masih dalam masa Uji Coba Gratis 1 Bulan (hingga '.$adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y').'). Baru dapat dinonaktifkan setelah lewat 1 bulan dan belum berlangganan.';
-
-            return back()->withErrors(['status_akun' => $reason]);
+        $updates = ['status_akun' => $validated['status_akun']];
+        if ($validated['status_akun'] === 'aktif' && ! $adminKos->trial_ends_at) {
+            $updates['trial_ends_at'] = now()->addMonth();
         }
 
-        $adminKos->update($validated);
+        $adminKos->update($updates);
 
         return back()->with('success', 'Status akun Admin Kos berhasil diperbarui.');
     }
 
-    /** Aktifkan akun atau data yang dipilih. */
+    /** Aktifkan / konfirmasi akun Admin Kos yang dipilih. */
     public function aktifkan(AdminKos $adminKos): RedirectResponse
     {
-        $adminKos->update(['status_akun' => 'aktif']);
-
-        return back()->with('success', 'Akun Admin Kos berhasil diaktifkan.');
-    }
-
-    /** Nonaktifkan akun atau data yang dipilih. */
-    public function nonaktifkan(AdminKos $adminKos): RedirectResponse
-    {
-        if (! $adminKos->canBeDeactivatedBySuperAdmin()) {
-            $reason = $adminKos->hasActiveSubscription()
-                ? 'Akun mitra ini masih memiliki paket langganan aktif sehingga tidak dapat dinonaktifkan.'
-                : 'Akun mitra masih dalam masa Uji Coba Gratis 1 Bulan (hingga '.$adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y').'). Baru dapat dinonaktifkan setelah lewat 1 bulan dan belum berlangganan.';
-
-            return back()->withErrors(['status_akun' => $reason]);
+        $updates = ['status_akun' => 'aktif'];
+        if (! $adminKos->trial_ends_at) {
+            $updates['trial_ends_at'] = now()->addMonth();
         }
 
+        $adminKos->update($updates);
+
+        return back()->with('success', 'Akun Admin Kos berhasil dikonfirmasi dan diaktifkan.');
+    }
+
+    /** Nonaktifkan akun Admin Kos yang dipilih. */
+    public function nonaktifkan(AdminKos $adminKos): RedirectResponse
+    {
         $adminKos->update(['status_akun' => 'nonaktif']);
 
-        return back()->with('success', 'Akun Admin Kos berhasil dinonaktifkan karena masa uji coba 1 bulan telah berakhir dan belum berlangganan.');
+        return back()->with('success', 'Akun Admin Kos berhasil dinonaktifkan.');
     }
 
     /** Hapus data yang dipilih dari database. */

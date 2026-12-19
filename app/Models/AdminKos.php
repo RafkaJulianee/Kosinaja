@@ -92,6 +92,40 @@ class AdminKos extends Authenticatable
         return $this->isTrialExpiredWithoutSubscription();
     }
 
+    /**
+     * Nonaktifkan akun secara otomatis jika masa uji coba/langganan telah berakhir.
+     */
+    public function deactivateIfExpired(): bool
+    {
+        if ($this->status_akun !== 'aktif' || ! $this->isTrialExpiredWithoutSubscription()) {
+            return false;
+        }
+
+        $this->update(['status_akun' => 'nonaktif']);
+
+        Notifikasi::create([
+            'id_admin_kos' => $this->id_admin_kos,
+            'judul' => 'Masa Uji Coba / Langganan Berakhir',
+            'pesan' => 'Akun Anda dinonaktifkan otomatis karena masa uji coba atau langganan telah berakhir.',
+            'tanggal' => now(),
+            'status' => 'belum_dibaca',
+        ]);
+
+        $adminSuper = AdminSuper::first();
+        if ($adminSuper) {
+            Notifikasi::create([
+                'id_admin_super' => $adminSuper->id_admin_super,
+                'id_admin_kos' => $this->id_admin_kos,
+                'judul' => 'Mitra Dinonaktifkan Otomatis',
+                'pesan' => "Akun {$this->nama} dinonaktifkan otomatis karena masa uji coba atau langganan telah berakhir.",
+                'tanggal' => now(),
+                'status' => 'belum_dibaca',
+            ]);
+        }
+
+        return true;
+    }
+
     public function kos(): HasMany
     {
         return $this->hasMany(Kos::class, 'id_admin_kos', 'id_admin_kos');

@@ -40,6 +40,7 @@ Route::prefix('admin-kos')
         Route::get('/tagihan', [TagihanController::class, 'index'])->name('tagihan.index');
         Route::get('/tagihan/create', [TagihanController::class, 'create'])->name('tagihan.create');
         Route::post('/tagihan', [TagihanController::class, 'store'])->name('tagihan.store');
+        Route::patch('/tagihan/{tagihan}/lunas', [TagihanController::class, 'tandaiLunas'])->name('tagihan.lunas');
 
         Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
         Route::get('/pengaduan/{pengaduan}', [PengaduanController::class, 'show'])->name('pengaduan.show');

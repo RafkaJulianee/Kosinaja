@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\LandingController;
+use App\Models\Notifikasi;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,6 +34,47 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 Route::post('/auth/google/disconnect', [GoogleAuthController::class, 'disconnect'])->name('auth.google.disconnect');
 
 Route::get('/registrasi-mitra', fn () => redirect()->route('register', ['role' => 'admin_kos']))->name('registrasi-mitra');
+
+Route::get('/notifikasi/poll', function () {
+    $role = null;
+    $targetUrl = url('/');
+    $query = null;
+
+    if (Auth::guard('admin_super')->check()) {
+        $role = 'admin_super';
+        $targetUrl = route('admin-super.notifikasi');
+        $query = Notifikasi::whereNotNull('id_admin_super');
+    } elseif (Auth::guard('admin_kos')->check()) {
+        $role = 'admin_kos';
+        $targetUrl = route('admin.notifikasi');
+        $query = Notifikasi::where('id_admin_kos', Auth::guard('admin_kos')->id());
+    } elseif (Auth::guard('penghuni')->check()) {
+        $role = 'penghuni';
+        $targetUrl = route('penghuni.notifikasi');
+        $query = Notifikasi::where('id_penghuni', Auth::guard('penghuni')->id());
+    } else {
+        return response()->json(['items' => []], 401);
+    }
+
+    $items = $query
+        ->where('status', 'belum_dibaca')
+        ->latest('id_notifikasi')
+        ->take(5)
+        ->get(['id_notifikasi', 'judul', 'pesan', 'tanggal'])
+        ->map(fn (Notifikasi $n) => [
+            'id' => (int) $n->id_notifikasi,
+            'judul' => $n->judul ?: 'Notifikasi KosinAja',
+            'pesan' => $n->pesan ?: '',
+            'tanggal' => $n->tanggal ? $n->tanggal->toIso8601String() : null,
+        ])
+        ->values();
+
+    return response()->json([
+        'role' => $role,
+        'target_url' => $targetUrl,
+        'items' => $items,
+    ]);
+})->name('notifikasi.poll');
 
 Route::get('/media/{path}', function (string $path) {
     if (str_contains($path, "\0") || str_contains($path, '..')) {

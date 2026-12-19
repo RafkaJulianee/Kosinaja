@@ -83,7 +83,7 @@ class GoogleAuthController extends Controller
             return redirect()->intended(route('admin-super.dashboard'));
         }
 
-        // 2. Cek Admin Kos (Langsung masuk kecuali sudah dinonaktifkan setelah lewat uji coba 1 bulan)
+        // 2. Cek Admin Kos (Wajib dikonfirmasi Super Admin dan berstatus aktif)
         $adminKos = AdminKos::where('google_id', $googleId)
             ->orWhere('email', $email)
             ->first();
@@ -96,17 +96,25 @@ class GoogleAuthController extends Controller
             if (! $adminKos->avatar && $avatar) {
                 $updates['avatar'] = $avatar;
             }
-            if ($adminKos->status_akun === 'pending') {
-                $updates['status_akun'] = 'aktif';
-                $updates['trial_ends_at'] = $adminKos->trial_ends_at ?? now()->addMonth();
-            }
             if ($updates) {
                 $adminKos->update($updates);
             }
 
+            if ($adminKos->status_akun === 'pending') {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Akun Admin Kos Anda sedang menunggu konfirmasi dari Super Admin. Silakan tunggu persetujuan sebelum dapat masuk.',
+                ]);
+            }
+
+            if ($adminKos->deactivateIfExpired()) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Akun Admin Kos Anda dinonaktifkan otomatis karena masa uji coba / langganan telah berakhir.',
+                ]);
+            }
+
             if ($adminKos->status_akun === 'nonaktif') {
                 return redirect()->route('login')->withErrors([
-                    'email' => 'Akun Admin Kos Anda sedang dinonaktifkan karena masa uji coba 1 bulan telah berakhir dan belum berlangganan.',
+                    'email' => 'Akun Admin Kos Anda sedang dinonaktifkan oleh Super Admin.',
                 ]);
             }
 

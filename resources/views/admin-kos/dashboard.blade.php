@@ -61,7 +61,12 @@
                 <div class="text-[22px] font-bold leading-tight tracking-tight tabular-nums">
                     Rp {{ number_format((float) ($totalPendapatan ?? 0), 0, ',', '.') }}
                 </div>
-                <p class="mt-1 text-[11px] text-slate-400">Total pembayaran sewa disetujui</p>
+                <p class="mt-1 text-[11px] text-slate-400">
+                    Total pembayaran sewa disetujui
+                    @if (($totalNilaiKontrakAktif ?? 0) > 0)
+                        <span class="block text-slate-300 mt-0.5">Nilai kontrak aktif: Rp {{ number_format((float) $totalNilaiKontrakAktif, 0, ',', '.') }}</span>
+                    @endif
+                </p>
             </div>
         </div>
 

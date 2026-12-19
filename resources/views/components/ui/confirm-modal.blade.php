@@ -132,29 +132,50 @@
     });
 
     // Otomatis ubah semua form yang memakai onsubmit="return confirm('...')" menjadi modal berdesain
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('form[onsubmit]').forEach(function (form) {
+    function bindConfirmForms(root) {
+        (root || document).querySelectorAll('form[onsubmit]').forEach(function (form) {
             const raw = form.getAttribute('onsubmit') || '';
             const match = raw.match(/confirm\((['"])([\s\S]*?)\1\)/);
             if (!match) return;
 
-            const message = match[2];
+            form.dataset.kosinConfirmMsg = match[2];
             form.removeAttribute('onsubmit');
-            form.addEventListener('submit', function (e) {
-                if (form.dataset.kosinConfirmed === '1') {
-                    form.dataset.kosinConfirmed = '';
-                    return;
-                }
-                e.preventDefault();
-                pendingForm = form;
-                window.showKosinConfirm(message, function () {
-                    if (pendingForm) {
-                        pendingForm.dataset.kosinConfirmed = '1';
-                        pendingForm.submit();
-                    }
-                });
-            });
         });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        bindConfirmForms(document);
     });
+
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+
+        if (!form.dataset.kosinConfirmMsg && form.hasAttribute('onsubmit')) {
+            const raw = form.getAttribute('onsubmit') || '';
+            const match = raw.match(/confirm\((['"])([\s\S]*?)\1\)/);
+            if (match) {
+                form.dataset.kosinConfirmMsg = match[2];
+                form.removeAttribute('onsubmit');
+            }
+        }
+
+        const message = form.dataset.kosinConfirmMsg;
+        if (!message) return;
+
+        if (form.dataset.kosinConfirmed === '1') {
+            form.dataset.kosinConfirmed = '';
+            return;
+        }
+
+        e.preventDefault();
+        pendingForm = form;
+        window.showKosinConfirm(message, function () {
+            if (pendingForm) {
+                pendingForm.dataset.kosinConfirmed = '1';
+                pendingForm.submit();
+            }
+        });
+    }, true);
 })();
 </script>

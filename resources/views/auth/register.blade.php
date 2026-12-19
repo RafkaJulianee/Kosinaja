@@ -43,7 +43,7 @@
             <div class="space-y-2.5 pt-1 text-[13px] text-slate-200/95">
                 <div class="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xs">
                     <p class="font-bold text-white">Pemilik / Admin Kos — Uji Coba Gratis 1 Bulan</p>
-                    <p class="mt-0.5 text-xs text-slate-300">Langsung aktif dan masuk dashboard tanpa menunggu konfirmasi Super Admin.</p>
+                    <p class="mt-0.5 text-xs text-slate-300">Akun aktif setelah dikonfirmasi Super Admin dan langsung mendapat Uji Coba Gratis 1 Bulan.</p>
                 </div>
                 <div class="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xs">
                     <p class="font-bold text-white">Penghuni Kos — Pengajuan Kamar Terintegrasi</p>
@@ -157,8 +157,8 @@
                 <input type="hidden" name="role" id="roleInput" value="{{ $activeRole }}">
 
                 <!-- Info Banner Role: Admin Kos -->
-                <div id="banner-admin_kos" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-800 leading-relaxed">
-                    <strong>Uji Coba Gratis 1 Bulan:</strong> Setelah mengisi data, akun Admin Kos Anda <strong>langsung aktif &amp; masuk</strong> tanpa perlu menunggu konfirmasi Super Admin.
+                <div id="banner-admin_kos" class="hidden rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-800 leading-relaxed">
+                    <strong>Konfirmasi Super Admin (Uji Coba 1 Bulan):</strong> Setelah mendaftar, akun Admin Kos Anda perlu <strong>dikonfirmasi terlebih dahulu oleh Super Admin</strong> sebelum dapat masuk ke dashboard.
                 </div>
 
                 <!-- Info Banner Role: Penghuni -->
@@ -305,32 +305,6 @@
                         </div>
 
                         <div>
-                            <label for="pekerjaanInput" class="mb-1 block text-xs font-semibold text-navy-900">
-                                Pekerjaan / Status
-                            </label>
-                            <input id="pekerjaanInput"
-                                   name="pekerjaan"
-                                   type="text"
-                                   value="{{ old('pekerjaan') }}"
-                                   placeholder="Mahasiswa / Karyawan"
-                                   class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-[13px] font-medium text-navy-900 focus:border-navy-900 focus:bg-white focus:outline-none">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <label for="instansiInput" class="mb-1 block text-xs font-semibold text-navy-900">
-                                Kampus / Instansi (Opsional)
-                            </label>
-                            <input id="instansiInput"
-                                   name="instansi"
-                                   type="text"
-                                   value="{{ old('instansi') }}"
-                                   placeholder="Nama kampus atau kantor"
-                                   class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-[13px] font-medium text-navy-900 focus:border-navy-900 focus:bg-white focus:outline-none">
-                        </div>
-
-                        <div>
                             <label for="fotoKtpInput" class="mb-1 block text-xs font-semibold text-navy-900">
                                 Foto KTP (Opsional)
                             </label>
@@ -435,7 +409,7 @@
         const submitText = document.getElementById('submitRegisterText');
         if (submitText) {
             submitText.textContent = isAdmin
-                ? 'Daftar & Mulai Uji Coba Gratis 1 Bulan'
+                ? 'Daftar & Kirim Konfirmasi ke Super Admin'
                 : 'Daftar & Kirim Konfirmasi ke Admin Kos';
         }
 
