@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\AdminKos;
 use App\Models\AdminSuper;
-use App\Models\Notifikasi;
 use Illuminate\Console\Command;
 
 class ExpireAdminKosTrials extends Command

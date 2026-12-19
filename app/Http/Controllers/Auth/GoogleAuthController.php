@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 use Throwable;
 
 class GoogleAuthController extends Controller
@@ -25,7 +26,7 @@ class GoogleAuthController extends Controller
             'kamar_id' => $request->query('kamar'),
         ]);
 
-        /** @var \Laravel\Socialite\Two\AbstractProvider $provider */
+        /** @var AbstractProvider $provider */
         $provider = Socialite::driver('google');
 
         return $provider->redirect();
@@ -40,7 +41,7 @@ class GoogleAuthController extends Controller
             ]);
         }
 
-        /** @var \Laravel\Socialite\Two\AbstractProvider $provider */
+        /** @var AbstractProvider $provider */
         $provider = Socialite::driver('google');
 
         try {
