@@ -215,13 +215,17 @@
                                 <span id="kamarRentLabel">Harga Sewa Kamar (1 Bulan)</span>
                                 <span id="kamarRentAmount" class="font-semibold text-slate-900">Rp {{ number_format($hargaKamar, 0, ',', '.') }}</span>
                             </div>
+                            @php
+                                $biayaLayananKamar = (int) ($kamar?->kos?->biaya_layanan ?? 25000);
+                                $depositKamarVal = (int) ($kamar?->kos?->deposit_kamar ?? 250000);
+                            @endphp
                             <div class="flex items-center justify-between text-slate-600">
                                 <span>Biaya Layanan &amp; Pemeliharaan</span>
-                                <span class="font-semibold text-slate-900">Rp 25.000</span>
+                                <span class="font-semibold text-slate-900">Rp {{ number_format($biayaLayananKamar, 0, ',', '.') }}</span>
                             </div>
                             <div class="flex items-center justify-between text-slate-600">
                                 <span>Deposit Kamar <span class="font-semibold text-emerald-600">(Refundable)</span></span>
-                                <span class="font-semibold text-slate-900">Rp 250.000</span>
+                                <span class="font-semibold text-slate-900">Rp {{ number_format($depositKamarVal, 0, ',', '.') }}</span>
                             </div>
                         </div>
 
@@ -283,9 +287,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const formatRp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 
+    const biayaLayananKamar = {{ (int) ($kamar?->kos?->biaya_layanan ?? 25000) }};
+    const depositKamarVal = {{ (int) ($kamar?->kos?->deposit_kamar ?? 250000) }};
+
     function updateSummary() {
         const subtotal = basePrice * months * (1 - discount);
-        const total = basePrice > 0 ? subtotal + 25000 + 250000 : 0;
+        const total = basePrice > 0 ? subtotal + biayaLayananKamar + depositKamarVal : 0;
         document.getElementById('kamarRentLabel').textContent = `Harga Sewa Kamar (${months} Bulan)`;
         document.getElementById('kamarRentAmount').textContent = formatRp(subtotal);
         document.getElementById('kamarTotalAmount').textContent = formatRp(total);

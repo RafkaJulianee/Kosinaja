@@ -9,9 +9,20 @@
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">DASHBOARD &rsaquo; TAGIHAN SEWA</p>
             <h1 class="text-[21px] font-extrabold text-slate-900 tracking-tight">Tagihan &amp; Verifikasi</h1>
         </div>
-        <a href="{{ route('admin.tagihan.create') }}" class="px-4 py-2 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-xs font-bold transition">
-            + Buat Tagihan Baru
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.laporan-keuangan.index') }}" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+                Laporan Keuangan
+            </a>
+            <form method="POST" action="{{ route('admin.tagihan.generate-bulanan') }}" onsubmit="return confirm('Buat tagihan bulan ini secara otomatis untuk semua kontrak aktif yang belum ditagih?')">
+                @csrf
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
+                    Generate Tagihan Bulan Ini
+                </button>
+            </form>
+            <a href="{{ route('admin.tagihan.create') }}" class="px-4 py-2 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-xs font-bold transition">
+                + Buat Tagihan Baru
+            </a>
+        </div>
     </div>
 
     @if (session('success'))
@@ -57,13 +68,38 @@
                             </td>
                             <td class="py-3.5 pl-4 text-right whitespace-nowrap">
                                 @if ($t->status !== 'lunas')
-                                    <form method="POST" action="{{ route('admin.tagihan.lunas', $t->id_tagihan) }}" class="inline" onsubmit="return confirm('Tandai tagihan ini lunas dan masukkan nominalnya ke pemasukan Dashboard?')">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
-                                            Tandai Lunas
-                                        </button>
-                                    </form>
+                                    @php
+                                        $penghuniWa = $t->kontrakSewa?->booking?->penghuni;
+                                        $kamarWa = $t->kontrakSewa?->booking?->kamar;
+                                        $rawPhone = preg_replace('/\D+/', '', (string) ($penghuniWa?->no_hp ?? ''));
+                                        if (str_starts_with($rawPhone, '0')) {
+                                            $rawPhone = '62' . substr($rawPhone, 1);
+                                        }
+                                        $jtLabel = $t->tanggal_jatuh_tempo ? \Carbon\Carbon::parse($t->tanggal_jatuh_tempo)->translatedFormat('d M Y') : '-';
+                                        $waText = "Halo Kak " . ($penghuniWa?->nama ?? 'Penghuni')
+                                            . ", pengingat tagihan sewa " . ($kamarWa?->kos?->nama_kos ?? 'Kos')
+                                            . " (" . ($kamarWa?->nama_kamar ?? '-') . ") sebesar Rp "
+                                            . number_format((float) $t->jumlah_tagihan, 0, ',', '.')
+                                            . ", jatuh tempo " . $jtLabel
+                                            . ". Silakan lakukan pembayaran dan unggah bukti bayar di portal KosinAja. Terima kasih.";
+                                    @endphp
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        @if ($rawPhone !== '')
+                                            <a href="https://wa.me/{{ $rawPhone }}?text={{ urlencode($waText) }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               class="px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+                                                Kirim WA
+                                            </a>
+                                        @endif
+                                        <form method="POST" action="{{ route('admin.tagihan.lunas', $t->id_tagihan) }}" class="inline" onsubmit="return confirm('Tandai tagihan ini lunas dan masukkan nominalnya ke pemasukan Dashboard?')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                                                Tandai Lunas
+                                            </button>
+                                        </form>
+                                    </div>
                                 @else
                                     <span class="text-xs font-semibold text-emerald-600">Sudah Lunas</span>
                                 @endif

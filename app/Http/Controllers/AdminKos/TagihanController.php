@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TagihanController extends Controller
 {
@@ -81,6 +82,153 @@ class TagihanController extends Controller
 
         return redirect()->route('admin.tagihan.index')
             ->with('success', 'Tagihan sewa berhasil dibuat.');
+    }
+
+    /** Generate tagihan bulan ini untuk semua kontrak aktif yang belum ditagih bulan ini. */
+    public function generateBulanan(): RedirectResponse
+    {
+        $adminKosId = Auth::guard('admin_kos')->id();
+        $now = now();
+
+        $kontrakAktif = KontrakSewa::with(['booking.penghuni', 'booking.kamar.kos'])
+            ->whereHas('booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $adminKosId))
+            ->where('status', 'aktif')
+            ->get();
+
+        if ($kontrakAktif->isEmpty()) {
+            return redirect()->route('admin.tagihan.index')
+                ->with('success', 'Belum ada kontrak sewa aktif untuk dibuatkan tagihan bulan ini.');
+        }
+
+        $created = 0;
+        $skipped = 0;
+
+        DB::transaction(function () use ($kontrakAktif, $adminKosId, $now, &$created, &$skipped) {
+            foreach ($kontrakAktif as $kontrak) {
+                $alreadyExists = Tagihan::where('id_kontrak', $kontrak->id_kontrak)
+                    ->whereYear('tanggal_tagihan', $now->year)
+                    ->whereMonth('tanggal_tagihan', $now->month)
+                    ->exists();
+
+                if ($alreadyExists) {
+                    $skipped++;
+                    continue;
+                }
+
+                $nominal = (float) ($kontrak->booking?->kamar?->harga ?? $kontrak->total_harga ?? 0);
+                $jatuhTempo = $now->copy()->addDays(7)->toDateString();
+
+                Tagihan::create([
+                    'id_kontrak' => $kontrak->id_kontrak,
+                    'tanggal_tagihan' => $now->toDateString(),
+                    'tanggal_jatuh_tempo' => $jatuhTempo,
+                    'jumlah_tagihan' => $nominal,
+                    'status' => 'belum_bayar',
+                ]);
+
+                if ($kontrak->booking?->id_penghuni) {
+                    Notifikasi::create([
+                        'id_admin_kos' => $adminKosId,
+                        'id_penghuni' => $kontrak->booking->id_penghuni,
+                        'judul' => 'Tagihan Sewa '.$now->translatedFormat('F Y'),
+                        'pesan' => 'Tagihan sewa bulan '.$now->translatedFormat('F Y').' sebesar Rp '.number_format($nominal, 0, ',', '.')." jatuh tempo pada {$jatuhTempo}.",
+                        'tanggal' => $now,
+                        'status' => 'belum_dibaca',
+                    ]);
+                }
+
+                $created++;
+            }
+        });
+
+        $msg = $created > 0
+            ? "Berhasil membuat {$created} tagihan baru untuk bulan ".$now->translatedFormat('F Y').($skipped > 0 ? " ({$skipped} kontrak sudah memiliki tagihan bulan ini)." : '.')
+            : 'Semua kontrak aktif sudah memiliki tagihan untuk bulan '.$now->translatedFormat('F Y').'.';
+
+        return redirect()->route('admin.tagihan.index')->with('success', $msg);
+    }
+
+    /** Tampilkan halaman Laporan Keuangan Admin Kos. */
+    public function laporanKeuangan(Request $request): View
+    {
+        $adminKosId = Auth::guard('admin_kos')->id();
+        $bulan = $request->input('bulan', (string) now()->month);
+        $tahun = (int) $request->input('tahun', now()->year);
+
+        $paymentsQuery = PembayaranSewa::with(['tagihan.kontrakSewa.booking.penghuni', 'tagihan.kontrakSewa.booking.kamar.kos'])
+            ->whereHas('tagihan.kontrakSewa.booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $adminKosId))
+            ->where('status', 'disetujui')
+            ->whereYear('tanggal_pembayaran', $tahun);
+
+        $unpaidQuery = Tagihan::whereHas('kontrakSewa.booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $adminKosId))
+            ->whereIn('status', ['belum_bayar', 'menunggu_verifikasi', 'terlambat'])
+            ->whereYear('tanggal_tagihan', $tahun);
+
+        if ($bulan !== 'semua' && is_numeric($bulan)) {
+            $paymentsQuery->whereMonth('tanggal_pembayaran', (int) $bulan);
+            $unpaidQuery->whereMonth('tanggal_tagihan', (int) $bulan);
+        }
+
+        $transaksiList = $paymentsQuery->latest('tanggal_pembayaran')->get();
+        $totalPemasukan = (float) $transaksiList->sum('jumlah_bayar');
+        $jumlahTransaksi = $transaksiList->count();
+        $totalBelumLunas = (float) $unpaidQuery->sum('jumlah_tagihan');
+        $jumlahBelumLunas = $unpaidQuery->count();
+
+        return view('admin-kos.laporan-keuangan', compact(
+            'transaksiList',
+            'totalPemasukan',
+            'jumlahTransaksi',
+            'totalBelumLunas',
+            'jumlahBelumLunas',
+            'bulan',
+            'tahun'
+        ));
+    }
+
+    /** Export Laporan Keuangan ke format CSV (siap buka di Microsoft Excel). */
+    public function exportLaporanKeuangan(Request $request): StreamedResponse
+    {
+        $adminKosId = Auth::guard('admin_kos')->id();
+        $bulan = $request->input('bulan', (string) now()->month);
+        $tahun = (int) $request->input('tahun', now()->year);
+
+        $query = PembayaranSewa::with(['tagihan.kontrakSewa.booking.penghuni', 'tagihan.kontrakSewa.booking.kamar.kos'])
+            ->whereHas('tagihan.kontrakSewa.booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $adminKosId))
+            ->where('status', 'disetujui')
+            ->whereYear('tanggal_pembayaran', $tahun);
+
+        if ($bulan !== 'semua' && is_numeric($bulan)) {
+            $query->whereMonth('tanggal_pembayaran', (int) $bulan);
+        }
+
+        $rows = $query->latest('tanggal_pembayaran')->get();
+        $labelPeriode = $bulan === 'semua' ? "Tahun-{$tahun}" : sprintf('%02d-%d', (int) $bulan, $tahun);
+        $filename = "laporan-keuangan-kosinaja-{$labelPeriode}.csv";
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            // BOM UTF-8 agar karakter dan pemisah rapi di Excel
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['ID Pembayaran', 'Tanggal Bayar', 'Nama Penghuni', 'Properti Kos', 'Kamar', 'Nominal (Rp)', 'Status']);
+
+            foreach ($rows as $p) {
+                $booking = $p->tagihan?->kontrakSewa?->booking;
+                fputcsv($out, [
+                    '#PAY-'.str_pad((string) $p->id_pembayaran, 4, '0', STR_PAD_LEFT),
+                    $p->tanggal_pembayaran ? $p->tanggal_pembayaran->format('Y-m-d H:i') : '-',
+                    $booking?->penghuni?->nama ?? '-',
+                    $booking?->kamar?->kos?->nama_kos ?? '-',
+                    $booking?->kamar?->nama_kamar ?? '-',
+                    (int) $p->jumlah_bayar,
+                    'Disetujui / Lunas',
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     /** Tandai tagihan sebagai lunas dan catat pemasukan ke dashboard. */

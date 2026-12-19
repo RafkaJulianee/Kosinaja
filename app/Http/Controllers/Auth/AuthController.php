@@ -243,7 +243,9 @@ class AuthController extends Controller
         $diskonPersen = $durasiMatch ? (int) $durasiMatch->diskon_persen : ($durasiBulan === 12 ? 10 : ($durasiBulan === 6 ? 5 : 0));
         $hargaPokok = (float) $kamar->harga * $durasiBulan;
         $potongan = $hargaPokok * ($diskonPersen / 100);
-        $totalTagihan = ($hargaPokok - $potongan) + 25000 + 250000;
+        $biayaLayanan = (float) ($kamar->kos->biaya_layanan ?? 25000);
+        $depositKamar = (float) ($kamar->kos->deposit_kamar ?? 250000);
+        $totalTagihan = ($hargaPokok - $potongan) + $biayaLayanan + $depositKamar;
 
         $ktpPath = $request->hasFile('foto_ktp')
             ? $request->file('foto_ktp')->store('ktp', 'public')

@@ -336,13 +336,17 @@
                             <span>Diskon Sewa:</span>
                             <span id="summaryDiscount" class="font-bold text-emerald-400">- Rp 435.000</span>
                         </div>
+                        @php
+                            $biayaLayananBooking = (int) ($kosBooking?->biaya_layanan ?? 25000);
+                            $depositKamarBooking = (int) ($kosBooking?->deposit_kamar ?? 250000);
+                        @endphp
                         <div class="flex items-center justify-between text-slate-300">
                             <span>Biaya Layanan Platform:</span>
-                            <span class="font-bold text-white">Rp 25.000</span>
+                            <span class="font-bold text-white">Rp {{ number_format($biayaLayananBooking, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex items-center justify-between text-slate-300">
                             <span>Deposit Jaminan <span class="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-emerald-300">Refundable</span>:</span>
-                            <span class="font-bold text-white">Rp 250.000</span>
+                            <span class="font-bold text-white">Rp {{ number_format($depositKamarBooking, 0, ',', '.') }}</span>
                         </div>
                     </div>
 
@@ -390,10 +394,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const formatRp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 
+    const biayaLayananBooking = {{ (int) ($kosBooking?->biaya_layanan ?? 25000) }};
+    const depositKamarBooking = {{ (int) ($kosBooking?->deposit_kamar ?? 250000) }};
+
     function updateSummary() {
         const baseTotal = baseMonthly * months;
         const discount = baseTotal * discountRate;
-        const total = baseTotal - discount + 25000 + 250000;
+        const total = baseTotal - discount + biayaLayananBooking + depositKamarBooking;
 
         const durInput = document.getElementById('durasiBulanInput');
         if (durInput) durInput.value = months;

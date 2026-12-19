@@ -41,6 +41,8 @@ class ProfilController extends Controller
                 'latitude' => ['nullable', 'numeric', 'between:-90,90'],
                 'longitude' => ['nullable', 'numeric', 'between:-180,180'],
                 'link_maps' => ['nullable', 'string', 'max:1000'],
+                'biaya_layanan' => ['nullable', 'numeric', 'min:0'],
+                'deposit_kamar' => ['nullable', 'numeric', 'min:0'],
                 'gambar' => ['nullable', 'image', 'max:2048'],
                 'remove_gambar' => ['nullable'],
                 'fasilitas' => ['nullable', 'array'],
@@ -89,6 +91,12 @@ class ProfilController extends Controller
                         'link_maps' => isset($validated['link_maps']) && trim($validated['link_maps']) !== ''
                             ? trim($validated['link_maps'])
                             : null,
+                        'biaya_layanan' => isset($validated['biaya_layanan']) && $validated['biaya_layanan'] !== ''
+                            ? (int) $validated['biaya_layanan']
+                            : 0,
+                        'deposit_kamar' => isset($validated['deposit_kamar']) && $validated['deposit_kamar'] !== ''
+                            ? (int) $validated['deposit_kamar']
+                            : 0,
                     ]
                 );
 

@@ -394,6 +394,10 @@
                             </div>
                         </div>
 
+                        @php
+                            $biayaLayananKos = (int) ($kos?->biaya_layanan ?? 25000);
+                            $depositKamarKos = (int) ($kos?->deposit_kamar ?? 250000);
+                        @endphp
                         <div class="space-y-2 border-t border-slate-100 pt-3.5 text-xs">
                             <div class="flex items-center justify-between text-slate-600">
                                 <span id="rentLabel">Harga Sewa Kamar (1 Bulan)</span>
@@ -401,11 +405,11 @@
                             </div>
                             <div class="flex items-center justify-between text-slate-600">
                                 <span>Biaya Layanan &amp; Pemeliharaan</span>
-                                <span class="font-semibold text-slate-900">Rp 25.000</span>
+                                <span class="font-semibold text-slate-900">Rp {{ number_format($biayaLayananKos, 0, ',', '.') }}</span>
                             </div>
                             <div class="flex items-center justify-between text-slate-600">
                                 <span>Deposit Kamar <span class="font-semibold text-emerald-600">(Refundable)</span></span>
-                                <span class="font-semibold text-slate-900">Rp 250.000</span>
+                                <span class="font-semibold text-slate-900">Rp {{ number_format($depositKamarKos, 0, ',', '.') }}</span>
                             </div>
                         </div>
 
@@ -679,10 +683,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const formatRp = (num) => 'Rp ' + Math.round(num).toLocaleString('id-ID');
 
+    const biayaLayananKos = {{ (int) ($kos?->biaya_layanan ?? 25000) }};
+    const depositKamarKos = {{ (int) ($kos?->deposit_kamar ?? 250000) }};
+
     function recalculate() {
         const basePrice = Number(roomSelect.value || 0);
         const subtotal = basePrice * selectedMonths * (1 - selectedDiscount);
-        const total = basePrice > 0 ? subtotal + 25000 + 250000 : 0;
+        const total = basePrice > 0 ? subtotal + biayaLayananKos + depositKamarKos : 0;
         rentLabel.textContent = `Harga Sewa Kamar (${selectedMonths} Bulan)`;
         rentAmount.textContent = formatRp(subtotal);
         totalAmount.textContent = formatRp(total);
