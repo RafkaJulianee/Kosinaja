@@ -3,14 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\AdminKos;
-use App\Models\AdminSuper;
 use App\Models\Booking;
 use App\Models\Kamar;
 use App\Models\Kos;
-use App\Models\Langganan;
 use App\Models\Notifikasi;
 use App\Models\PaketLangganan;
-use App\Models\PembayaranLangganan;
 use App\Models\Penghuni;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -184,71 +181,5 @@ class LandingController extends Controller
         });
 
         return back()->with('success', 'Pengajuan sewa kamar berhasil dikirim! Akun portal penghuni Anda sudah dibuat dan sedang menunggu persetujuan Admin Kos.');
-    }
-
-    /** Tampilkan halaman pendaftaran mitra pemilik kos. */
-    public function showRegistrasiMitra(): View
-    {
-        $paketList = PaketLangganan::orderBy('harga')->get();
-
-        return view('public.registrasi-mitra', compact('paketList'));
-    }
-
-    /** Simpan pendaftaran mitra pemilik kos baru. */
-    public function storeRegistrasiMitra(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:100', 'unique:tb_admin_kos,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'no_hp' => ['required', 'string', 'max:20'],
-            'id_paket' => ['required', 'exists:tb_paket_langganan,id_paket'],
-            'bukti_pembayaran' => ['nullable', 'image', 'max:2048'],
-        ]);
-
-        $paket = PaketLangganan::findOrFail($validated['id_paket']);
-
-        DB::transaction(function () use ($request, $validated, $paket) {
-            $adminKos = AdminKos::create([
-                'nama' => $validated['nama'],
-                'email' => $validated['email'],
-                'password' => $validated['password'],
-                'no_hp' => $validated['no_hp'],
-                'status_akun' => 'pending',
-            ]);
-
-            $langganan = Langganan::create([
-                'id_admin_kos' => $adminKos->id_admin_kos,
-                'id_paket' => $paket->id_paket,
-                'status' => 'pending',
-            ]);
-
-            $buktiPath = null;
-            if ($request->hasFile('bukti_pembayaran')) {
-                $buktiPath = $request->file('bukti_pembayaran')->store('bukti-langganan', 'public');
-            }
-
-            PembayaranLangganan::create([
-                'id_langganan' => $langganan->id_langganan,
-                'tanggal_pembayaran' => now(),
-                'jumlah_bayar' => $paket->harga,
-                'bukti_pembayaran' => $buktiPath,
-                'status' => 'menunggu_verifikasi',
-            ]);
-
-            $adminSuper = AdminSuper::first();
-            if ($adminSuper) {
-                Notifikasi::create([
-                    'id_admin_super' => $adminSuper->id_admin_super,
-                    'judul' => 'Registrasi Mitra Baru',
-                    'pesan' => "Admin Kos {$adminKos->nama} mendaftar paket {$paket->nama_paket} dan menunggu verifikasi pembayaran.",
-                    'tanggal' => now(),
-                    'status' => 'belum_dibaca',
-                ]);
-            }
-        });
-
-        return redirect()->route('login')
-            ->with('success', 'Registrasi mitra berhasil. Pembayaran langganan Anda sedang menunggu verifikasi Admin Super.');
     }
 }

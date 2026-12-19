@@ -80,44 +80,6 @@ class AdminKosController extends Controller
         ));
     }
 
-    /** Validasi dan simpan data baru ke database. */
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:100', 'unique:tb_admin_kos,email'],
-            'password' => ['required', 'string', 'min:8'],
-            'no_hp' => ['nullable', 'string', 'max:20'],
-            'status_akun' => ['required', 'in:pending,aktif,nonaktif'],
-        ]);
-
-        AdminKos::create($validated);
-
-        return redirect()->route('admin-super.admin-kos.index')
-            ->with('success', 'Data Admin Kos berhasil ditambahkan.');
-    }
-
-    /** Validasi dan perbarui data di database. */
-    public function update(Request $request, AdminKos $adminKos): RedirectResponse
-    {
-        $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:100', "unique:tb_admin_kos,email,{$adminKos->id_admin_kos},id_admin_kos"],
-            'no_hp' => ['nullable', 'string', 'max:20'],
-            'status_akun' => ['required', 'in:pending,aktif,nonaktif'],
-            'password' => ['nullable', 'string', 'min:8'],
-        ]);
-
-        if (empty($validated['password'])) {
-            unset($validated['password']);
-        }
-
-        $adminKos->update($validated);
-
-        return redirect()->route('admin-super.admin-kos.show', $adminKos)
-            ->with('success', 'Data Admin Kos berhasil diperbarui.');
-    }
-
     /** Perbarui status data yang dipilih. */
     public function updateStatus(Request $request, AdminKos $adminKos): RedirectResponse
     {

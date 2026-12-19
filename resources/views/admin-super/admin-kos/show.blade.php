@@ -342,42 +342,6 @@
         }
     }
 
-    function saveAccountStatus() {
-        const select = document.getElementById('status-akun-select');
-        const badge = document.getElementById('modal-status-badge');
-        const badgeText = document.getElementById('modal-status-badge-text');
-        if (!select || !badge || !badgeText) return;
-
-        const val = select.value;
-        badgeText.textContent = `Status Akun: ${val}`;
-        badge.classList.remove(
-            'bg-emerald-50', 'border-emerald-200/80', 'text-emerald-700',
-            'bg-amber-50', 'border-amber-200/80', 'text-amber-700',
-            'bg-rose-50', 'border-rose-200/80', 'text-rose-600'
-        );
-
-        if (val === 'Aktif') {
-            badge.classList.add('bg-emerald-50', 'border-emerald-200/80', 'text-emerald-700');
-        } else if (val === 'Menunggu Aktivasi') {
-            badge.classList.add('bg-amber-50', 'border-amber-200/80', 'text-amber-700');
-        } else {
-            badge.classList.add('bg-rose-50', 'border-rose-200/80', 'text-rose-600');
-        }
-
-        const toast = document.getElementById('toast-notice');
-        const msg = document.getElementById('toast-message');
-        if (toast && msg) {
-            msg.textContent = `Status akun berhasil disimpan sebagai "${val}".`;
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 2600);
-        }
-    }
-
     document.addEventListener('DOMContentLoaded', function () {
         const statusForm = document.getElementById('statusAkunForm');
         const statusSelect = document.getElementById('status-akun-select');
