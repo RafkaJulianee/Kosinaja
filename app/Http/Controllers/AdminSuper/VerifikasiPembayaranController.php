@@ -35,6 +35,86 @@ class VerifikasiPembayaranController extends Controller
         return view('admin-super.verifikasi-pembayaran.show', compact('pembayaran'));
     }
 
+    /** Setujui pembayaran langganan dan aktifkan paket Admin Kos. */
+    public function setujui(PembayaranLangganan $pembayaran): RedirectResponse
+    {
+        $adminSuper = Auth::guard('admin_super')->user();
+
+        DB::transaction(function () use ($pembayaran, $adminSuper) {
+            $pembayaran->update([
+                'status' => 'disetujui',
+                'id_admin_super' => $adminSuper->id_admin_super,
+            ]);
+
+            $langganan = $pembayaran->langganan()->with(['paket', 'adminKos'])->first();
+            if (! $langganan) {
+                return;
+            }
+
+            $durasiHari = max(1, (int) ($langganan->paket?->durasi ?? 30));
+            $langganan->update([
+                'tanggal_mulai' => now()->toDateString(),
+                'tanggal_berakhir' => now()->addDays($durasiHari)->toDateString(),
+                'status' => 'aktif',
+            ]);
+
+            if ($langganan->adminKos) {
+                $langganan->adminKos->update([
+                    'status_akun' => 'aktif',
+                ]);
+            }
+
+            Notifikasi::create([
+                'id_admin_super' => $adminSuper->id_admin_super,
+                'id_admin_kos' => $langganan->id_admin_kos,
+                'judul' => 'Pembayaran Langganan Disetujui',
+                'pesan' => 'Pembayaran langganan paket '.($langganan->paket?->nama_paket ?? '').' Anda telah disetujui. Akun dan langganan Anda kini aktif.',
+                'tanggal' => now(),
+                'status' => 'belum_dibaca',
+            ]);
+        });
+
+        return redirect()->route('admin-super.verifikasi-pembayaran.index')
+            ->with('success', 'Pembayaran langganan disetujui dan paket Admin Kos telah diaktifkan.');
+    }
+
+    /** Tolak pembayaran langganan dan kirim notifikasi ke Admin Kos. */
+    public function tolak(Request $request, PembayaranLangganan $pembayaran): RedirectResponse
+    {
+        $validated = $request->validate([
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $adminSuper = Auth::guard('admin_super')->user();
+
+        DB::transaction(function () use ($validated, $pembayaran, $adminSuper) {
+            $pembayaran->update([
+                'status' => 'ditolak',
+                'id_admin_super' => $adminSuper->id_admin_super,
+            ]);
+
+            $langganan = $pembayaran->langganan()->with(['paket', 'adminKos'])->first();
+            if (! $langganan) {
+                return;
+            }
+
+            $langganan->update(['status' => 'ditolak']);
+            $catatan = $validated['catatan'] ?? 'Silakan periksa kembali bukti pembayaran Anda.';
+
+            Notifikasi::create([
+                'id_admin_super' => $adminSuper->id_admin_super,
+                'id_admin_kos' => $langganan->id_admin_kos,
+                'judul' => 'Pembayaran Langganan Ditolak',
+                'pesan' => 'Pembayaran langganan paket '.($langganan->paket?->nama_paket ?? '')." ditolak. {$catatan}",
+                'tanggal' => now(),
+                'status' => 'belum_dibaca',
+            ]);
+        });
+
+        return redirect()->route('admin-super.verifikasi-pembayaran.index')
+            ->with('success', 'Pembayaran langganan telah ditolak.');
+    }
+
     /** Jalankan proses verifikasi. */
     public function verifikasi(Request $request, PembayaranLangganan $pembayaran): RedirectResponse
     {
@@ -43,49 +123,8 @@ class VerifikasiPembayaranController extends Controller
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $adminSuper = Auth::guard('admin_super')->user();
-
-        DB::transaction(function () use ($validated, $pembayaran, $adminSuper) {
-            $pembayaran->update([
-                'status' => $validated['status'],
-                'id_admin_super' => $adminSuper->id_admin_super,
-            ]);
-
-            $langganan = $pembayaran->langganan()->with(['paket', 'adminKos'])->first();
-
-            if ($validated['status'] === 'disetujui') {
-                $durasiHari = $langganan->paket->durasi;
-                $langganan->update([
-                    'tanggal_mulai' => now()->toDateString(),
-                    'tanggal_berakhir' => now()->addDays($durasiHari)->toDateString(),
-                    'status' => 'aktif',
-                ]);
-
-                $langganan->adminKos->update([
-                    'status_akun' => 'aktif',
-                ]);
-
-                $pesan = "Pembayaran langganan paket {$langganan->paket->nama_paket} Anda telah disetujui. Akun dan langganan Anda kini aktif.";
-            } else {
-                $langganan->update([
-                    'status' => 'ditolak',
-                ]);
-
-                $catatan = $validated['catatan'] ?? 'Silakan periksa kembali bukti pembayaran Anda.';
-                $pesan = "Pembayaran langganan paket {$langganan->paket->nama_paket} ditolak. {$catatan}";
-            }
-
-            Notifikasi::create([
-                'id_admin_super' => $adminSuper->id_admin_super,
-                'id_admin_kos' => $langganan->id_admin_kos,
-                'judul' => 'Hasil Verifikasi Pembayaran Langganan',
-                'pesan' => $pesan,
-                'tanggal' => now(),
-                'status' => 'belum_dibaca',
-            ]);
-        });
-
-        return redirect()->route('admin-super.verifikasi-pembayaran.index')
-            ->with('success', 'Status pembayaran langganan berhasil diverifikasi.');
+        return $validated['status'] === 'disetujui'
+            ? $this->setujui($pembayaran)
+            : $this->tolak($request, $pembayaran);
     }
 }

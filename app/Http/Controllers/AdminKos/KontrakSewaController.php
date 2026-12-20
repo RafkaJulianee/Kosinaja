@@ -64,7 +64,7 @@ class KontrakSewaController extends Controller
             $kontrak->booking->kamar->update(['status' => 'tersedia']);
         }
 
-        return redirect()->route('admin-kos.kontrak.show', $kontrak)
+        return redirect()->route('admin.kontrak.show', $kontrak)
             ->with('success', 'Kontrak sewa berhasil diperbarui.');
     }
 

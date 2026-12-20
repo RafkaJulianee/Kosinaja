@@ -157,12 +157,17 @@
         </header>
 
         <main class="content">
+            @php
+                $notifItems = $notifikasiList ?? collect();
+                $unreadCount = $notifItems->where('status', 'belum_dibaca')->count();
+                $readCount = $notifItems->where('status', '!=', 'belum_dibaca')->count();
+            @endphp
             <section class="card-surface">
                 <div class="notif-toolbar">
                     <div class="filter-tabs">
-                        <button type="button" class="tab-btn active" onclick="setNotifTab('all', this)">Semua Notifikasi (<span id="countAll">4</span>)</button>
-                        <button type="button" class="tab-btn" onclick="setNotifTab('unread', this)">Belum Dibaca (<span id="countUnread">2</span>)</button>
-                        <button type="button" class="tab-btn" onclick="setNotifTab('read', this)">Sudah Dibaca (<span id="countRead">2</span>)</button>
+                        <button type="button" class="tab-btn active" onclick="setNotifTab('all', this)">Semua Notifikasi (<span id="countAll">{{ $notifItems->count() }}</span>)</button>
+                        <button type="button" class="tab-btn" onclick="setNotifTab('unread', this)">Belum Dibaca (<span id="countUnread">{{ $unreadCount }}</span>)</button>
+                        <button type="button" class="tab-btn" onclick="setNotifTab('read', this)">Sudah Dibaca (<span id="countRead">{{ $readCount }}</span>)</button>
                     </div>
 
                     <div class="search-wrap">
@@ -175,94 +180,44 @@
                 </div>
 
                 <div class="notif-list">
-                    <article class="notif-item unread" data-read="false" data-search="tagihan sewa bulan desember 2026 terbit tgh-2026-085 kamar b-11">
-                        <div class="notif-left">
-                            <span class="notif-icon-box">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M16 12h4"/></svg>
-                            </span>
-                            <div>
-                                <div class="notif-title-row">
-                                    <span class="notif-title">Tagihan Sewa Bulan Desember 2026 Terbit</span>
-                                    <span class="notif-pill pill-unread js-status-pill">Belum Dibaca</span>
-                                </div>
-                                <p class="notif-desc">Tagihan #TGH-2026-085 sebesar Rp 1.200.000 untuk Kamar B-11 jatuh tempo pada 05 Des 2026.</p>
-                                <div class="notif-time">
-                                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
-                                    <span>01 Des 2026 &bull; 07:00 WIB</span>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="{{ route('penghuni.tagihan-sewa') }}" class="notif-action-btn" onclick="markSingleRead(this)">
-                            <span>Bayar Sekarang</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </article>
-
-                    <article class="notif-item unread" data-read="false" data-search="pengajuan booking kamar b-11 disetujui kontrak ktr-2026-021">
-                        <div class="notif-left">
-                            <span class="notif-icon-box">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </span>
-                            <div>
-                                <div class="notif-title-row">
-                                    <span class="notif-title">Pengajuan Booking Kamar B-11 Disetujui</span>
-                                    <span class="notif-pill pill-approved js-status-pill">Hasil Pengajuan</span>
-                                </div>
-                                <p class="notif-desc">Admin Kos Melati Residence telah menyetujui pengajuan sewa Anda. Kontrak #KTR-2026-021 kini aktif.</p>
-                                <div class="notif-time">
-                                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
-                                    <span>30 Nov 2026 &bull; 15:20 WIB</span>
+                    @forelse ($notifItems as $n)
+                        @php
+                            $isUnread = $n->status === 'belum_dibaca';
+                            $searchAttr = strtolower(($n->judul ?? '') . ' ' . ($n->pesan ?? ''));
+                        @endphp
+                        <article class="notif-item {{ $isUnread ? 'unread' : '' }}" data-read="{{ $isUnread ? 'false' : 'true' }}" data-search="{{ $searchAttr }}">
+                            <div class="notif-left">
+                                <span class="notif-icon-box">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                </span>
+                                <div>
+                                    <div class="notif-title-row">
+                                        <span class="notif-title">{{ $n->judul }}</span>
+                                        <span class="notif-pill {{ $isUnread ? 'pill-unread' : 'pill-read' }} js-status-pill">
+                                            {{ $isUnread ? 'Belum Dibaca' : 'Sudah Dibaca' }}
+                                        </span>
+                                    </div>
+                                    <p class="notif-desc">{{ $n->pesan }}</p>
+                                    <div class="notif-time">
+                                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                                        <span>{{ $n->tanggal ? $n->tanggal->translatedFormat('d M Y • H:i') . ' WIB' : '-' }}</span>
+                                    </div>
                                 </div>
                             </div>
+                            @if ($isUnread)
+                                <form method="POST" action="{{ route('penghuni.notifikasi.baca', $n->id_notifikasi) }}">
+                                    @csrf
+                                    <button type="submit" class="notif-action-btn" style="cursor:pointer;">
+                                        <span>Tandai Dibaca</span>
+                                    </button>
+                                </form>
+                            @endif
+                        </article>
+                    @empty
+                        <div class="empty-state" style="display:block;">
+                            Belum ada pemberitahuan untuk akun Anda.
                         </div>
-                        <a href="{{ route('penghuni.kontrak-sewa') }}" class="notif-action-btn" onclick="markSingleRead(this)">
-                            <span>Lihat Kontrak</span>
-                        </a>
-                    </article>
-
-                    <article class="notif-item" data-read="true" data-search="pengaduan adu-2026-011 selesai ditangani lampu kamar mandi redup">
-                        <div class="notif-left">
-                            <span class="notif-icon-box">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
-                            </span>
-                            <div>
-                                <div class="notif-title-row">
-                                    <span class="notif-title">Pengaduan #ADU-2026-011 Telah Selesai Ditangani</span>
-                                    <span class="notif-pill pill-read js-status-pill">Sudah Dibaca</span>
-                                </div>
-                                <p class="notif-desc">Laporan Lampu Kamar Mandi Redup telah selesai diperbaiki oleh pengelola Kos Melati Residence.</p>
-                                <div class="notif-time">
-                                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
-                                    <span>19 Nov 2026 &bull; 11:00 WIB</span>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="{{ route('penghuni.pengaduan') }}" class="notif-action-btn">
-                            <span>Detail Laporan</span>
-                        </a>
-                    </article>
-
-                    <article class="notif-item" data-read="true" data-search="pembayaran qris dana pay-s-2026-019 diverifikasi november 2026 lunas">
-                        <div class="notif-left">
-                            <span class="notif-icon-box">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            </span>
-                            <div>
-                                <div class="notif-title-row">
-                                    <span class="notif-title">Pembayaran QRIS DANA #PAY-S-2026-019 Diverifikasi</span>
-                                    <span class="notif-pill pill-read js-status-pill">Sudah Dibaca</span>
-                                </div>
-                                <p class="notif-desc">Pembayaran sewa bulan November 2026 sebesar Rp 1.200.000 telah disetujui dan berstatus Lunas.</p>
-                                <div class="notif-time">
-                                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
-                                    <span>04 Nov 2026 &bull; 13:05 WIB</span>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="{{ route('penghuni.riwayat-pembayaran') }}" class="notif-action-btn">
-                            <span>Lihat Kwitansi</span>
-                        </a>
-                    </article>
+                    @endforelse
 
                     <div id="emptyNotifState" class="empty-state">
                         Tidak ada pemberitahuan yang sesuai dengan filter atau pencarian.

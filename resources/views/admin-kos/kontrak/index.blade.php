@@ -50,7 +50,9 @@
                     @forelse ($items as $k)
                         <tr class="hover:bg-slate-50/70">
                             <td class="py-3.5 pr-4 font-bold text-slate-900 tabular-nums">
-                                #KTR-{{ str_pad((string) $k->id_kontrak, 4, '0', STR_PAD_LEFT) }}
+                                <a href="{{ route('admin.kontrak.show', $k) }}" class="text-blue-600 hover:underline">
+                                    #KTR-{{ str_pad((string) $k->id_kontrak, 4, '0', STR_PAD_LEFT) }}
+                                </a>
                             </td>
                             <td class="py-3.5 px-4">
                                 <div class="font-bold text-slate-900">{{ $k->booking?->penghuni?->nama ?? '-' }}</div>
