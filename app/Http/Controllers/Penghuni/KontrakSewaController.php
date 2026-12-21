@@ -9,6 +9,7 @@ use Illuminate\View\View;
 
 class KontrakSewaController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $penghuniId = Auth::guard('penghuni')->id();
@@ -18,6 +19,12 @@ class KontrakSewaController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('penghuni.kontrak-sewa', compact('kontrakList'));
+        $kontrakAktif = KontrakSewa::with(['booking.kamar.kos'])
+            ->whereHas('booking', fn ($q) => $q->where('id_penghuni', $penghuniId))
+            ->where('status', 'aktif')
+            ->latest()
+            ->first();
+
+        return view('penghuni.kontrak-sewa', compact('kontrakList', 'kontrakAktif'));
     }
 }

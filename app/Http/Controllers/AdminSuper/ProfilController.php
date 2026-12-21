@@ -11,6 +11,7 @@ use Illuminate\View\View;
 
 class ProfilController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $adminSuper = Auth::guard('admin_super')->user();
@@ -18,6 +19,7 @@ class ProfilController extends Controller
         return view('admin-super.profil', compact('adminSuper'));
     }
 
+    /** Validasi dan perbarui data di database. */
     public function update(Request $request): RedirectResponse
     {
         $adminSuper = Auth::guard('admin_super')->user();

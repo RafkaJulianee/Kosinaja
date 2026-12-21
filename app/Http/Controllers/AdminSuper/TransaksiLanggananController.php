@@ -12,6 +12,7 @@ use Illuminate\View\View;
 
 class TransaksiLanggananController extends Controller
 {
+    /** Tampilkan ringkasan pemasukan dan riwayat transaksi langganan mitra. */
     public function index(Request $request): View
     {
         $selectedPeriode = (string) $request->query('periode', 'all');

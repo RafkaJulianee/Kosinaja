@@ -10,6 +10,7 @@ use Illuminate\View\View;
 
 class NotifikasiController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $penghuniId = Auth::guard('penghuni')->id();
@@ -21,6 +22,7 @@ class NotifikasiController extends Controller
         return view('penghuni.notifikasi', compact('notifikasiList'));
     }
 
+    /** Tandai notifikasi ini sebagai sudah dibaca. */
     public function markAsRead(Notifikasi $notifikasi): RedirectResponse
     {
         abort_if($notifikasi->id_penghuni !== Auth::guard('penghuni')->id(), 403);

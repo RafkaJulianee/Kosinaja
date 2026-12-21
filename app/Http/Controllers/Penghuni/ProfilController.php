@@ -10,6 +10,7 @@ use Illuminate\View\View;
 
 class ProfilController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $penghuni = Auth::guard('penghuni')->user();
@@ -17,6 +18,7 @@ class ProfilController extends Controller
         return view('penghuni.profil', compact('penghuni'));
     }
 
+    /** Validasi dan perbarui data di database. */
     public function update(Request $request): RedirectResponse
     {
         $penghuni = Auth::guard('penghuni')->user();

@@ -18,12 +18,14 @@ class Penghuni extends Authenticatable
     protected $fillable = [
         'nama',
         'email',
+        'google_id',
         'password',
         'no_hp',
         'jenis_kelamin',
         'pekerjaan',
         'instansi',
         'foto_ktp',
+        'avatar',
         'status_akun',
     ];
 

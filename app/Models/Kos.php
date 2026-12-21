@@ -24,6 +24,8 @@ class Kos extends Model
         'latitude',
         'longitude',
         'link_maps',
+        'biaya_layanan',
+        'deposit_kamar',
     ];
 
     public function adminKos(): BelongsTo

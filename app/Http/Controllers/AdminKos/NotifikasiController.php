@@ -12,6 +12,7 @@ use Illuminate\View\View;
 
 class NotifikasiController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -28,6 +29,7 @@ class NotifikasiController extends Controller
         return view('admin-kos.notifikasi', compact('notifikasiList', 'penghuniList'));
     }
 
+    /** Validasi dan simpan data baru ke database. */
     public function store(Request $request): RedirectResponse
     {
         $adminKosId = Auth::guard('admin_kos')->id();
@@ -50,6 +52,7 @@ class NotifikasiController extends Controller
         return back()->with('success', 'Notifikasi berhasil dikirim ke penghuni.');
     }
 
+    /** Tandai notifikasi ini sebagai sudah dibaca. */
     public function markAsRead(Notifikasi $notifikasi): RedirectResponse
     {
         abort_if($notifikasi->id_admin_kos !== Auth::guard('admin_kos')->id(), 403);

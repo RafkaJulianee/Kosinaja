@@ -17,6 +17,11 @@
 
 @section('head_assets')
     <link rel="stylesheet" href="{{ asset('css/penghuni.css') }}">
+    <style>
+        @media (max-width: 1023px) {
+            .main-wrapper { padding-bottom: 92px !important; }
+        }
+    </style>
 @endsection
 
 @section('shell')
@@ -49,6 +54,195 @@
     @yield('overlays')
 
     <x-penghuni.toast />
+
+    @if ($pAuth)
+        <style>
+            .kosin-tour-spotlight {
+                position: fixed;
+                z-index: 9990;
+                border-radius: 12px;
+                box-shadow: 0 0 0 9999px rgba(11, 18, 32, 0.72), 0 0 0 3px #3b82f6;
+                pointer-events: none;
+                transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+                animation: kosinSpotlightPulse 1.6s ease-in-out infinite;
+                display: none;
+            }
+            @keyframes kosinSpotlightPulse {
+                0%, 100% { box-shadow: 0 0 0 9999px rgba(11, 18, 32, 0.72), 0 0 0 3px #3b82f6; }
+                50% { box-shadow: 0 0 0 9999px rgba(11, 18, 32, 0.72), 0 0 0 6px rgba(59, 130, 246, 0.65); }
+            }
+            .kosin-tour-card {
+                position: fixed;
+                z-index: 9995;
+                width: 300px;
+                max-width: calc(100vw - 32px);
+                background: #ffffff;
+                border-radius: 16px;
+                padding: 18px;
+                box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+                border: 1px solid #e2e8f0;
+                font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+                display: none;
+                transition: all 0.25s ease;
+            }
+            .kosin-tour-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+            .kosin-tour-step { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #2563eb; }
+            .kosin-tour-skip { background: none; border: none; font-size: 11px; font-weight: 600; color: #94a3b8; cursor: pointer; }
+            .kosin-tour-title { margin: 0; font-size: 14px; font-weight: 800; color: #0f172a; }
+            .kosin-tour-desc { margin: 6px 0 0; font-size: 12px; line-height: 1.55; color: #475569; }
+            .kosin-tour-foot { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+            .kosin-tour-prev { padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; font-size: 12px; font-weight: 600; color: #475569; cursor: pointer; }
+            .kosin-tour-next { padding: 6px 14px; border-radius: 8px; border: none; background: #0b1220; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; }
+        </style>
+
+        <div id="kosinPenghuniSpotlight" class="kosin-tour-spotlight"></div>
+        <div id="kosinPenghuniTourCard" class="kosin-tour-card" role="dialog" aria-modal="true">
+            <div class="kosin-tour-head">
+                <span id="kosinPenghuniStep" class="kosin-tour-step">Langkah 1 / 7</span>
+                <button type="button" onclick="endPenghuniTour()" class="kosin-tour-skip">Lewati</button>
+            </div>
+            <h4 id="kosinPenghuniTitle" class="kosin-tour-title"></h4>
+            <p id="kosinPenghuniDesc" class="kosin-tour-desc"></p>
+            <div class="kosin-tour-foot">
+                <button type="button" id="kosinPenghuniPrev" onclick="stepPenghuniTour(-1)" class="kosin-tour-prev">Kembali</button>
+                <button type="button" id="kosinPenghuniNext" onclick="stepPenghuniTour(1)" class="kosin-tour-next">Lanjut</button>
+            </div>
+        </div>
+
+        <script>
+        (function () {
+            const storageKey = 'kosin_penghuni_tour_done_{{ $pAuth->id_penghuni }}';
+            const steps = [
+                {
+                    href: @json(route('penghuni.beranda')),
+                    title: '1. Beranda Penghuni',
+                    desc: 'Lihat ringkasan kamar aktif, status kontrak, tagihan belum lunas, dan pintasan aksi cepat.'
+                },
+                {
+                    href: @json(route('penghuni.informasi-kamar')),
+                    title: '2. Informasi Kamar',
+                    desc: 'Cek detail kamar yang Anda tempati, fasilitas kos, serta peraturan yang berlaku.'
+                },
+                {
+                    href: @json(route('penghuni.kontrak-sewa')),
+                    title: '3. Kontrak Sewa',
+                    desc: 'Pantau masa berlaku kontrak sewa Anda dan rincian biaya sewanya.'
+                },
+                {
+                    href: @json(route('penghuni.tagihan-sewa')),
+                    title: '4. Tagihan Sewa',
+                    desc: 'Lihat tagihan sewa bulanan dan unggah bukti pembayaran langsung dari menu ini.'
+                },
+                {
+                    href: @json(route('penghuni.riwayat-pembayaran')),
+                    title: '5. Riwayat Pembayaran',
+                    desc: 'Lacak seluruh catatan pembayaran yang sudah diverifikasi maupun yang sedang diproses.'
+                },
+                {
+                    href: @json(route('penghuni.pengaduan')),
+                    title: '6. Pengaduan & Keluhan',
+                    desc: 'Kirim laporan kerusakan atau keluhan kamar langsung ke pemilik kos.'
+                },
+                {
+                    href: @json(route('penghuni.profil')),
+                    title: '7. Profil Saya',
+                    desc: 'Perbarui data diri, nomor WhatsApp, dan kata sandi akun Anda kapan saja.'
+                }
+            ];
+
+            let currentIdx = 0;
+            const spotlight = document.getElementById('kosinPenghuniSpotlight');
+            const card = document.getElementById('kosinPenghuniTourCard');
+            const stepEl = document.getElementById('kosinPenghuniStep');
+            const titleEl = document.getElementById('kosinPenghuniTitle');
+            const descEl = document.getElementById('kosinPenghuniDesc');
+            const prevBtn = document.getElementById('kosinPenghuniPrev');
+            const nextBtn = document.getElementById('kosinPenghuniNext');
+
+            function findTarget(href) {
+                if (window.innerWidth < 1024) {
+                    return document.querySelector(`nav.kosin-dock a[href="${href}"]`)
+                        || document.querySelector('nav.kosin-dock button:last-child, nav.kosin-dock a:last-child');
+                }
+                return document.querySelector(`aside nav a[href="${href}"], #sidebar nav a[href="${href}"]`);
+            }
+
+            function renderStep() {
+                const s = steps[currentIdx];
+                const target = findTarget(s.href);
+                let rect = null;
+                if (target) {
+                    target.scrollIntoView({ inline: 'center', block: 'nearest' });
+                    rect = target.getBoundingClientRect();
+                    spotlight.style.display = 'block';
+                    spotlight.style.top = (rect.top - 4) + 'px';
+                    spotlight.style.left = (rect.left - 4) + 'px';
+                    spotlight.style.width = (rect.width + 8) + 'px';
+                    spotlight.style.height = (rect.height + 8) + 'px';
+                } else {
+                    spotlight.style.display = 'none';
+                }
+
+                card.style.display = 'block';
+                if (window.innerWidth < 1024) {
+                    card.style.top = 'auto';
+                    card.style.bottom = '96px';
+                    card.style.left = '50%';
+                    card.style.transform = 'translateX(-50%)';
+                    card.style.width = 'calc(100vw - 24px)';
+                    card.style.maxWidth = '340px';
+                } else {
+                    card.style.bottom = 'auto';
+                    card.style.transform = 'none';
+                    card.style.width = '320px';
+                    card.style.maxWidth = '320px';
+                    const cardLeft = rect ? Math.min(window.innerWidth - 340, rect.right + 18) : 260;
+                    const cardTop = rect ? Math.min(window.innerHeight - 220, Math.max(16, rect.top - 10)) : 80;
+                    card.style.left = (cardLeft > 16 ? cardLeft : 16) + 'px';
+                    card.style.top = cardTop + 'px';
+                }
+
+                stepEl.textContent = `Langkah ${currentIdx + 1} / ${steps.length}`;
+                titleEl.textContent = s.title;
+                descEl.textContent = s.desc;
+                prevBtn.style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+                nextBtn.textContent = currentIdx === steps.length - 1 ? 'Selesai' : 'Lanjut';
+            }
+
+            window.stepPenghuniTour = function (delta) {
+                const next = currentIdx + delta;
+                if (next >= steps.length) {
+                    endPenghuniTour();
+                    return;
+                }
+                if (next >= 0) {
+                    currentIdx = next;
+                    renderStep();
+                }
+            };
+
+            window.endPenghuniTour = function () {
+                spotlight.style.display = 'none';
+                card.style.display = 'none';
+                try { localStorage.setItem(storageKey, '1'); } catch (e) {}
+            };
+
+            window.startPenghuniTour = function () {
+                currentIdx = 0;
+                renderStep();
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const forceTour = new URLSearchParams(window.location.search).get('tour') === '1';
+                let done = false;
+                try { done = localStorage.getItem(storageKey) === '1'; } catch (e) {}
+                if (forceTour || !done) {
+                    setTimeout(window.startPenghuniTour, 450);
+                }
+            });
+        })();
+        </script>
+    @endif
 
     <script src="{{ asset('js/penghuni.js') }}"></script>
 @endsection

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -18,9 +19,12 @@ class AdminKos extends Authenticatable
     protected $fillable = [
         'nama',
         'email',
+        'google_id',
         'password',
         'no_hp',
+        'avatar',
         'status_akun',
+        'trial_ends_at',
     ];
 
     protected $hidden = [
@@ -32,7 +36,94 @@ class AdminKos extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'trial_ends_at' => 'datetime',
         ];
+    }
+
+    public function effectiveTrialEndsAt(): Carbon
+    {
+        if ($this->trial_ends_at) {
+            return $this->trial_ends_at->copy();
+        }
+
+        return ($this->created_at ?? now())->copy()->addMonth();
+    }
+
+    public function hasActiveSubscription(): bool
+    {
+        if ($this->relationLoaded('langganan')) {
+            return $this->langganan->contains(function (Langganan $item) {
+                return $item->status === 'aktif'
+                    && (! $item->tanggal_berakhir || $item->tanggal_berakhir->endOfDay()->isFuture());
+            });
+        }
+
+        return $this->langganan()
+            ->where('status', 'aktif')
+            ->where(function ($q) {
+                $q->whereNull('tanggal_berakhir')
+                    ->orWhereDate('tanggal_berakhir', '>=', today());
+            })
+            ->exists();
+    }
+
+    public function isOnTrial(): bool
+    {
+        return ! $this->hasActiveSubscription() && $this->effectiveTrialEndsAt()->isFuture();
+    }
+
+    public function trialDaysRemaining(): int
+    {
+        $end = $this->effectiveTrialEndsAt();
+        if ($end->isPast()) {
+            return 0;
+        }
+
+        return max(1, (int) ceil(now()->floatDiffInDays($end)));
+    }
+
+    public function isTrialExpiredWithoutSubscription(): bool
+    {
+        return ! $this->hasActiveSubscription() && $this->effectiveTrialEndsAt()->isPast();
+    }
+
+    public function canBeDeactivatedBySuperAdmin(): bool
+    {
+        return $this->isTrialExpiredWithoutSubscription();
+    }
+
+    /**
+     * Nonaktifkan akun secara otomatis jika masa uji coba/langganan telah berakhir.
+     */
+    public function deactivateIfExpired(): bool
+    {
+        if ($this->status_akun !== 'aktif' || ! $this->isTrialExpiredWithoutSubscription()) {
+            return false;
+        }
+
+        $this->update(['status_akun' => 'nonaktif']);
+
+        Notifikasi::create([
+            'id_admin_kos' => $this->id_admin_kos,
+            'judul' => 'Masa Uji Coba / Langganan Berakhir',
+            'pesan' => 'Akun Anda dinonaktifkan otomatis karena masa uji coba atau langganan telah berakhir.',
+            'tanggal' => now(),
+            'status' => 'belum_dibaca',
+        ]);
+
+        $adminSuper = AdminSuper::first();
+        if ($adminSuper) {
+            Notifikasi::create([
+                'id_admin_super' => $adminSuper->id_admin_super,
+                'id_admin_kos' => $this->id_admin_kos,
+                'judul' => 'Mitra Dinonaktifkan Otomatis',
+                'pesan' => "Akun {$this->nama} dinonaktifkan otomatis karena masa uji coba atau langganan telah berakhir.",
+                'tanggal' => now(),
+                'status' => 'belum_dibaca',
+            ]);
+        }
+
+        return true;
     }
 
     public function kos(): HasMany

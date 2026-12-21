@@ -136,7 +136,11 @@
             </div>
         </a>
 
-        <form method="POST" action="{{ route('logout') }}">
+        <button type="button" onclick="if (typeof toggleSidebar === 'function' && window.innerWidth < 1024) toggleSidebar(false); if (window.startPenghuniTour) window.startPenghuniTour();" style="width:100%;padding:8px 12px;margin-bottom:8px;border-radius:12px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12.5px;font-weight:700;cursor:pointer;">
+            ? Panduan Fitur
+        </button>
+
+        <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari akun ini?')">
             @csrf
             <button type="submit" class="btn-keluar">
                 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

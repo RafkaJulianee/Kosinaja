@@ -5,7 +5,7 @@
     $alamatKos = $kos->alamat ?? 'Jl. Talagasari No. 25, Kawali, Ciamis, Jawa Barat';
     $pengelolaNama = $kos?->adminKos?->nama ?? 'Bapak Hendra';
     $fotoUtama = ($kos && $kos->gambar)
-        ? asset('storage/' . $kos->gambar)
+        ? url('media/' . $kos->gambar)
         : 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1200&q=80';
     $idProperti = $kos ? '#KM-' . str_pad((string) $kos->id_kos, 4, '0', STR_PAD_LEFT) : '#KM-9482';
     $dbFasilitas = $kos?->fasilitas ?? collect();
@@ -25,13 +25,13 @@
 
     $galleryPhotos = collect();
     if ($kos && $kos->gambar) {
-        $galleryPhotos->push(['url' => asset('storage/' . $kos->gambar), 'caption' => 'Foto Utama ' . $namaKos]);
+        $galleryPhotos->push(['url' => url('media/' . $kos->gambar), 'caption' => 'Foto Utama ' . $namaKos]);
     }
     if ($kos) {
         foreach ($kos->kamar as $roomItem) {
             foreach ($roomItem->fotoKamar as $idxFoto => $fk) {
                 $galleryPhotos->push([
-                    'url' => asset('storage/' . $fk->path_foto),
+                    'url' => url('media/' . $fk->path_foto),
                     'caption' => $roomItem->nama_kamar . ' (Foto ' . ($idxFoto + 1) . ')',
                 ]);
             }
@@ -113,8 +113,8 @@
         </div>
 
         {{-- Photo Gallery Grid --}}
-        <section class="mb-7 grid grid-cols-1 gap-3 lg:grid-cols-12">
-            <div onclick="openGalleryModal(0)" class="cursor-pointer relative h-[280px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[360px] lg:col-span-7 lg:h-[390px]">
+        <section class="mb-6 grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <div onclick="openGalleryModal(0)" class="cursor-pointer relative h-[220px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[260px] lg:col-span-7 lg:h-[280px]">
                 <img src="{{ $photo1 }}" alt="{{ $caption1 }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
                 <span class="absolute bottom-3.5 left-3.5 rounded-lg bg-slate-900/75 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
                     {{ $caption1 }}
@@ -122,13 +122,13 @@
             </div>
 
             <div class="grid grid-cols-2 gap-3 lg:col-span-5 lg:grid-cols-1 lg:grid-rows-2">
-                <div onclick="openGalleryModal({{ $galleryPhotos->count() > 1 ? 1 : 0 }})" class="cursor-pointer relative h-[160px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[188px]">
+                <div onclick="openGalleryModal({{ $galleryPhotos->count() > 1 ? 1 : 0 }})" class="cursor-pointer relative h-[120px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[134px]">
                     <img src="{{ $photo2 }}" alt="{{ $caption2 }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
                     <span class="absolute bottom-3 left-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
                         {{ $caption2 }}
                     </span>
                 </div>
-                <div onclick="openGalleryModal({{ $galleryPhotos->count() > 2 ? 2 : 0 }})" class="cursor-pointer relative h-[160px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[188px]">
+                <div onclick="openGalleryModal({{ $galleryPhotos->count() > 2 ? 2 : 0 }})" class="cursor-pointer relative h-[120px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[134px]">
                     <img src="{{ $photo3 }}" alt="{{ $caption3 }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
                     <span class="absolute bottom-3 left-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
                         {{ $caption3 }}
@@ -145,23 +145,20 @@
 
         {{-- Main 2-Column Content --}}
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            {{-- Left Column --}}
-            <div class="space-y-6 lg:col-span-8">
+            {{-- Left Column (ordered by frequency of use) --}}
+            <div class="flex flex-col gap-6 lg:col-span-8">
                 {{-- Host & Tentang Properti --}}
-                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                        <div class="flex items-center gap-3.5">
-                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80" alt="{{ $pengelolaNama }}" class="h-12 w-12 rounded-full object-cover ring-2 ring-slate-100">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h2 class="text-sm font-bold text-slate-900">Dikelola oleh {{ $pengelolaNama }}</h2>
-                                    <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Mitra Terverifikasi</span>
-                                </div>
-                                <p class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                                    Pengelola Kos Resmi KosinAja
-                                </p>
+                <section class="order-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-sm font-bold text-slate-900">Dikelola oleh {{ $pengelolaNama }}</h2>
+                                <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Mitra Terverifikasi</span>
                             </div>
+                            <p class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                Pengelola Kos Resmi KosinAja
+                            </p>
                         </div>
                     </div>
 
@@ -206,7 +203,7 @@
                 </section>
 
                 {{-- Fasilitas Kos & Kamar --}}
-                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                <section class="order-2 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h3 class="text-[15px] font-bold text-slate-900">Fasilitas Kos &amp; Kamar</h3>
@@ -237,7 +234,7 @@
                 </section>
 
                 {{-- Peraturan & Ketertiban Kos --}}
-                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                <section class="order-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
                     <h3 class="text-[15px] font-bold text-slate-900">Peraturan &amp; Ketertiban Kos</h3>
                     @if ($dbPeraturan->isNotEmpty())
                         <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -258,7 +255,7 @@
                 </section>
 
                 {{-- Pilihan Tipe Kamar Tersedia --}}
-                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                <section class="order-1 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
                     <div class="flex items-center justify-between gap-3">
                         <div>
                             <h3 class="text-[15px] font-bold text-slate-900">Pilihan Tipe Kamar Tersedia</h3>
@@ -271,7 +268,7 @@
                         @forelse ($dbKamar as $idx => $km)
                             @php
                                 $roomPhotos = $km->fotoKamar->map(fn($f, $i) => [
-                                    'url' => asset('storage/' . $f->path_foto),
+                                    'url' => url('media/' . $f->path_foto),
                                     'caption' => $km->nama_kamar . ' (Foto ' . ($i + 1) . ')',
                                 ])->values();
                                 $roomThumb = $roomPhotos->isNotEmpty() ? $roomPhotos->first()['url'] : $fotoUtama;
@@ -320,7 +317,7 @@
                 </section>
 
                 {{-- Lokasi & Titik Penting --}}
-                <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                <section class="order-3 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
                     <div class="flex items-center justify-between gap-3">
                         <div>
                             <h3 class="text-[15px] font-bold text-slate-900">Lokasi &amp; Titik Google Maps</h3>
@@ -344,23 +341,16 @@
                         </iframe>
                     </div>
 
-                    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-                            <p class="text-xs font-bold text-slate-900">5 Menit</p>
-                            <p class="mt-0.5 text-[11px] text-slate-500">Kampus Utama</p>
-                        </div>
-                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-                            <p class="text-xs font-bold text-slate-900">3 Menit</p>
-                            <p class="mt-0.5 text-[11px] text-slate-500">Minimarket 24 Jam</p>
-                        </div>
-                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-                            <p class="text-xs font-bold text-slate-900">7 Menit</p>
-                            <p class="mt-0.5 text-[11px] text-slate-500">Stasiun / Terminal</p>
-                        </div>
-                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-                            <p class="text-xs font-bold text-slate-900">4 Menit</p>
-                            <p class="mt-0.5 text-[11px] text-slate-500">Pusat Kuliner &amp; Kafe</p>
-                        </div>
+                    <div id="nearbyPlacesGrid" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        @if ($kos?->latitude && $kos?->longitude)
+                            <div class="col-span-full rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-center text-xs text-slate-500">
+                                Memuat tempat terdekat &amp; populer...
+                            </div>
+                        @else
+                            <div class="col-span-full rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-center text-xs text-slate-500">
+                                Koordinat lokasi kos belum diatur oleh pemilik kos.
+                            </div>
+                        @endif
                     </div>
                 </section>
             </div>
@@ -404,6 +394,10 @@
                             </div>
                         </div>
 
+                        @php
+                            $biayaLayananKos = (int) ($kos?->biaya_layanan ?? 25000);
+                            $depositKamarKos = (int) ($kos?->deposit_kamar ?? 250000);
+                        @endphp
                         <div class="space-y-2 border-t border-slate-100 pt-3.5 text-xs">
                             <div class="flex items-center justify-between text-slate-600">
                                 <span id="rentLabel">Harga Sewa Kamar (1 Bulan)</span>
@@ -411,11 +405,11 @@
                             </div>
                             <div class="flex items-center justify-between text-slate-600">
                                 <span>Biaya Layanan &amp; Pemeliharaan</span>
-                                <span class="font-semibold text-slate-900">Rp 25.000</span>
+                                <span class="font-semibold text-slate-900">Rp {{ number_format($biayaLayananKos, 0, ',', '.') }}</span>
                             </div>
                             <div class="flex items-center justify-between text-slate-600">
                                 <span>Deposit Kamar <span class="font-semibold text-emerald-600">(Refundable)</span></span>
-                                <span class="font-semibold text-slate-900">Rp 250.000</span>
+                                <span class="font-semibold text-slate-900">Rp {{ number_format($depositKamarKos, 0, ',', '.') }}</span>
                             </div>
                         </div>
 
@@ -465,6 +459,174 @@
 @endsection
 
 @push('scripts')
+@if ($kos?->latitude && $kos?->longitude)
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+    const grid = document.getElementById('nearbyPlacesGrid');
+    if (!grid) return;
+
+    const lat = {{ (float) $kos->latitude }};
+    const lng = {{ (float) $kos->longitude }};
+    const cacheKey = `kosin_nearby_v4_${lat.toFixed(4)}_${lng.toFixed(4)}`;
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    function formatKm(meters) {
+        const km = meters / 1000;
+        return km < 1 ? `${km.toFixed(2)} km` : `${km.toFixed(1)} km`;
+    }
+
+    function detectCategory(title) {
+        const t = String(title || '').toLowerCase();
+        if (/(universitas|institut|politeknik|akademi|sekolah tinggi|kampus|stikes|telkom university|\buin\b|\bitb\b|\bunpad\b)/i.test(t)) {
+            return { label: 'Universitas / Kampus', priority: 1 };
+        }
+        if (/(^|\s)(sma|smk|smp|sdn|sd|ma|mts|mi|madrasah|sekolah|pesantren)(\s|$)/i.test(t)) {
+            return { label: 'Sekolah', priority: 2 };
+        }
+        if (/(stasiun|terminal|bandara|pelabuhan|halte)/i.test(t)) {
+            return { label: 'Transportasi', priority: 2 };
+        }
+        if (/(rumah sakit|\brs\b|\brsud\b|klinik|puskesmas)/i.test(t)) {
+            return { label: 'Kesehatan', priority: 3 };
+        }
+        if (/(masjid|gereja|pura|vihara|klenteng)/i.test(t)) {
+            return { label: 'Tempat Ibadah', priority: 4 };
+        }
+        if (/(mall|plaza|pasar|alun-alun|taman|museum|stadion|wisata|gedung)/i.test(t)) {
+            return { label: 'Tempat Populer', priority: 3 };
+        }
+        return { label: 'Area Terdekat', priority: 5 };
+    }
+
+    function renderPlaces(places) {
+        if (!Array.isArray(places) || places.length === 0) {
+            grid.innerHTML = `
+                <div class="col-span-full rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-center text-xs text-slate-500">
+                    Belum ada data tempat penting/populer di sekitar koordinat ini.
+                </div>
+            `;
+            return;
+        }
+
+        const enriched = places.map((p) => {
+            const cat = detectCategory(p.title);
+            return { ...p, label: cat.label, priority: cat.priority };
+        });
+
+        enriched.sort((a, b) => (a.priority - b.priority) || (a.dist - b.dist));
+
+        const picked = [];
+        const perLabelCount = {};
+        for (const item of enriched) {
+            const maxForLabel = item.label === 'Universitas / Kampus' ? 2 : 1;
+            const currentCount = perLabelCount[item.label] || 0;
+            if (currentCount < maxForLabel) {
+                picked.push(item);
+                perLabelCount[item.label] = currentCount + 1;
+            }
+            if (picked.length >= 6) break;
+        }
+
+        if (picked.length < 6) {
+            for (const item of enriched) {
+                if (!picked.includes(item)) {
+                    picked.push(item);
+                }
+                if (picked.length >= 6) break;
+            }
+        }
+
+        grid.innerHTML = picked.map((p) => {
+            const minutes = Math.max(1, Math.round(p.dist / 400));
+            const kmText = formatKm(p.dist);
+            return `
+                <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3" title="${escapeHtml(p.title)} (${kmText})">
+                    <p class="text-xs font-bold text-slate-900">~${minutes} Menit &bull; ${kmText}</p>
+                    <p class="mt-0.5 text-[11px] font-medium text-slate-600 truncate">${escapeHtml(p.title)}</p>
+                    <p class="text-[10px] text-slate-400">${escapeHtml(p.label)}</p>
+                </div>
+            `;
+        }).join('');
+    }
+
+    try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+            renderPlaces(JSON.parse(cached));
+            return;
+        }
+    } catch (e) {}
+
+    try {
+        const photonQueries = ['universitas', 'stasiun', 'rumah sakit', 'mall'];
+        const photonPromises = photonQueries.map((q) =>
+            fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${lat}&lon=${lng}&limit=5`)
+                .then((r) => r.json())
+                .catch(() => ({ features: [] }))
+        );
+        const wikiPromise = fetch(`https://id.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${lat}|${lng}&gsradius=10000&gslimit=30&format=json&origin=*`)
+            .then((r) => r.json())
+            .catch(() => ({ query: { geosearch: [] } }));
+
+        const [wikiData, ...photonResults] = await Promise.all([wikiPromise, ...photonPromises]);
+
+        const mapByTitle = new Map();
+
+        for (const res of photonResults) {
+            for (const f of (res?.features || [])) {
+                const name = f?.properties?.name;
+                const coords = f?.geometry?.coordinates;
+                if (!name || !Array.isArray(coords) || coords.length < 2) continue;
+                const dist = haversineMeters(lat, lng, coords[1], coords[0]);
+                if (dist <= 30000 && !mapByTitle.has(name)) {
+                    mapByTitle.set(name, { title: name, dist });
+                }
+            }
+        }
+
+        for (const item of (wikiData?.query?.geosearch || [])) {
+            if (item?.title && !mapByTitle.has(item.title)) {
+                mapByTitle.set(item.title, {
+                    title: item.title,
+                    dist: Number(item.dist || 500),
+                });
+            }
+        }
+
+        const places = Array.from(mapByTitle.values());
+
+        if (places.length > 0) {
+            try {
+                sessionStorage.setItem(cacheKey, JSON.stringify(places));
+            } catch (e) {}
+            renderPlaces(places);
+            return;
+        }
+    } catch (e) {}
+
+    grid.innerHTML = `
+        <div class="col-span-full rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-center text-xs text-slate-500">
+            Tidak dapat memuat data tempat terdekat saat ini.
+        </div>
+    `;
+});
+</script>
+@endif
 <script>
 const allKosPhotos = @json($galleryPhotos->values());
 let activeGalleryList = allKosPhotos;
@@ -521,10 +683,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const formatRp = (num) => 'Rp ' + Math.round(num).toLocaleString('id-ID');
 
+    const biayaLayananKos = {{ (int) ($kos?->biaya_layanan ?? 25000) }};
+    const depositKamarKos = {{ (int) ($kos?->deposit_kamar ?? 250000) }};
+
     function recalculate() {
         const basePrice = Number(roomSelect.value || 0);
         const subtotal = basePrice * selectedMonths * (1 - selectedDiscount);
-        const total = basePrice > 0 ? subtotal + 25000 + 250000 : 0;
+        const total = basePrice > 0 ? subtotal + biayaLayananKos + depositKamarKos : 0;
         rentLabel.textContent = `Harga Sewa Kamar (${selectedMonths} Bulan)`;
         rentAmount.textContent = formatRp(subtotal);
         totalAmount.textContent = formatRp(total);

@@ -4,7 +4,7 @@
 
 @php
     $hasKos = isset($kos) && $kos !== null;
-    $initialPhotoUrl = ($hasKos && $kos->gambar) ? asset('storage/' . $kos->gambar) : '';
+    $initialPhotoUrl = ($hasKos && $kos->gambar) ? url('media/' . $kos->gambar) : '';
     $initialFacilities = $hasKos ? $kos->fasilitas->pluck('nama_fasilitas')->values()->all() : [];
     $initialRules = $hasKos ? $kos->peraturan->pluck('nama_peraturan')->values()->all() : [];
     $initialDurations = $hasKos ? $kos->durasiSewa->map(fn($d) => [
@@ -182,17 +182,8 @@
                                 </svg>
                                 <div>
                                     <h2 class="text-[15.5px] font-bold text-slate-900">Titik Lokasi Google Maps</h2>
-                                    <p class="text-[11.5px] text-slate-500">Klik atau geser pin di peta agar titik kos benar-benar pas, bisa diedit kapan saja.</p>
+                                    <p class="text-[11.5px] text-slate-500">Gunakan lokasi GPS, cari dari alamat, atau tempel link Google Maps.</p>
                                 </div>
-                            </div>
-
-                            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-[11.5px] font-semibold">
-                                <button type="button" id="btnModePin" onclick="switchMapTab('pin')" class="rounded-lg bg-[#0B1220] px-2.5 py-1 text-white transition">
-                                    Geser Pin
-                                </button>
-                                <button type="button" id="btnModeGmaps" onclick="switchMapTab('gmaps')" class="rounded-lg px-2.5 py-1 text-slate-600 hover:text-slate-900 transition">
-                                    Preview Google Maps
-                                </button>
                             </div>
                         </div>
 
@@ -230,14 +221,18 @@
                             </div>
                         </div>
 
-                        <!-- Interactive Leaflet Map (Pin Picker) -->
-                        <div id="pinPickerWrapper" class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-[260px]">
-                            <div id="kosPickerMap" class="w-full h-full"></div>
-                        </div>
-
-                        <!-- Live Google Maps Embed Preview -->
-                        <div id="gmapsPreviewWrapper" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-[260px]">
-                            <iframe id="gmapsEmbedIframe" title="Preview Google Maps" src="" class="w-full h-full border-0" loading="lazy"></iframe>
+                        <!-- Live Google Maps Embed Preview (Single View) -->
+                        @php
+                            $initialGmapsQuery = ($initialLat && $initialLng)
+                                ? ($initialLat . ',' . $initialLng)
+                                : ($kos?->alamat ?: 'Indonesia');
+                        @endphp
+                        <div id="gmapsPreviewWrapper" class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-[280px]">
+                            <iframe id="gmapsEmbedIframe"
+                                    title="Preview Google Maps"
+                                    src="https://maps.google.com/maps?q={{ urlencode($initialGmapsQuery) }}&z=17&output=embed"
+                                    class="w-full h-full border-0"
+                                    loading="lazy"></iframe>
                         </div>
 
                         <!-- Coordinate Inputs (Editable manually too) -->
@@ -307,82 +302,10 @@
 
                 </div>
 
-                <!-- Right Column (5 cols): Fasilitas Umum Kos + Peraturan & Tata Tertib Kos -->
+                <!-- Right Column (5 cols): Durasi Kontrak & Diskon + Fasilitas Kos + Peraturan & Tata Tertib Kos -->
                 <div class="lg:col-span-5 space-y-5">
 
-                    <!-- Card 1: Fasilitas Umum Kos -->
-                    <section class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <svg class="w-4 h-4 text-slate-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="15 14 20 9 15 4"></polyline>
-                                    <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
-                                </svg>
-                                <h2 class="text-[15px] font-bold text-slate-900 truncate">Fasilitas Kos</h2>
-                                <span id="facilityCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold shrink-0">
-                                    0 Aktif
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Inline Add Facility -->
-                        <div class="flex items-center gap-2 mb-3.5">
-                            <input
-                                id="newFacilityInput"
-                                type="text"
-                                placeholder="Ketik fasilitas (mis. WiFi 100 Mbps, AC, Parkir)"
-                                onkeydown="if(event.key==='Enter'){event.preventDefault();addFacilityFromInput();}"
-                                class="flex-1 rounded-xl bg-slate-50/70 border border-slate-200 px-3 py-2 text-[12.5px] text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500"
-                            >
-                            <button type="button" onclick="addFacilityFromInput()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-[12px] font-semibold transition-colors shrink-0">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                                <span>Tambah</span>
-                            </button>
-                        </div>
-
-                        <div id="facilityList" class="space-y-2.5"></div>
-                    </section>
-
-                    <!-- Card 2: Peraturan & Tata Tertib Kos -->
-                    <section class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <svg class="w-4 h-4 text-slate-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <polyline points="9 12 11.5 14.5 15.5 9.5"></polyline>
-                                </svg>
-                                <h2 class="text-[15px] font-bold text-slate-900 leading-snug">Peraturan &amp; Tata Tertib Kos</h2>
-                                <span id="ruleCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold shrink-0">
-                                    0 Aktif
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Inline Add Rule -->
-                        <div class="flex items-center gap-2 mb-3.5">
-                            <input
-                                id="newRuleInput"
-                                type="text"
-                                placeholder="Ketik peraturan kos (mis. Tamu maks. 22.00 WIB)"
-                                onkeydown="if(event.key==='Enter'){event.preventDefault();addRuleFromInput();}"
-                                class="flex-1 rounded-xl bg-slate-50/70 border border-slate-200 px-3 py-2 text-[12.5px] text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500"
-                            >
-                            <button type="button" onclick="addRuleFromInput()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-[12px] font-semibold transition-colors shrink-0">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                                <span>Tambah</span>
-                            </button>
-                        </div>
-
-                        <div id="ruleList" class="space-y-2.5"></div>
-                    </section>
-
-                    <!-- Card 3: Paket Durasi & Diskon Sewa -->
+                    <!-- Card 1: Paket Durasi & Diskon Sewa -->
                     <section class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <div class="flex items-center gap-2 min-w-0">
@@ -421,6 +344,99 @@
                         </div>
 
                         <div id="durationList" class="space-y-2"></div>
+
+                        {{-- Pengaturan Biaya Layanan & Deposit Kamar --}}
+                        <div class="mt-5 pt-4 border-t border-slate-100 space-y-3">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Biaya Tambahan Ringkasan Sewa (Isi 0 jika gratis)</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="biayaLayananInput" class="block text-[12px] font-semibold text-slate-700 mb-1">Biaya Layanan &amp; Pemeliharaan (Rp)</label>
+                                    <input id="biayaLayananInput" type="number" min="0" step="1000"
+                                           value="{{ $hasKos ? (int) ($kos->biaya_layanan ?? 25000) : 25000 }}"
+                                           placeholder="0"
+                                           class="w-full rounded-xl bg-slate-50/70 border border-slate-200 px-3 py-2 text-[12.5px] font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label for="depositKamarInput" class="block text-[12px] font-semibold text-slate-700 mb-1">Deposit Kamar / Refundable (Rp)</label>
+                                    <input id="depositKamarInput" type="number" min="0" step="1000"
+                                           value="{{ $hasKos ? (int) ($kos->deposit_kamar ?? 250000) : 250000 }}"
+                                           placeholder="0"
+                                           class="w-full rounded-xl bg-slate-50/70 border border-slate-200 px-3 py-2 text-[12.5px] font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-blue-500">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Card 2: Fasilitas Umum Kos -->
+                    <section class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <svg class="w-4 h-4 text-slate-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="15 14 20 9 15 4"></polyline>
+                                    <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
+                                </svg>
+                                <h2 class="text-[15px] font-bold text-slate-900 truncate">Fasilitas Kos</h2>
+                                <span id="facilityCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold shrink-0">
+                                    0 Aktif
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Inline Add Facility -->
+                        <div class="flex items-center gap-2 mb-3.5">
+                            <input
+                                id="newFacilityInput"
+                                type="text"
+                                placeholder="Ketik fasilitas (mis. WiFi 100 Mbps, AC, Parkir)"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();addFacilityFromInput();}"
+                                class="flex-1 rounded-xl bg-slate-50/70 border border-slate-200 px-3 py-2 text-[12.5px] text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500"
+                            >
+                            <button type="button" onclick="addFacilityFromInput()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-[12px] font-semibold transition-colors shrink-0">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span>Tambah</span>
+                            </button>
+                        </div>
+
+                        <div id="facilityList" class="space-y-2.5"></div>
+                    </section>
+
+                    <!-- Card 3: Peraturan & Tata Tertib Kos -->
+                    <section class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <svg class="w-4 h-4 text-slate-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="9 12 11.5 14.5 15.5 9.5"></polyline>
+                                </svg>
+                                <h2 class="text-[15px] font-bold text-slate-900 leading-snug">Peraturan &amp; Tata Tertib Kos</h2>
+                                <span id="ruleCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold shrink-0">
+                                    0 Aktif
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Inline Add Rule -->
+                        <div class="flex items-center gap-2 mb-3.5">
+                            <input
+                                id="newRuleInput"
+                                type="text"
+                                placeholder="Ketik peraturan kos (mis. Tamu maks. 22.00 WIB)"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();addRuleFromInput();}"
+                                class="flex-1 rounded-xl bg-slate-50/70 border border-slate-200 px-3 py-2 text-[12.5px] text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500"
+                            >
+                            <button type="button" onclick="addRuleFromInput()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-[12px] font-semibold transition-colors shrink-0">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span>Tambah</span>
+                            </button>
+                        </div>
+
+                        <div id="ruleList" class="space-y-2.5"></div>
                     </section>
 
                 </div>
@@ -676,6 +692,8 @@
             formData.append('longitude', lngVal);
         }
         formData.append('link_maps', linkMapsVal);
+        formData.append('biaya_layanan', (document.getElementById('biayaLayananInput')?.value || '0').trim());
+        formData.append('deposit_kamar', (document.getElementById('depositKamarInput')?.value || '0').trim());
 
         if (photoInput?.files && photoInput.files[0]) {
             formData.append('gambar', photoInput.files[0]);
@@ -830,7 +848,7 @@
                 gmapsLink.classList.remove('hidden');
                 gmapsLink.classList.add('inline-flex');
             }
-            if (iframe && !document.getElementById('gmapsPreviewWrapper').classList.contains('hidden')) {
+            if (iframe) {
                 iframe.src = `https://maps.google.com/maps?q=${fixedLat},${fixedLng}&z=17&output=embed`;
             }
         }
@@ -928,21 +946,39 @@
         }
     }
 
+    async function fallbackIpLocation() {
+        try {
+            const res = await fetch('https://ipapi.co/json/');
+            const data = await res.json();
+            if (data && data.latitude && data.longitude) {
+                setPinPosition(data.latitude, data.longitude, 15);
+                notifyUser('Lokasi perkiraan diterapkan dari jaringan Anda. Sesuaikan koordinat bila perlu.');
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
     function useCurrentGps() {
         if (!navigator.geolocation) {
-            notifyUser('Browser Anda tidak mendukung fitur GPS.');
+            fallbackIpLocation().then((ok) => {
+                if (!ok) notifyUser('Browser Anda tidak mendukung fitur GPS.');
+            });
             return;
         }
-        notifyUser('Mengambil titik GPS lokasi Anda...');
+        notifyUser('Mengambil lokasi Anda...');
         navigator.geolocation.getCurrentPosition(
             function (pos) {
                 setPinPosition(pos.coords.latitude, pos.coords.longitude, 18);
-                notifyUser('Titik GPS berhasil diterapkan! Geser pin bila perlu penyesuaian.');
+                notifyUser('Lokasi berhasil diterapkan ke Google Maps!');
             },
-            function () {
-                notifyUser('Izin lokasi GPS ditolak atau gagal diambil.');
+            async function () {
+                const ok = await fallbackIpLocation();
+                if (!ok) {
+                    notifyUser('Izin lokasi ditolak atau GPS tidak tersedia. Silakan tempel link Google Maps atau cari dari alamat.');
+                }
             },
-            { enableHighAccuracy: true, timeout: 10000 }
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
         );
     }
 

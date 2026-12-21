@@ -13,6 +13,7 @@ use Illuminate\View\View;
 
 class PengaduanController extends Controller
 {
+    /** Tampilkan daftar data utama pada halaman ini. */
     public function index(): View
     {
         $penghuniId = Auth::guard('penghuni')->id();
@@ -25,6 +26,7 @@ class PengaduanController extends Controller
         return view('penghuni.pengaduan.index', compact('pengaduanList'));
     }
 
+    /** Tampilkan form untuk menambahkan data baru. */
     public function create(): View
     {
         $penghuniId = Auth::guard('penghuni')->id();
@@ -37,6 +39,7 @@ class PengaduanController extends Controller
         return view('penghuni.pengaduan.create', compact('kontrakAktif'));
     }
 
+    /** Validasi dan simpan data baru ke database. */
     public function store(Request $request): RedirectResponse
     {
         $penghuni = Auth::guard('penghuni')->user();
@@ -80,6 +83,7 @@ class PengaduanController extends Controller
             ->with('success', 'Pengaduan berhasil dikirim dan menunggu penanganan.');
     }
 
+    /** Tampilkan detail data yang dipilih. */
     public function show(Pengaduan $pengaduan): View
     {
         abort_if($pengaduan->id_penghuni !== Auth::guard('penghuni')->id(), 403);

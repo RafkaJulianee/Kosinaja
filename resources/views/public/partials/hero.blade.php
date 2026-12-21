@@ -91,25 +91,16 @@
         <div data-reveal style="--reveal-delay: 200ms;" class="mt-12 rounded-3xl border border-slate-100 bg-white px-6 py-7 shadow-float sm:mt-14 sm:px-10">
             <div class="grid grid-cols-1 divide-y divide-slate-100 text-center sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                 <div class="pb-5 sm:pb-0">
-                    <p class="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">15K+</p>
+                    <p class="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl tabular-nums">{{ number_format($totalPenghuniAktif ?? 0, 0, ',', '.') }}</p>
                     <p class="mt-1 text-xs font-medium text-slate-500">Penghuni Aktif Terdaftar</p>
                 </div>
                 <div class="py-5 sm:py-0">
-                    <p class="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">450+</p>
+                    <p class="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl tabular-nums">{{ number_format($totalMitraKos ?? 0, 0, ',', '.') }}</p>
                     <p class="mt-1 text-xs font-medium text-slate-500">Mitra Pemilik Kos Terdaftar</p>
                 </div>
                 <div class="pt-5 sm:pt-0">
-                    <div class="flex items-center justify-center gap-2">
-                        <span class="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">4,9/5</span>
-                        <div class="flex items-center gap-0.5 text-brand-600" aria-label="Rating 4,9 dari 5 bintang">
-                            @for ($i = 0; $i < 5; $i++)
-                                <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                                </svg>
-                            @endfor
-                        </div>
-                    </div>
-                    <p class="mt-1 text-xs font-medium text-slate-500">Tingkat Kepuasan Pengguna</p>
+                    <p class="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl tabular-nums">{{ number_format($totalKamarTersedia ?? 0, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-xs font-medium text-slate-500">Kamar Tersedia Siap Huni</p>
                 </div>
             </div>
         </div>

@@ -9,9 +9,9 @@
     $kosAlamat = $kosBooking?->alamat ?? '-';
     $kamarHarga = $kamar ? (int) $kamar->harga : (int) request('harga', 1450000);
     $kamarFoto = ($kamar && $kamar->fotoKamar->isNotEmpty())
-        ? asset('storage/' . $kamar->fotoKamar->first()->path_foto)
+        ? url('media/' . $kamar->fotoKamar->first()->path_foto)
         : (($kosBooking && $kosBooking->gambar)
-            ? asset('storage/' . $kosBooking->gambar)
+            ? url('media/' . $kosBooking->gambar)
             : 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=200&q=80');
     $durasiList = ($kosBooking && $kosBooking->durasiSewa->isNotEmpty())
         ? $kosBooking->durasiSewa->map(fn($d) => [
@@ -114,16 +114,43 @@
             <div class="space-y-6 lg:col-span-8">
                 {{-- 1. Informasi Data Diri Penyewa --}}
                 <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-                    <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
-                        </span>
-                        <div>
-                            <h2 class="text-sm font-bold text-slate-900">1. Informasi Data Diri Penyewa</h2>
-                            <p class="mt-0.5 text-[11px] text-slate-500">Sesuai kartu identitas resmi yang masih berlaku (KTP/Passport)</p>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div class="flex items-start gap-3">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </span>
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-900">1. Informasi Data Diri Penyewa</h2>
+                                <p class="mt-0.5 text-[11px] text-slate-500">Sesuai kartu identitas resmi yang masih berlaku (KTP/Passport)</p>
+                            </div>
                         </div>
+
+                        @php
+                            $googleData = session('google_register_data');
+                            $isGoogleConnected = !empty($googleData['email']);
+                        @endphp
+
+                        @if (!\Illuminate\Support\Facades\Auth::guard('penghuni')->check())
+                            @if ($isGoogleConnected)
+                                <span class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11.5px] font-bold text-emerald-700">
+                                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                                    <span>Google Terhubung ({{ $googleData['email'] }})</span>
+                                </span>
+                            @else
+                                <a href="{{ route('auth.google.redirect', array_filter(['intent' => 'register', 'role' => 'penghuni', 'kamar' => $kamar?->id_kamar])) }}"
+                                   class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11.5px] font-bold text-slate-800 shadow-2xs transition hover:bg-slate-50">
+                                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/>
+                                        <path fill="#34A853" d="M3.6 7.4l3.2 2.4C7.7 7.6 9.7 6 12 6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 8.3 2.5 5.1 4.6 3.6 7.4z"/>
+                                        <path fill="#FBBC05" d="M12 21.5c2.5 0 4.7-.8 6.3-2.3l-2.9-2.4c-.8.6-1.9 1-3.4 1-3.8 0-5.2-2.5-5.4-3.8l-3.2 2.5c1.5 3 4.7 5 8.6 5z"/>
+                                        <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.4c-.3 1.4-1.1 2.5-2 3.1l2.9 2.4c1.7-1.6 2.8-4 2.8-7.8z"/>
+                                    </svg>
+                                    <span>Daftar dengan Google</span>
+                                </a>
+                            @endif
+                        @endif
                     </div>
 
                     <div class="mt-5 space-y-4">
@@ -131,7 +158,7 @@
                             <label for="namaLengkap" class="mb-1.5 block text-xs font-semibold text-slate-800">
                                 Nama Lengkap (sesuai KTP) <span class="text-rose-500">*</span>
                             </label>
-                            <input id="namaLengkap" name="nama" type="text" value="{{ old('nama') }}" placeholder="Dimas Arya Pratama" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none">
+                            <input id="namaLengkap" name="nama" type="text" value="{{ old('nama', $googleData['nama'] ?? '') }}" placeholder="Dimas Arya Pratama" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none">
                         </div>
 
                         <div>
@@ -155,21 +182,6 @@
                                 <button type="button" data-gender="P" class="rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">Perempuan</button>
                             </div>
                             <input type="hidden" name="jenis_kelamin" id="genderInput" value="L">
-                        </div>
-
-                        <div>
-                            <span class="mb-1.5 block text-xs font-semibold text-slate-800">Pekerjaan / Status Saat Ini <span class="text-rose-500">*</span></span>
-                            <div class="grid grid-cols-3 gap-2.5" id="jobGroup">
-                                <button type="button" data-job="Mahasiswa" class="rounded-xl border border-blue-600 bg-blue-50/60 py-2 text-xs font-bold text-blue-700 transition">Mahasiswa</button>
-                                <button type="button" data-job="Karyawan" class="rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Karyawan / Profesional</button>
-                                <button type="button" data-job="Lainnya" class="rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Lainnya</button>
-                            </div>
-                            <input type="hidden" name="pekerjaan" id="jobInput" value="Mahasiswa">
-                        </div>
-
-                        <div>
-                            <label for="instansi" class="mb-1.5 block text-xs font-semibold text-slate-800">Nama Kampus / Kantor</label>
-                            <input id="instansi" name="instansi" type="text" value="{{ old('instansi') }}" placeholder="Universitas Padjadjaran (Kampus Jatinangor)" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none">
                         </div>
 
                         <div>
@@ -277,7 +289,7 @@
                             <label for="emailLogin" class="mb-1.5 block text-xs font-semibold text-slate-800">
                                 Alamat Email Login <span class="text-rose-500">*</span>
                             </label>
-                            <input id="emailLogin" name="email" type="email" value="{{ old('email') }}" placeholder="dimas.arya@email.com" required class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none">
+                            <input id="emailLogin" name="email" type="email" value="{{ old('email', $googleData['email'] ?? '') }}" {{ $isGoogleConnected ? 'readonly' : '' }} placeholder="dimas.arya@email.com" required class="w-full rounded-xl border border-slate-200 {{ $isGoogleConnected ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-white text-slate-900' }} px-4 py-2.5 text-xs font-medium focus:border-slate-900 focus:outline-none">
                         </div>
 
                         <div>
@@ -287,7 +299,7 @@
                                 </label>
                                 <span class="text-[10px] font-semibold text-emerald-600">&bull; Kuat &bull; 8+ karakter</span>
                             </div>
-                            <input id="passwordLogin" name="password" type="password" placeholder="Minimal 8 karakter" required class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none">
+                            <input id="passwordLogin" name="password" type="password" placeholder="{{ $isGoogleConnected ? 'Opsional (sudah terhubung Google)' : 'Minimal 6 karakter' }}" {{ $isGoogleConnected ? '' : 'required' }} class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none">
                         </div>
                     </div>
                 </section>
@@ -324,13 +336,17 @@
                             <span>Diskon Sewa:</span>
                             <span id="summaryDiscount" class="font-bold text-emerald-400">- Rp 435.000</span>
                         </div>
+                        @php
+                            $biayaLayananBooking = (int) ($kosBooking?->biaya_layanan ?? 25000);
+                            $depositKamarBooking = (int) ($kosBooking?->deposit_kamar ?? 250000);
+                        @endphp
                         <div class="flex items-center justify-between text-slate-300">
                             <span>Biaya Layanan Platform:</span>
-                            <span class="font-bold text-white">Rp 25.000</span>
+                            <span class="font-bold text-white">Rp {{ number_format($biayaLayananBooking, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex items-center justify-between text-slate-300">
                             <span>Deposit Jaminan <span class="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-emerald-300">Refundable</span>:</span>
-                            <span class="font-bold text-white">Rp 250.000</span>
+                            <span class="font-bold text-white">Rp {{ number_format($depositKamarBooking, 0, ',', '.') }}</span>
                         </div>
                     </div>
 
@@ -378,10 +394,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const formatRp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 
+    const biayaLayananBooking = {{ (int) ($kosBooking?->biaya_layanan ?? 25000) }};
+    const depositKamarBooking = {{ (int) ($kosBooking?->deposit_kamar ?? 250000) }};
+
     function updateSummary() {
         const baseTotal = baseMonthly * months;
         const discount = baseTotal * discountRate;
-        const total = baseTotal - discount + 25000 + 250000;
+        const total = baseTotal - discount + biayaLayananBooking + depositKamarBooking;
 
         const durInput = document.getElementById('durasiBulanInput');
         if (durInput) durInput.value = months;
@@ -437,18 +456,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 b.className = active
                     ? 'rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white transition'
                     : 'rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50';
-            });
-        });
-    });
-
-    document.querySelectorAll('#jobGroup button').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            document.getElementById('jobInput').value = btn.dataset.job;
-            document.querySelectorAll('#jobGroup button').forEach((b) => {
-                const active = b === btn;
-                b.className = active
-                    ? 'rounded-xl border border-blue-600 bg-blue-50/60 py-2 text-xs font-bold text-blue-700 transition'
-                    : 'rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50';
             });
         });
     });

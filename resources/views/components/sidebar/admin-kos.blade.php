@@ -40,13 +40,21 @@
             </div>
         </a>
 
-        <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 mb-4">
-            <p id="sidebarKosName" class="text-[13px] font-semibold text-slate-800 truncate">
-                {{ $sidebarKos?->nama_kos ?: 'Kos Belum Diatur' }}
-            </p>
-            <div class="mt-1.5">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-medium">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <div class="rounded-2xl bg-white border border-slate-200/90 p-3.5 mb-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 text-blue-600">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Properti Aktif</p>
+                    <p id="sidebarKosName" class="text-[13px] font-bold text-slate-900 truncate leading-tight">
+                        {{ $sidebarKos?->nama_kos ?: 'Kos Belum Diatur' }}
+                    </p>
+                </div>
+            </div>
+            <div class="mt-2.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full {{ $sidebarKos ? 'bg-emerald-50 border border-emerald-200/80 text-emerald-700' : 'bg-amber-50 border border-amber-200/80 text-amber-700' }} text-[10.5px] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full {{ $sidebarKos ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
                     {{ $sidebarKos ? 'Terdaftar di Katalog' : 'Lengkapi Profil Kos' }}
                 </span>
             </div>
@@ -101,6 +109,13 @@
                 @endif
             </a>
 
+            <a href="{{ route('admin.laporan-keuangan.index') }}" class="{{ $itemClass('laporan-keuangan') }}">
+                <span class="flex items-center gap-3 min-w-0">
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+                    <span class="truncate">Laporan Keuangan</span>
+                </span>
+            </a>
+
             <a href="{{ route('admin.pengaduan.index') }}" class="{{ $itemClass('pengaduan') }}">
                 <span class="flex items-center gap-3 min-w-0">
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
@@ -117,10 +132,17 @@
                     <span>Notifikasi</span>
                 </span>
             </a>
+
+            <a href="{{ route('admin.langganan') }}" class="{{ $itemClass('langganan') }}">
+                <span class="flex items-center gap-3 min-w-0">
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    <span class="truncate">Paket &amp; Langganan</span>
+                </span>
+            </a>
         </nav>
     </div>
 
-    <div class="p-4 border-t border-slate-200/80 bg-white">
+    <div class="p-4 pb-24 lg:pb-4 border-t border-slate-200/80 bg-white">
         <div class="flex items-center gap-3 mb-3">
             <div class="w-9 h-9 rounded-full bg-[#0B1220] text-white flex items-center justify-center shrink-0">
                 <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -131,12 +153,18 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-medium flex items-center justify-center gap-2 transition-colors">
-                <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                <span>Keluar</span>
+        <div class="space-y-2">
+            <button type="button" onclick="if (typeof toggleSidebar === 'function' && window.innerWidth < 1024) toggleSidebar(false); if (window.startAdminTour) window.startAdminTour();" class="w-full py-2 px-3 rounded-xl border border-blue-200/80 bg-blue-50/70 hover:bg-blue-100/70 text-blue-700 text-[12.5px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                <span>? Panduan Fitur</span>
             </button>
-        </form>
+
+            <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari akun ini?')">
+                @csrf
+                <button type="submit" class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-medium flex items-center justify-center gap-2 transition-colors">
+                    <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span>Keluar</span>
+                </button>
+            </form>
+        </div>
     </div>
 </aside>

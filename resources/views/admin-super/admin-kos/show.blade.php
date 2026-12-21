@@ -23,10 +23,22 @@
     $alamat = $firstKos?->alamat ?: 'Belum mengatur alamat properti kos';
 
     $langgananTerbaru = $adminKos->langganan->first();
-    $paketNama = $langgananTerbaru?->paket?->nama_paket ?? 'Belum berlangganan';
-    $masaBerlaku = $langgananTerbaru?->tanggal_berakhir
-        ? 'Aktif s/d ' . $langgananTerbaru->tanggal_berakhir->translatedFormat('d M Y')
-        : ($langgananTerbaru ? ucfirst(str_replace('_', ' ', $langgananTerbaru->status)) : '-');
+    $hasPaidSub = $adminKos->hasActiveSubscription();
+    $isOnTrial = $adminKos->isOnTrial();
+    $canDeactivate = $adminKos->canBeDeactivatedBySuperAdmin();
+
+    if ($hasPaidSub && $langgananTerbaru?->paket) {
+        $paketNama = $langgananTerbaru->paket->nama_paket;
+        $masaBerlaku = $langgananTerbaru->tanggal_berakhir
+            ? 'Aktif s/d ' . $langgananTerbaru->tanggal_berakhir->translatedFormat('d M Y')
+            : 'Langganan Aktif';
+    } elseif ($isOnTrial) {
+        $paketNama = 'Uji Coba Gratis (1 Bulan)';
+        $masaBerlaku = 'Sisa ' . $adminKos->trialDaysRemaining() . ' hari (s/d ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y') . ')';
+    } else {
+        $paketNama = 'Uji Coba Habis (Belum Langganan)';
+        $masaBerlaku = 'Berakhir ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y');
+    }
 
     $statusLabel = match ($adminKos->status_akun) {
         'aktif' => 'Aktif',
@@ -145,13 +157,19 @@
             </a>
         </div>
 
-        <form method="POST" action="{{ route('admin-super.admin-kos.status', $adminKos->id_admin_kos) }}">
+        <form id="statusAkunForm" method="POST" action="{{ route('admin-super.admin-kos.status', $adminKos->id_admin_kos) }}">
             @csrf
             @method('PATCH')
 
             @if (session('success'))
                 <div class="mt-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-[12.5px] font-semibold text-emerald-700">
                     {{ session('success') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="mt-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-[12.5px] font-semibold text-rose-700">
+                    {{ $errors->first() }}
                 </div>
             @endif
 
@@ -192,14 +210,25 @@
                                         onchange="updateSelectStyle(this)"
                                         class="w-full appearance-none rounded-xl border bg-white px-3.5 py-2.5 pr-9 text-[12.5px] font-bold focus:outline-none focus:ring-2 transition cursor-pointer
                                         {{ $adminKos->status_akun === 'aktif' ? 'border-emerald-400 text-emerald-700 focus:ring-emerald-500/20' : ($adminKos->status_akun === 'pending' ? 'border-amber-400 text-amber-700 focus:ring-amber-500/20' : 'border-rose-400 text-rose-600 focus:ring-rose-500/20') }}">
+                                    <option value="pending" {{ $adminKos->status_akun === 'pending' ? 'selected' : '' }}>Menunggu Konfirmasi (Pending)</option>
                                     <option value="aktif" {{ $adminKos->status_akun === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                                    <option value="pending" {{ $adminKos->status_akun === 'pending' ? 'selected' : '' }}>Menunggu Aktivasi</option>
                                     <option value="nonaktif" {{ $adminKos->status_akun === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                                 </select>
                                 <svg class="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
                                 </svg>
                             </div>
+                            <p class="mt-1.5 text-[11px] text-slate-500">
+                                @if ($adminKos->status_akun === 'pending')
+                                    Akun mitra baru menunggu konfirmasi Super Admin. Ubah ke <strong>Aktif</strong> untuk menyetujui &amp; memulai Uji Coba 1 Bulan.
+                                @elseif ($hasPaidSub)
+                                    Mitra sedang berlangganan aktif. Super Admin tetap dapat menonaktifkan akun jika diperlukan.
+                                @elseif ($isOnTrial)
+                                    Mitra dalam masa Uji Coba 1 Bulan (sisa {{ $adminKos->trialDaysRemaining() }} hari). Super Admin dapat menonaktifkan akun kapan saja.
+                                @else
+                                    Masa uji coba 1 bulan telah berakhir dan mitra belum berlangganan.
+                                @endif
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -272,6 +301,18 @@
                 </div>
             </div>
         </form>
+
+        <div class="px-6 py-3 bg-rose-50/50 border-t border-rose-100 flex items-center justify-between">
+            <span class="text-[12px] text-rose-700 font-medium">Hapus permanen akun Admin Kos beserta seluruh data terkait.</span>
+            <form method="POST" action="{{ route('admin-super.admin-kos.destroy', $adminKos->id_admin_kos) }}" onsubmit="return confirm('Yakin ingin menghapus akun Admin Kos ini beserta seluruh datanya?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-bold transition shadow-sm cursor-pointer">
+                    <span>Hapus Akun</span>
+                </button>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -301,41 +342,36 @@
         }
     }
 
-    function saveAccountStatus() {
-        const select = document.getElementById('status-akun-select');
-        const badge = document.getElementById('modal-status-badge');
-        const badgeText = document.getElementById('modal-status-badge-text');
-        if (!select || !badge || !badgeText) return;
+    document.addEventListener('DOMContentLoaded', function () {
+        const statusForm = document.getElementById('statusAkunForm');
+        const statusSelect = document.getElementById('status-akun-select');
+        if (statusForm && statusSelect) {
+            statusForm.addEventListener('submit', function (e) {
+                if (statusForm.dataset.kosinConfirmed === '1') {
+                    statusForm.dataset.kosinConfirmed = '';
+                    return;
+                }
 
-        const val = select.value;
-        badgeText.textContent = `Status Akun: ${val}`;
-        badge.classList.remove(
-            'bg-emerald-50', 'border-emerald-200/80', 'text-emerald-700',
-            'bg-amber-50', 'border-amber-200/80', 'text-amber-700',
-            'bg-rose-50', 'border-rose-200/80', 'text-rose-600'
-        );
+                e.preventDefault();
+                const selected = statusSelect.value;
+                const msg = selected === 'nonaktif'
+                    ? 'Yakin ingin menonaktifkan akun Admin Kos ini? Pemilik kos tidak akan bisa login sampai diaktifkan kembali.'
+                    : (selected === 'aktif'
+                        ? 'Yakin ingin mengaktifkan akun Admin Kos ini?'
+                        : 'Yakin ingin mengubah status akun Admin Kos ini menjadi Menunggu Konfirmasi?');
 
-        if (val === 'Aktif') {
-            badge.classList.add('bg-emerald-50', 'border-emerald-200/80', 'text-emerald-700');
-        } else if (val === 'Menunggu Aktivasi') {
-            badge.classList.add('bg-amber-50', 'border-amber-200/80', 'text-amber-700');
-        } else {
-            badge.classList.add('bg-rose-50', 'border-rose-200/80', 'text-rose-600');
+                if (typeof window.showKosinConfirm === 'function') {
+                    window.showKosinConfirm(msg, function () {
+                        statusForm.dataset.kosinConfirmed = '1';
+                        statusForm.submit();
+                    });
+                } else if (window.confirm(msg)) {
+                    statusForm.dataset.kosinConfirmed = '1';
+                    statusForm.submit();
+                }
+            });
         }
-
-        const toast = document.getElementById('toast-notice');
-        const msg = document.getElementById('toast-message');
-        if (toast && msg) {
-            msg.textContent = `Status akun berhasil disimpan sebagai "${val}".`;
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 2600);
-        }
-    }
+    });
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {

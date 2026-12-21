@@ -15,6 +15,7 @@ use Illuminate\View\View;
 
 class PengaturanPlatformController extends Controller
 {
+    /** Tampilkan halaman pengaturan platform, akun Admin Super, dan QRIS resmi. */
     public function index(): View
     {
         $pengaturan = PengaturanPlatform::current();
@@ -28,6 +29,7 @@ class PengaturanPlatformController extends Controller
         ));
     }
 
+    /** Simpan perubahan pengaturan platform, kredensial Admin Super, dan gambar QRIS. */
     public function update(Request $request): RedirectResponse
     {
         $pengaturan = PengaturanPlatform::current();

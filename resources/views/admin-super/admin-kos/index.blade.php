@@ -71,6 +71,18 @@
 
         {{-- Page Content --}}
         <main class="px-4 sm:px-6 lg:px-7 py-5 space-y-5 max-w-[1440px] w-full mx-auto">
+            @if (session('success'))
+                <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-[12.5px] font-semibold text-emerald-700">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-[12.5px] font-semibold text-rose-700">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
             {{-- 4 KPI Summary Cards --}}
             <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {{-- Card 1: Dark Card --}}
@@ -267,11 +279,11 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-200/80 text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-400">
-                                <th class="py-3 pr-4 whitespace-nowrap">NAMA &amp; KONTAK ADMIN</th>
-                                <th class="py-3 px-4 whitespace-nowrap">PROPERTI KOS TERDAFTAR</th>
-                                <th class="py-3 px-4 whitespace-nowrap">PAKET &amp; MASA AKTIF</th>
-                                <th class="py-3 px-4 whitespace-nowrap">STATUS AKUN</th>
-                                <th class="py-3 pl-4 text-right whitespace-nowrap">AKSI</th>
+                                <th class="py-3 pr-3 whitespace-nowrap">NAMA &amp; KONTAK ADMIN</th>
+                                <th class="py-3 px-3 whitespace-nowrap">PROPERTI KOS TERDAFTAR</th>
+                                <th class="py-3 px-3 whitespace-nowrap">PAKET &amp; MASA AKTIF</th>
+                                <th class="py-3 px-3 whitespace-nowrap">STATUS AKUN</th>
+                                <th class="py-3 pl-2 text-right whitespace-nowrap">AKSI</th>
                             </tr>
                         </thead>
                         <tbody id="mitra-table-body" class="divide-y divide-slate-100 text-[12.5px]">
@@ -296,16 +308,28 @@
                                     $alamat = $firstKos?->alamat ?: 'Belum mengatur alamat properti kos';
 
                                     $langgananAktif = $adminKos->langganan->first();
-                                    $paketNama = $langgananAktif?->paket?->nama_paket ?? 'Belum berlangganan';
-                                    $paketClass = $langgananAktif?->paket
-                                        ? 'bg-[#EEF4FF] text-[#2563EB]'
-                                        : 'bg-slate-100 text-slate-600';
-                                    $masaAktif = $langgananAktif?->tanggal_berakhir
-                                        ? 's/d ' . $langgananAktif->tanggal_berakhir->translatedFormat('d M Y')
-                                        : ($langgananAktif ? ucfirst(str_replace('_', ' ', $langgananAktif->status)) : '-');
-                                    $masaClass = ($langgananAktif && $langgananAktif->tanggal_berakhir && $langgananAktif->tanggal_berakhir->isPast())
-                                        ? 'text-rose-500 font-semibold'
-                                        : 'text-slate-400';
+                                    $hasPaidSub = $adminKos->hasActiveSubscription();
+                                    $isOnTrial = $adminKos->isOnTrial();
+                                    $canDeactivate = $adminKos->canBeDeactivatedBySuperAdmin();
+
+                                    if ($hasPaidSub && $langgananAktif?->paket) {
+                                        $paketNama = $langgananAktif->paket->nama_paket;
+                                        $paketClass = 'bg-[#EEF4FF] text-[#2563EB]';
+                                        $masaAktif = $langgananAktif->tanggal_berakhir
+                                            ? 's/d ' . $langgananAktif->tanggal_berakhir->translatedFormat('d M Y')
+                                            : 'Langganan Aktif';
+                                        $masaClass = 'text-slate-500';
+                                    } elseif ($isOnTrial) {
+                                        $paketNama = 'Uji Coba 1 Bulan';
+                                        $paketClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200/80';
+                                        $masaAktif = 'Sisa ' . $adminKos->trialDaysRemaining() . ' hari (s/d ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y') . ')';
+                                        $masaClass = 'text-emerald-600 font-medium';
+                                    } else {
+                                        $paketNama = 'Uji Coba Habis';
+                                        $paketClass = 'bg-rose-50 text-rose-600 border border-rose-200/80';
+                                        $masaAktif = 'Belum berlangganan (lewat ' . $adminKos->effectiveTrialEndsAt()->translatedFormat('d M Y') . ')';
+                                        $masaClass = 'text-rose-500 font-semibold';
+                                    }
 
                                     $statusKey = match ($adminKos->status_akun) {
                                         'aktif' => 'aktif',
@@ -378,15 +402,56 @@
                                         @endif
                                     </td>
 
-                                    <td class="py-3.5 pl-4 align-middle text-right whitespace-nowrap">
-                                        <a href="{{ route('admin-super.admin-kos.show', $adminKos->id_admin_kos) }}"
-                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[12px] font-semibold transition">
-                                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
-                                                <circle cx="12" cy="12" r="2.5"/>
-                                            </svg>
-                                            <span>Detail &amp; Kelola</span>
-                                        </a>
+                                    <td class="py-3 pl-2 align-middle text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-end gap-1">
+                                            @if ($adminKos->status_akun === 'aktif')
+                                                <form method="POST" action="{{ route('admin-super.admin-kos.nonaktifkan', $adminKos->id_admin_kos) }}" onsubmit="return confirm('Yakin ingin menonaktifkan akun Admin Kos ini?')">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                            class="inline-flex items-center px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-600 text-[10.5px] font-bold transition cursor-pointer">
+                                                        Nonaktifkan
+                                                    </button>
+                                                </form>
+                                            @elseif ($adminKos->status_akun === 'pending')
+                                                <form method="POST" action="{{ route('admin-super.admin-kos.aktifkan', $adminKos->id_admin_kos) }}" onsubmit="return confirm('Konfirmasi dan aktifkan akun Admin Kos ini?')">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                            class="inline-flex items-center px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold transition cursor-pointer">
+                                                        Konfirmasi
+                                                    </button>
+                                                </form>
+                                            @elseif ($adminKos->status_akun === 'nonaktif')
+                                                <form method="POST" action="{{ route('admin-super.admin-kos.aktifkan', $adminKos->id_admin_kos) }}" onsubmit="return confirm('Aktifkan kembali akun Admin Kos ini?')">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                            class="inline-flex items-center px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-[10.5px] font-bold transition cursor-pointer">
+                                                        Aktifkan
+                                                    </button>
+                                                </form>
+                                            @endif
+
+                                            <a href="{{ route('admin-super.admin-kos.show', $adminKos->id_admin_kos) }}"
+                                               title="Detail &amp; Kelola"
+                                               class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[10.5px] font-semibold transition">
+                                                <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
+                                                    <circle cx="12" cy="12" r="2.5"/>
+                                                </svg>
+                                                <span>Detail</span>
+                                            </a>
+
+                                            <form method="POST" action="{{ route('admin-super.admin-kos.destroy', $adminKos->id_admin_kos) }}" onsubmit="return confirm('Yakin ingin menghapus akun Admin Kos ini beserta seluruh datanya?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="inline-flex items-center px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10.5px] font-bold transition cursor-pointer">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
