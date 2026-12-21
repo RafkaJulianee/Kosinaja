@@ -35,7 +35,7 @@ Route::prefix('admin-super')
         Route::patch('/admin-kos/{adminKos}/nonaktifkan', [AdminKosController::class, 'nonaktifkan'])->name('admin-kos.nonaktifkan');
         Route::delete('/admin-kos/{adminKos}', [AdminKosController::class, 'destroy'])->name('admin-kos.destroy');
 
-        Route::resource('paket-langganan', PaketLanggananController::class)->except(['show']);
+        Route::resource('paket-langganan', PaketLanggananController::class)->only(['index', 'edit', 'update']);
 
         Route::get('/verifikasi-pembayaran', [VerifikasiPembayaranController::class, 'index'])->name('verifikasi-pembayaran.index');
         Route::get('/verifikasi-pembayaran/{pembayaran}', [VerifikasiPembayaranController::class, 'show'])->name('verifikasi-pembayaran.show');

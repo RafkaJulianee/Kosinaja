@@ -55,6 +55,45 @@
                 </div>
             @endif
 
+            @if (session('error'))
+                <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 flex flex-wrap items-center justify-between gap-2">
+                    <span>{{ session('error') }}</span>
+                    <a href="{{ route('admin.langganan') }}" class="font-bold underline hover:opacity-80">Upgrade Paket &rarr;</a>
+                </div>
+            @endif
+
+            @if (isset($kuotaKamar))
+                @php
+                    $pct = $kuotaKamar['batas_kamar'] > 0 ? min(100, (int) round(($kuotaKamar['terpakai'] / $kuotaKamar['batas_kamar']) * 100)) : 0;
+                    $barColor = $kuotaKamar['penuh'] ? 'bg-rose-500' : ($pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500');
+                @endphp
+                <div class="mb-5 rounded-2xl border {{ $kuotaKamar['penuh'] ? 'border-rose-200 bg-rose-50/70' : 'border-slate-200/80 bg-white' }} p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-900">
+                            <span>Kuota Kamar {{ $kuotaKamar['nama_paket'] }}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] {{ $kuotaKamar['penuh'] ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700' }}">
+                                {{ $kuotaKamar['terpakai'] }} / {{ $kuotaKamar['batas_kamar'] }} Kamar
+                            </span>
+                        </div>
+                        <div class="mt-2 h-2 w-full max-w-md rounded-full bg-slate-200/80 overflow-hidden">
+                            <div class="h-full rounded-full {{ $barColor }} transition-all" style="width: {{ $pct }}%"></div>
+                        </div>
+                        <p class="mt-1.5 text-[11.5px] text-slate-500">
+                            @if ($kuotaKamar['penuh'])
+                                Batas kamar paket Anda sudah penuh. Upgrade paket untuk menambah kamar baru.
+                            @else
+                                Tersisa <strong>{{ $kuotaKamar['sisa'] }} slot kamar</strong> lagi sesuai paket Anda.
+                            @endif
+                        </p>
+                    </div>
+                    @if ($kuotaKamar['penuh'] || $pct >= 80)
+                        <a href="{{ route('admin.langganan') }}" class="inline-flex shrink-0 items-center justify-center px-4 py-2 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-xs font-bold transition">
+                            Upgrade Paket &rarr;
+                        </a>
+                    @endif
+                </div>
+            @endif
+
             <!-- Row 1: 4 Summary KPI Cards -->
             <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
                 <div class="rounded-2xl bg-[#0B1220] text-white p-5 flex flex-col justify-between shadow-sm">

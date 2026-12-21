@@ -41,13 +41,9 @@
             </nav>
         </div>
 
-        <a href="{{ route('admin-super.paket-langganan.create') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B0F19] hover:bg-slate-800 text-white text-[12px] font-bold transition shadow-sm whitespace-nowrap">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-            </svg>
-            <span>Tambah Paket Baru</span>
-        </a>
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-[11.5px] font-bold whitespace-nowrap">
+            <span>3 Paket Tetap (Hanya Edit)</span>
+        </span>
     </div>
 </header>
 
@@ -207,28 +203,15 @@
 
                     <div class="mt-6 pt-4 border-t {{ $isHighlight ? 'border-white/10' : 'border-slate-100' }} flex items-center gap-2">
                         <a href="{{ route('admin-super.paket-langganan.edit', $paket) }}"
-                           class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl {{ $isHighlight ? 'bg-white text-slate-900 hover:bg-slate-100' : 'bg-[#0B0F19] text-white hover:bg-slate-800' }} text-xs font-bold transition">
+                           class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl {{ $isHighlight ? 'bg-white text-slate-900 hover:bg-slate-100' : 'bg-[#0B0F19] text-white hover:bg-slate-800' }} text-xs font-bold transition">
                             Edit Paket
                         </a>
-                        <form method="POST" action="{{ route('admin-super.paket-langganan.destroy', $paket) }}"
-                              onsubmit="return confirm('Yakin ingin menghapus paket {{ $paket->nama_paket }}?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                    class="py-2 px-3.5 rounded-xl {{ $isHighlight ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-400/20' : 'bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200' }} text-xs font-bold transition cursor-pointer">
-                                Hapus
-                            </button>
-                        </form>
                     </div>
                 </div>
             @empty
                 <div class="col-span-full rounded-2xl bg-white border border-dashed border-slate-300 p-10 text-center">
                     <p class="text-sm font-bold text-slate-800">Belum ada paket berlangganan</p>
-                    <p class="text-xs text-slate-500 mt-1">Klik tombol di bawah untuk membuat paket pertama Anda.</p>
-                    <a href="{{ route('admin-super.paket-langganan.create') }}"
-                       class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B0F19] hover:bg-slate-800 text-white text-xs font-bold transition">
-                        + Tambah Paket Pertama
-                    </a>
+                    <p class="text-xs text-slate-500 mt-1">Muat ulang halaman untuk menampilkan 3 paket default (1 Uji Coba &amp; 2 Berbayar).</p>
                 </div>
             @endforelse
         </div>

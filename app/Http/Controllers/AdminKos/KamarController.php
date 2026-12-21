@@ -18,7 +18,8 @@ class KamarController extends Controller
     /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
-        $adminKosId = Auth::guard('admin_kos')->id();
+        $adminKos = Auth::guard('admin_kos')->user();
+        $adminKosId = $adminKos->id_admin_kos;
         $kosList = Kos::where('id_admin_kos', $adminKosId)->get();
         $kosIds = $kosList->pluck('id_kos');
 
@@ -27,15 +28,25 @@ class KamarController extends Controller
             ->latest()
             ->get();
 
-        return view('admin-kos.kamar.index', compact('kamarList', 'kosList'));
+        $kuotaKamar = $adminKos->currentRoomQuota();
+
+        return view('admin-kos.kamar.index', compact('kamarList', 'kosList', 'kuotaKamar'));
     }
 
     /** Tampilkan form untuk menambahkan data baru. */
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
-        $kosList = Kos::where('id_admin_kos', Auth::guard('admin_kos')->id())->get();
+        $adminKos = Auth::guard('admin_kos')->user();
+        $kuotaKamar = $adminKos->currentRoomQuota();
 
-        return view('admin-kos.kamar.create', compact('kosList'));
+        if ($kuotaKamar['penuh']) {
+            return redirect()->route('admin.kamar.index')
+                ->with('error', "Kuota kamar {$kuotaKamar['nama_paket']} sudah penuh ({$kuotaKamar['terpakai']}/{$kuotaKamar['batas_kamar']} kamar). Upgrade paket langganan untuk menambah kamar lagi.");
+        }
+
+        $kosList = Kos::where('id_admin_kos', $adminKos->id_admin_kos)->get();
+
+        return view('admin-kos.kamar.create', compact('kosList', 'kuotaKamar'));
     }
 
     /** Validasi dan simpan data baru ke database. */
@@ -61,17 +72,11 @@ class KamarController extends Controller
             ->where('id_admin_kos', $adminKosId)
             ->firstOrFail();
 
-        $langgananAktif = Langganan::with('paket')
-            ->where('id_admin_kos', $adminKosId)
-            ->where('status', 'aktif')
-            ->latest()
-            ->first();
+        $adminKos = Auth::guard('admin_kos')->user();
+        $kuotaKamar = $adminKos->currentRoomQuota();
 
-        if ($langgananAktif && $langgananAktif->paket) {
-            $totalKamar = Kamar::whereHas('kos', fn ($q) => $q->where('id_admin_kos', $adminKosId))->count();
-            if ($totalKamar >= $langgananAktif->paket->batas_kamar) {
-                return back()->withInput()->with('error', 'Jumlah kamar sudah mencapai batas maksimal paket langganan Anda.');
-            }
+        if ($kuotaKamar['penuh']) {
+            return back()->withInput()->with('error', "Kuota kamar {$kuotaKamar['nama_paket']} sudah mencapai batas maksimal ({$kuotaKamar['terpakai']}/{$kuotaKamar['batas_kamar']} kamar). Silakan upgrade paket langganan Anda.");
         }
 
         DB::transaction(function () use ($request, $kos, $validated) {

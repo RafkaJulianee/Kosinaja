@@ -10,9 +10,41 @@ use Illuminate\View\View;
 
 class PaketLanggananController extends Controller
 {
-    /** Tampilkan daftar data utama pada halaman ini. */
+    /** Tampilkan daftar 3 paket langganan tetap (1 Uji Coba + 2 Berbayar, hanya bisa diedit). */
     public function index(): View
     {
+        if (PaketLangganan::count() === 0) {
+            PaketLangganan::insert([
+                [
+                    'nama_paket' => 'Uji Coba Gratis',
+                    'harga' => 0,
+                    'batas_kamar' => 5,
+                    'durasi' => 30,
+                    'fitur' => "Gratis penuh selama 30 hari pertama\nKelola hingga 5 kamar kos\nTampil di halaman utama Kosin Aja\nTerima pengajuan booking & data penghuni\nKelola kontrak sewa & tagihan bulanan\nTerima laporan pengaduan penghuni",
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'nama_paket' => 'Paket Starter',
+                    'harga' => 49000,
+                    'batas_kamar' => 25,
+                    'durasi' => 30,
+                    'fitur' => "Kelola hingga 25 kamar kos aktif\nSemua fitur Uji Coba Gratis\nTagihan otomatis & verifikasi pembayaran\nPembayaran awal via Midtrans Gateway\nLaporan keuangan bulanan & export Excel\nNotifikasi real-time & ulasan bintang penghuni\nCocok untuk kos rumahan & menengah",
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'nama_paket' => 'Paket Pro',
+                    'harga' => 99000,
+                    'batas_kamar' => 50,
+                    'durasi' => 30,
+                    'fitur' => "Kelola hingga 50 kamar kos aktif\nSemua fitur Paket Starter tanpa batas\nLaporan keuangan lengkap (Excel & Cetak PDF)\nManajemen pengaduan penghuni & website\nPrioritas bantuan langsung dari Super Admin\nBadge mitra unggulan untuk tarik lebih banyak penyewa\nCocok untuk kos besar & multi-lantai",
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+            ]);
+        }
+
         $paketList = PaketLangganan::withCount([
             'langganan',
             'langganan as aktif_count' => fn ($q) => $q->where('status', 'aktif'),
@@ -21,7 +53,7 @@ class PaketLanggananController extends Controller
         $totalPaket = PaketLangganan::count();
         $totalAktif = $paketList->sum('aktif_count');
         $paketTerpopuler = $paketList->sortByDesc('aktif_count')->first();
-        $rataHarga = $totalPaket > 0 ? (float) PaketLangganan::avg('harga') : 0;
+        $rataHarga = $totalPaket > 0 ? (float) PaketLangganan::where('harga', '>', 0)->avg('harga') : 0;
 
         return view('admin-super.paket-langganan.index', compact(
             'paketList',
