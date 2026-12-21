@@ -17,7 +17,7 @@ class RiwayatPembayaranController extends Controller
         $pembayaranList = PembayaranSewa::with(['tagihan.kontrakSewa.booking.kamar.kos'])
             ->whereHas('tagihan.kontrakSewa.booking', fn ($q) => $q->where('id_penghuni', $penghuniId))
             ->latest('tanggal_pembayaran')
-            ->paginate(15);
+            ->paginate(10);
 
         return view('penghuni.riwayat-pembayaran', compact('pembayaranList'));
     }

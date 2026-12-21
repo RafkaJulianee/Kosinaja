@@ -21,7 +21,7 @@ class PengaduanController extends Controller
         $pengaduanList = Pengaduan::with(['kontrakSewa.booking.kamar.kos'])
             ->where('id_penghuni', $penghuniId)
             ->latest('tanggal_pengaduan')
-            ->paginate(15);
+            ->paginate(10);
 
         return view('penghuni.pengaduan.index', compact('pengaduanList'));
     }

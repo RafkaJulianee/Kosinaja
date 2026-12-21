@@ -52,4 +52,9 @@ class Kos extends Model
     {
         return $this->hasMany(DurasiSewa::class, 'id_kos', 'id_kos')->orderBy('jumlah_bulan');
     }
+
+    public function ulasan(): HasMany
+    {
+        return $this->hasMany(UlasanKos::class, 'id_kos', 'id_kos')->latest();
+    }
 }

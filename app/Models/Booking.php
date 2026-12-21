@@ -22,6 +22,9 @@ class Booking extends Model
         'tanggal_masuk',
         'durasi_bulan',
         'total_tagihan',
+        'bukti_pembayaran',
+        'metode_pembayaran',
+        'status_pembayaran',
         'catatan',
         'status',
     ];

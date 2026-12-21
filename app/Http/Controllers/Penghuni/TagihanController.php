@@ -49,7 +49,7 @@ class TagihanController extends Controller
         $tagihanList = Tagihan::with(['kontrakSewa.booking.kamar.kos', 'pembayaranSewa'])
             ->whereHas('kontrakSewa.booking', fn ($q) => $q->where('id_penghuni', $penghuniId))
             ->latest('tanggal_tagihan')
-            ->paginate(15);
+            ->paginate(10);
 
         return view('penghuni.tagihan-sewa', compact('tagihanList'));
     }

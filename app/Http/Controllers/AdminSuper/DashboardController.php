@@ -12,6 +12,7 @@ use App\Models\PembayaranLangganan;
 use App\Models\Penghuni;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
@@ -118,11 +119,19 @@ class DashboardController extends Controller
         ));
     }
 
-    /** Tampilkan laporan pendapatan platform terverifikasi. */
+    /** Tampilkan laporan keuangan & pendapatan platform terverifikasi. */
     public function laporanPendapatan(Request $request): View
     {
-        $query = PembayaranLangganan::with(['langganan.adminKos', 'langganan.paket', 'adminSuper'])
-            ->where('status', 'disetujui');
+        $tahun = $request->filled('tahun') ? (int) $request->input('tahun') : (int) now()->year;
+        $bulan = $request->filled('bulan') ? (int) $request->input('bulan') : null;
+
+        $query = PembayaranLangganan::with(['langganan.adminKos.kos', 'langganan.paket', 'adminSuper'])
+            ->where('status', 'disetujui')
+            ->whereYear('tanggal_pembayaran', $tahun);
+
+        if ($bulan) {
+            $query->whereMonth('tanggal_pembayaran', $bulan);
+        }
 
         if ($request->filled('tanggal_mulai')) {
             $query->whereDate('tanggal_pembayaran', '>=', $request->date('tanggal_mulai'));
@@ -132,9 +141,70 @@ class DashboardController extends Controller
             $query->whereDate('tanggal_pembayaran', '<=', $request->date('tanggal_selesai'));
         }
 
-        $transaksi = $query->latest('tanggal_pembayaran')->paginate(15);
-        $totalPendapatan = (clone $query)->sum('jumlah_bayar');
+        $totalPendapatan = (float) (clone $query)->sum('jumlah_bayar');
+        $totalTransaksi = (clone $query)->count();
+        $rataRataTransaksi = $totalTransaksi > 0 ? $totalPendapatan / $totalTransaksi : 0;
+        $totalPendingNominal = (float) PembayaranLangganan::where('status', 'menunggu_verifikasi')->sum('jumlah_bayar');
+        $transaksi = $query->latest('tanggal_pembayaran')->paginate(10)->withQueryString();
 
-        return view('admin-super.laporan-pendapatan', compact('transaksi', 'totalPendapatan'));
+        $availableYears = range((int) now()->year, max(2024, (int) now()->year - 3));
+
+        return view('admin-super.laporan-pendapatan', compact(
+            'transaksi',
+            'totalPendapatan',
+            'totalTransaksi',
+            'rataRataTransaksi',
+            'totalPendingNominal',
+            'tahun',
+            'bulan',
+            'availableYears'
+        ));
+    }
+
+    /** Export laporan keuangan platform ke format CSV (UTF-8 BOM untuk Excel). */
+    public function exportLaporanKeuangan(Request $request): StreamedResponse
+    {
+        $tahun = $request->filled('tahun') ? (int) $request->input('tahun') : (int) now()->year;
+        $bulan = $request->filled('bulan') ? (int) $request->input('bulan') : null;
+
+        $query = PembayaranLangganan::with(['langganan.adminKos.kos', 'langganan.paket'])
+            ->where('status', 'disetujui')
+            ->whereYear('tanggal_pembayaran', $tahun);
+
+        if ($bulan) {
+            $query->whereMonth('tanggal_pembayaran', $bulan);
+        }
+
+        if ($request->filled('tanggal_mulai')) {
+            $query->whereDate('tanggal_pembayaran', '>=', $request->date('tanggal_mulai'));
+        }
+
+        if ($request->filled('tanggal_selesai')) {
+            $query->whereDate('tanggal_pembayaran', '<=', $request->date('tanggal_selesai'));
+        }
+
+        $rows = $query->latest('tanggal_pembayaran')->get();
+        $filename = 'laporan-keuangan-kosinaja-' . $tahun . ($bulan ? '-' . str_pad((string) $bulan, 2, '0', STR_PAD_LEFT) : '') . '.csv';
+
+        return response()->streamDownload(function () use ($rows) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['Tanggal', 'Mitra Admin Kos', 'Properti Kos', 'Paket Langganan', 'Nominal (Rp)', 'Status']);
+
+            foreach ($rows as $row) {
+                fputcsv($handle, [
+                    $row->tanggal_pembayaran ? $row->tanggal_pembayaran->format('Y-m-d H:i') : '-',
+                    $row->langganan?->adminKos?->nama ?? '-',
+                    $row->langganan?->adminKos?->kos?->first()?->nama_kos ?? '-',
+                    $row->langganan?->paket?->nama_paket ?? '-',
+                    number_format((float) $row->jumlah_bayar, 0, ',', '.'),
+                    'Disetujui',
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 }

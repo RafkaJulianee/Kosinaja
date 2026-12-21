@@ -16,15 +16,33 @@ class VerifikasiPembayaranController extends Controller
     /** Tampilkan daftar data utama pada halaman ini. */
     public function index(Request $request): View
     {
-        $query = PembayaranLangganan::with(['langganan.adminKos', 'langganan.paket', 'adminSuper']);
+        $query = PembayaranLangganan::with(['langganan.adminKos.kos', 'langganan.paket', 'adminSuper']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status'));
         }
 
-        $pembayaranList = $query->latest('tanggal_pembayaran')->paginate(15);
+        $pembayaranList = $query->latest('tanggal_pembayaran')->paginate(10)->withQueryString();
 
-        return view('admin-super.verifikasi-pembayaran.index', compact('pembayaranList'));
+        $totalSemua = PembayaranLangganan::count();
+        $totalMenunggu = PembayaranLangganan::where('status', 'menunggu_verifikasi')->count();
+        $nominalMenunggu = (float) PembayaranLangganan::where('status', 'menunggu_verifikasi')->sum('jumlah_bayar');
+        $totalDisetujui = PembayaranLangganan::where('status', 'disetujui')->count();
+        $disetujuiBulanIni = PembayaranLangganan::where('status', 'disetujui')
+            ->whereYear('tanggal_pembayaran', now()->year)
+            ->whereMonth('tanggal_pembayaran', now()->month)
+            ->count();
+        $totalDitolak = PembayaranLangganan::where('status', 'ditolak')->count();
+
+        return view('admin-super.verifikasi-pembayaran.index', compact(
+            'pembayaranList',
+            'totalSemua',
+            'totalMenunggu',
+            'nominalMenunggu',
+            'totalDisetujui',
+            'disetujuiBulanIni',
+            'totalDitolak'
+        ));
     }
 
     /** Tampilkan detail data yang dipilih. */

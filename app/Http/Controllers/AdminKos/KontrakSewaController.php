@@ -24,7 +24,7 @@ class KontrakSewaController extends Controller
             $query->where('status', $request->string('status'));
         }
 
-        $kontrakList = $query->latest()->paginate(15);
+        $kontrakList = $query->latest()->paginate(10);
 
         return view('admin-kos.kontrak.index', compact('kontrakList'));
     }

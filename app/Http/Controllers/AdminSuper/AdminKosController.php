@@ -4,6 +4,7 @@ namespace App\Http\Controllers\AdminSuper;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminKos;
+use App\Models\Booking;
 use App\Models\Notifikasi;
 use App\Models\PaketLangganan;
 use Illuminate\Http\RedirectResponse;
@@ -44,7 +45,7 @@ class AdminKosController extends Controller
             });
         }
 
-        $adminKosList = $query->latest()->paginate(15)->withQueryString();
+        $adminKosList = $query->latest()->paginate(10)->withQueryString();
 
         $totalMitra = AdminKos::count();
         $mitraBulanIni = AdminKos::whereMonth('created_at', now()->month)
@@ -82,6 +83,29 @@ class AdminKosController extends Controller
             'totalAktif',
             'totalPending',
             'totalNonaktif'
+        ));
+    }
+
+    /** Tampilkan daftar penghuni yang terdaftar pada properti milik Admin Kos tertentu. */
+    public function penghuni(AdminKos $adminKos): View
+    {
+        $adminKos->load('kos');
+
+        $bookings = Booking::with(['penghuni', 'kamar.kos', 'kontrakSewa'])
+            ->whereHas('kamar.kos', fn ($q) => $q->where('id_admin_kos', $adminKos->id_admin_kos))
+            ->latest('tanggal_booking')
+            ->get();
+
+        $totalPenghuni = $bookings->pluck('id_penghuni')->unique()->count();
+        $aktifCount = $bookings->filter(fn (Booking $b) => $b->penghuni?->status_akun === 'aktif')->pluck('id_penghuni')->unique()->count();
+        $pendingCount = $bookings->filter(fn (Booking $b) => $b->penghuni?->status_akun !== 'aktif')->pluck('id_penghuni')->unique()->count();
+
+        return view('admin-super.admin-kos.penghuni', compact(
+            'adminKos',
+            'bookings',
+            'totalPenghuni',
+            'aktifCount',
+            'pendingCount'
         ));
     }
 

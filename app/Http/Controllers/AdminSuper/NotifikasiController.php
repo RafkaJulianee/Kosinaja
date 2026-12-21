@@ -16,7 +16,7 @@ class NotifikasiController extends Controller
             ->whereNotNull('id_admin_super')
             ->latest('tanggal')
             ->latest('id_notifikasi')
-            ->paginate(15);
+            ->paginate(10);
 
         $allForStats = Notifikasi::whereNotNull('id_admin_super')->get();
         $totalNotifikasi = $allForStats->count();

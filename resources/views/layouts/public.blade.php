@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0B1120">
     <title>@yield('title', 'KosinAja - Temukan Kos Nyaman & Kelola Properti Lebih Mudah')</title>
     <link rel="icon" type="image/png" href="{{ asset('images/Logo/Logo Doang putih.png') }}?v=1">
 
@@ -43,6 +44,9 @@
     </script>
 
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
+    <style>
+        html, body { max-width: 100%; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+    </style>
     @stack('styles')
 </head>
 <body class="bg-white text-slate-900 antialiased selection:bg-brand-600 selection:text-white">

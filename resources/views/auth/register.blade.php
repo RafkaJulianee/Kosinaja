@@ -155,6 +155,7 @@
                   class="mt-4 space-y-4">
                 @csrf
                 <input type="hidden" name="role" id="roleInput" value="{{ $activeRole }}">
+                <input type="hidden" name="midtrans_order_id" id="regMidtransOrderId" value="{{ old('midtrans_order_id') }}">
 
                 <!-- Info Banner Role: Admin Kos -->
                 <div id="banner-admin_kos" class="hidden rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-800 leading-relaxed">
@@ -250,6 +251,9 @@
                                     <optgroup label="{{ $kosItem->nama_kos }}">
                                         @foreach ($kosItem->kamar as $kmr)
                                             <option value="{{ $kmr->id_kamar }}"
+                                                data-harga="{{ (float) $kmr->harga }}"
+                                                data-layanan="{{ (float) ($kosItem->biaya_layanan ?? 25000) }}"
+                                                data-deposit="{{ (float) ($kosItem->deposit_kamar ?? 250000) }}"
                                                 {{ (string) old('id_kamar', $selectedKamarId) === (string) $kmr->id_kamar ? 'selected' : '' }}>
                                                 {{ $kosItem->nama_kos }} — {{ $kmr->nama_kamar }} (Rp {{ number_format((float) $kmr->harga, 0, ',', '.') }}/bln)
                                             </option>
@@ -315,6 +319,59 @@
                                    class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-navy-900 file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-white">
                         </div>
                     </div>
+
+                    <div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
+                        <div class="bg-gradient-to-r from-[#0B1220] to-[#13294B] px-4 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-extrabold">Pembayaran Awal (Bulan Pertama)</p>
+                                    <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9.5px] font-bold text-emerald-300">Gateway</span>
+                                </div>
+                                <p class="text-[10.5px] text-slate-300 mt-0.5">Otomatis <strong>Lunas</strong> saat disetujui Admin Kos.</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[9.5px] uppercase tracking-wider text-slate-400 font-semibold">Estimasi Total</p>
+                                <p id="regGatewayTotal" class="text-sm font-extrabold tabular-nums">Pilih kamar</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 space-y-3">
+                            <div class="flex flex-wrap gap-1">
+                                @foreach (['QRIS', 'GoPay', 'DANA', 'BCA VA', 'Mandiri', 'BRI', 'BNI'] as $ch)
+                                    <span class="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[9.5px] font-bold text-slate-600">{{ $ch }}</span>
+                                @endforeach
+                            </div>
+
+                            <div id="regMidtransUnpaidBox">
+                                <button type="button" id="regPayMidtransBtn" onclick="openRegMidtrans()" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition cursor-pointer disabled:opacity-70">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                                    <span id="regPayMidtransText">Bayar Sekarang via Midtrans</span>
+                                </button>
+                            </div>
+
+                            <div id="regMidtransPaidBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 flex items-center gap-2.5">
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white text-xs font-bold">✓</span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold text-emerald-900">Pembayaran Lunas (Midtrans)</p>
+                                    <p id="regMidtransPaidMeta" class="text-[10.5px] text-emerald-700 truncate"></p>
+                                </div>
+                            </div>
+
+                            <div id="regMidtransErrorBox" class="hidden rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700"></div>
+
+                            <details class="group rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                                <summary class="cursor-pointer text-[11px] font-semibold text-slate-600 hover:text-slate-900">Atau upload bukti transfer manual</summary>
+                                <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70">
+                                    <select id="metodePembayaranReg" name="metode_pembayaran" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-navy-900">
+                                        <option value="Transfer Bank" {{ old('metode_pembayaran') === 'Transfer Bank' ? 'selected' : '' }}>Transfer Bank</option>
+                                        <option value="QRIS / E-Wallet" {{ old('metode_pembayaran') === 'QRIS / E-Wallet' ? 'selected' : '' }}>QRIS / E-Wallet</option>
+                                        <option value="Tunai di Tempat" {{ old('metode_pembayaran') === 'Tunai di Tempat' ? 'selected' : '' }}>Tunai / Kwitansi</option>
+                                    </select>
+                                    <input id="buktiPembayaranReg" name="bukti_pembayaran" type="file" accept=".jpg,.jpeg,.png,.pdf" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-slate-900 file:px-2 file:py-1 file:text-[10px] file:font-semibold file:text-white">
+                                </div>
+                            </details>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Kata Sandi -->
@@ -366,8 +423,108 @@
 @endsection
 
 @push('scripts')
+@php
+    $midtransClientKey = (string) config('services.midtrans.client_key');
+    $midtransSnapJsUrl = config('services.midtrans.is_production')
+        ? 'https://app.midtrans.com/snap/snap.js'
+        : 'https://app.sandbox.midtrans.com/snap/snap.js';
+@endphp
+@if ($midtransClientKey !== '')
+    <script src="{{ $midtransSnapJsUrl }}" data-client-key="{{ $midtransClientKey }}"></script>
+@endif
 <script>
     const googleRedirectBase = @json(route('auth.google.redirect', ['intent' => 'register']));
+    const regMidtransTokenUrl = @json(route('public.midtrans.booking-token'));
+    const regMidtransConfirmUrl = @json(route('public.midtrans.booking-confirm'));
+    const regCsrfToken = @json(csrf_token());
+
+    function updateRegGatewayTotal() {
+        const sel = document.getElementById('kamarSelect');
+        const dur = Number(document.getElementById('durasiBulanSelect')?.value || 1);
+        const label = document.getElementById('regGatewayTotal');
+        if (!sel || !label) return;
+        const opt = sel.options[sel.selectedIndex];
+        const harga = Number(opt?.dataset?.harga || 0);
+        if (!harga) { label.textContent = 'Pilih kamar'; return; }
+        const layanan = Number(opt?.dataset?.layanan || 25000);
+        const deposit = Number(opt?.dataset?.deposit || 250000);
+        const discRate = dur === 12 ? 0.10 : (dur === 6 ? 0.05 : 0);
+        const total = Math.round((harga * dur) * (1 - discRate) + layanan + deposit);
+        label.textContent = 'Rp ' + total.toLocaleString('id-ID');
+    }
+
+    function showRegMidtransError(msg) {
+        const box = document.getElementById('regMidtransErrorBox');
+        if (!box) return;
+        if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
+        box.textContent = msg;
+        box.classList.remove('hidden');
+    }
+
+    function setRegMidtransPaid(orderId, paymentType) {
+        const input = document.getElementById('regMidtransOrderId');
+        if (input) input.value = orderId;
+        document.getElementById('regMidtransUnpaidBox')?.classList.add('hidden');
+        document.getElementById('regMidtransPaidBox')?.classList.remove('hidden');
+        const meta = document.getElementById('regMidtransPaidMeta');
+        if (meta) meta.textContent = `${orderId} • ${paymentType || 'Midtrans'}`;
+        showRegMidtransError('');
+    }
+
+    async function openRegMidtrans() {
+        showRegMidtransError('');
+        const kamarId = Number(document.getElementById('kamarSelect')?.value || 0);
+        if (!kamarId) { showRegMidtransError('Pilih kos & kamar terlebih dahulu.'); return; }
+        if (typeof window.snap === 'undefined') { showRegMidtransError('Midtrans Snap JS belum termuat. Periksa MIDTRANS_CLIENT_KEY.'); return; }
+
+        const btn = document.getElementById('regPayMidtransBtn');
+        const tx = document.getElementById('regPayMidtransText');
+        if (btn) btn.disabled = true;
+        if (tx) tx.textContent = 'Membuka Midtrans...';
+
+        try {
+            const res = await fetch(regMidtransTokenUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': regCsrfToken },
+                body: JSON.stringify({
+                    id_kamar: kamarId,
+                    durasi_bulan: Number(document.getElementById('durasiBulanSelect')?.value || 1),
+                    nama: document.getElementById('namaInput')?.value || '',
+                    email: document.getElementById('emailRegInput')?.value || '',
+                    no_hp: document.getElementById('noHpInput')?.value || '',
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.token) throw new Error(data.message || 'Gagal menghubungi Midtrans.');
+
+            window.snap.pay(data.token, {
+                onSuccess: async (r) => confirmRegMidtrans(data.order_id, r.transaction_status || 'settlement'),
+                onPending: async (r) => confirmRegMidtrans(data.order_id, r.transaction_status || 'pending'),
+                onError: () => showRegMidtransError('Pembayaran gagal atau dibatalkan.'),
+                onClose: () => {}
+            });
+        } catch (e) {
+            showRegMidtransError(e.message || 'Gagal membuka pembayaran Midtrans.');
+        } finally {
+            if (btn) btn.disabled = false;
+            if (tx) tx.textContent = 'Bayar Sekarang via Midtrans';
+        }
+    }
+
+    async function confirmRegMidtrans(orderId, txStatus) {
+        try {
+            const res = await fetch(regMidtransConfirmUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': regCsrfToken },
+                body: JSON.stringify({ order_id: orderId, transaction_status: txStatus }),
+            });
+            const data = await res.json();
+            if (data.paid) setRegMidtransPaid(orderId, data.payment_type);
+            else showRegMidtransError(data.message || 'Pembayaran masih menunggu penyelesaian.');
+        } catch (e) {
+            showRegMidtransError('Gagal memverifikasi status Midtrans.');
+        }
+    }
 
     function switchRegisterRole(role) {
         const roleInput = document.getElementById('roleInput');
@@ -422,6 +579,11 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         switchRegisterRole(@json($activeRole));
+        document.getElementById('kamarSelect')?.addEventListener('change', updateRegGatewayTotal);
+        document.getElementById('durasiBulanSelect')?.addEventListener('change', updateRegGatewayTotal);
+        updateRegGatewayTotal();
+        const existingOrd = document.getElementById('regMidtransOrderId')?.value;
+        if (existingOrd) setRegMidtransPaid(existingOrd, 'Midtrans Gateway');
     });
 </script>
 @endpush

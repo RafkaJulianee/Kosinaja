@@ -9,10 +9,12 @@ use App\Models\Kos;
 use App\Models\Notifikasi;
 use App\Models\PaketLangganan;
 use App\Models\Penghuni;
+use App\Models\UlasanKos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -25,6 +27,10 @@ class LandingController extends Controller
             $q->where('status', 'tersedia');
         }, 'fasilitas']);
 
+        if (Schema::hasTable('tb_ulasan_kos')) {
+            $query->withAvg('ulasan', 'rating')->withCount('ulasan');
+        }
+
         if ($request->filled('search')) {
             $search = $request->string('search');
             $query->where(function ($q) use ($search) {
@@ -33,7 +39,7 @@ class LandingController extends Controller
             });
         }
 
-        $kosList = $query->latest()->paginate(12);
+        $kosList = $query->latest()->paginate(10);
         $paketList = PaketLangganan::withCount([
             'langganan as aktif_count' => fn ($q) => $q->where('status', 'aktif'),
         ])->orderBy('harga')->get();
@@ -56,11 +62,77 @@ class LandingController extends Controller
     {
         $kos = $kos ?? Kos::latest()->first();
 
+        $ulasanList = collect();
+        $ratingAvg = 0.0;
+        $ulasanCount = 0;
+        $canReview = false;
+        $existingReview = null;
+
         if ($kos) {
             $kos->load(['adminKos', 'kamar.fotoKamar', 'fasilitas', 'peraturan', 'durasiSewa']);
+
+            if (Schema::hasTable('tb_ulasan_kos')) {
+                $ulasanList = UlasanKos::with('penghuni')
+                    ->where('id_kos', $kos->id_kos)
+                    ->latest()
+                    ->get();
+                $ulasanCount = $ulasanList->count();
+                $ratingAvg = $ulasanCount > 0 ? round((float) $ulasanList->avg('rating'), 1) : 0.0;
+
+                if (Auth::guard('penghuni')->check()) {
+                    $penghuniId = Auth::guard('penghuni')->id();
+                    $canReview = Booking::where('id_penghuni', $penghuniId)
+                        ->whereHas('kamar', fn ($q) => $q->where('id_kos', $kos->id_kos))
+                        ->exists();
+                    $existingReview = $ulasanList->firstWhere('id_penghuni', $penghuniId);
+                }
+            }
         }
 
-        return view('public.detail-kos', compact('kos'));
+        return view('public.detail-kos', compact(
+            'kos',
+            'ulasanList',
+            'ratingAvg',
+            'ulasanCount',
+            'canReview',
+            'existingReview'
+        ));
+    }
+
+    /** Simpan atau perbarui ulasan kos oleh penghuni yang terdaftar di kos tersebut. */
+    public function storeUlasan(Request $request, Kos $kos): RedirectResponse
+    {
+        $penghuni = Auth::guard('penghuni')->user();
+
+        $hasBooking = Booking::where('id_penghuni', $penghuni->id_penghuni)
+            ->whereHas('kamar', fn ($q) => $q->where('id_kos', $kos->id_kos))
+            ->exists();
+
+        if (! $hasBooking) {
+            return back()->with('error', 'Ulasan hanya dapat dikirim oleh penghuni yang terdaftar pada kos ini.');
+        }
+
+        $validated = $request->validate([
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'komentar' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'rating.required' => 'Pilih rating bintang 1 sampai 5.',
+            'komentar.required' => 'Tulis ulasan Anda terlebih dahulu.',
+            'komentar.min' => 'Ulasan minimal 5 karakter.',
+        ]);
+
+        UlasanKos::updateOrCreate(
+            [
+                'id_kos' => $kos->id_kos,
+                'id_penghuni' => $penghuni->id_penghuni,
+            ],
+            [
+                'rating' => (int) $validated['rating'],
+                'komentar' => $validated['komentar'],
+            ]
+        );
+
+        return back()->with('success', 'Terima kasih! Ulasan dan rating Anda berhasil disimpan.');
     }
 
     /** Tampilkan halaman detail kamar kos untuk publik. */
@@ -96,6 +168,9 @@ class LandingController extends Controller
         $rules = [
             'tanggal_masuk' => ['required', 'date', 'after_or_equal:today'],
             'durasi_bulan' => ['required', 'integer', 'min:1', 'max:60'],
+            'midtrans_order_id' => ['nullable', 'string', 'max:100'],
+            'metode_pembayaran' => ['nullable', 'string', 'max:50'],
+            'bukti_pembayaran' => ['required_without:midtrans_order_id', 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'catatan' => ['nullable', 'string', 'max:1000'],
         ];
 
@@ -123,6 +198,9 @@ class LandingController extends Controller
             'password.min' => 'Kata sandi minimal 6 karakter.',
             'no_wa.required' => 'Nomor WhatsApp aktif wajib diisi.',
             'tanggal_masuk.after_or_equal' => 'Tanggal mulai masuk minimal hari ini.',
+            'bukti_pembayaran.required_without' => 'Selesaikan pembayaran via Midtrans Gateway atau unggah bukti pembayaran.',
+            'bukti_pembayaran.mimes' => 'Bukti pembayaran harus berupa JPG, PNG, atau PDF.',
+            'bukti_pembayaran.max' => 'Ukuran file bukti pembayaran maksimal 4MB.',
             'foto_ktp.max' => 'Ukuran file KTP maksimal 2MB.',
         ]);
 
@@ -142,7 +220,31 @@ class LandingController extends Controller
             $ktpPath = $request->file('foto_ktp')->store('ktp', 'public');
         }
 
-        DB::transaction(function () use ($validated, $kamar, $penghuniAuth, $googleData, $durasiBulan, $totalTagihan, $ktpPath) {
+        $midtransOrderId = trim((string) ($validated['midtrans_order_id'] ?? ''));
+        $buktiPembayaranPath = null;
+        $metodePembayaran = $validated['metode_pembayaran'] ?? 'Transfer Bank / QRIS';
+        $statusPembayaran = 'menunggu_verifikasi';
+
+        if ($midtransOrderId !== '') {
+            $verifiedOrders = session('midtrans_verified_booking_orders', []);
+            if (isset($verifiedOrders[$midtransOrderId])) {
+                $buktiPembayaranPath = 'midtrans:'.$midtransOrderId;
+                $metodePembayaran = 'Midtrans Gateway';
+                $statusPembayaran = 'lunas';
+            } else {
+                $check = PublicMidtransController::verifyOrderStatus($midtransOrderId);
+                if (! $check['paid']) {
+                    return back()->withInput()->with('error', 'Pembayaran Midtrans belum terverifikasi. Silakan selesaikan pembayaran terlebih dahulu.');
+                }
+                $buktiPembayaranPath = 'midtrans:'.$midtransOrderId;
+                $metodePembayaran = 'Midtrans ('.$check['payment_type'].')';
+                $statusPembayaran = 'lunas';
+            }
+        } elseif ($request->hasFile('bukti_pembayaran')) {
+            $buktiPembayaranPath = $request->file('bukti_pembayaran')->store('bukti-sewa', 'public');
+        }
+
+        DB::transaction(function () use ($validated, $kamar, $penghuniAuth, $googleData, $durasiBulan, $totalTagihan, $ktpPath, $buktiPembayaranPath, $metodePembayaran, $statusPembayaran) {
             $noHp = $validated['no_wa'] ?? ($penghuniAuth->no_hp ?? '-');
             if (! str_starts_with($noHp, '+') && ! str_starts_with($noHp, '0')) {
                 $noHp = '+62'.ltrim($noHp, '0');
@@ -169,19 +271,22 @@ class LandingController extends Controller
                 'tanggal_masuk' => $validated['tanggal_masuk'],
                 'durasi_bulan' => $durasiBulan,
                 'total_tagihan' => $totalTagihan,
+                'bukti_pembayaran' => $buktiPembayaranPath,
+                'metode_pembayaran' => $metodePembayaran,
+                'status_pembayaran' => $statusPembayaran,
                 'catatan' => $validated['catatan'] ?? null,
                 'status' => 'menunggu',
             ]);
 
             Notifikasi::create([
                 'id_admin_kos' => $kamar->kos->id_admin_kos,
-                'judul' => 'Pengajuan Booking Baru',
-                'pesan' => "Calon penghuni {$penghuni->nama} mengajukan sewa {$kamar->nama_kamar} ({$durasiBulan} bulan).",
+                'judul' => 'Pengajuan Booking & Bukti Bayar Baru',
+                'pesan' => "Calon penghuni {$penghuni->nama} mengajukan sewa {$kamar->nama_kamar} ({$durasiBulan} bulan) beserta bukti pembayaran awal.",
                 'tanggal' => now(),
                 'status' => 'belum_dibaca',
             ]);
         });
 
-        return back()->with('success', 'Pengajuan sewa kamar berhasil dikirim! Akun portal penghuni Anda sudah dibuat dan sedang menunggu persetujuan Admin Kos.');
+        return back()->with('success', 'Pengajuan sewa & bukti pembayaran bulan pertama berhasil dikirim! Akun portal penghuni Anda sedang menunggu verifikasi Admin Kos. Setelah disetujui, tagihan bulan pertama otomatis Lunas.');
     }
 }

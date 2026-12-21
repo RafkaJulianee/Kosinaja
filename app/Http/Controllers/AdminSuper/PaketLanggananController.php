@@ -16,7 +16,7 @@ class PaketLanggananController extends Controller
         $paketList = PaketLangganan::withCount([
             'langganan',
             'langganan as aktif_count' => fn ($q) => $q->where('status', 'aktif'),
-        ])->orderBy('harga')->paginate(15);
+        ])->orderBy('harga')->paginate(10);
 
         $totalPaket = PaketLangganan::count();
         $totalAktif = $paketList->sum('aktif_count');

@@ -20,7 +20,7 @@ class NotifikasiController extends Controller
         $notifikasiList = Notifikasi::with('penghuni')
             ->where('id_admin_kos', $adminKosId)
             ->latest('tanggal')
-            ->paginate(20);
+            ->paginate(10);
 
         $penghuniList = Penghuni::whereHas('booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $adminKosId))
             ->where('status_akun', 'aktif')

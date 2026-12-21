@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminKos\KontrakSewaController;
 use App\Http\Controllers\AdminKos\LanggananController;
 use App\Http\Controllers\AdminKos\NotifikasiController;
 use App\Http\Controllers\AdminKos\PengaduanController;
+use App\Http\Controllers\AdminKos\PengaduanSistemController;
 use App\Http\Controllers\AdminKos\ProfilController;
 use App\Http\Controllers\AdminKos\TagihanController;
 use App\Http\Controllers\AdminKos\VerifikasiPembayaranController;
@@ -49,6 +50,10 @@ Route::prefix('admin-kos')
         Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
         Route::get('/pengaduan/{pengaduan}', [PengaduanController::class, 'show'])->name('pengaduan.show');
         Route::patch('/pengaduan/{pengaduan}/status', [PengaduanController::class, 'updateStatus'])->name('pengaduan.update-status');
+
+        Route::get('/pengaduan-sistem', [PengaduanSistemController::class, 'index'])->name('pengaduan-sistem.index');
+        Route::get('/pengaduan-sistem/create', [PengaduanSistemController::class, 'create'])->name('pengaduan-sistem.create');
+        Route::post('/pengaduan-sistem', [PengaduanSistemController::class, 'store'])->name('pengaduan-sistem.store');
 
         Route::get('/verifikasi-pembayaran', [VerifikasiPembayaranController::class, 'index'])->name('verifikasi.index');
         Route::get('/verifikasi-pembayaran/{pembayaran}', [VerifikasiPembayaranController::class, 'show'])->name('verifikasi.show');

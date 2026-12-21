@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\KontrakSewa;
 use App\Models\Notifikasi;
+use App\Models\PembayaranSewa;
 use App\Models\Tagihan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,12 @@ class BookingController extends Controller
         $adminKosId = Auth::guard('admin_kos')->id();
 
         DB::transaction(function () use ($validated, $booking, $adminKosId) {
-            $booking->update(['status' => 'disetujui']);
+            $hasUpfrontPayment = ! empty($booking->bukti_pembayaran);
+
+            $booking->update([
+                'status' => 'disetujui',
+                'status_pembayaran' => $hasUpfrontPayment ? 'lunas' : ($booking->status_pembayaran ?? 'belum_bayar'),
+            ]);
             $booking->penghuni->update(['status_akun' => 'aktif']);
             $booking->kamar->update(['status' => 'terisi']);
 
@@ -72,26 +78,41 @@ class BookingController extends Controller
                 'status' => 'aktif',
             ]);
 
-            Tagihan::create([
+            $tagihan = Tagihan::create([
                 'id_kontrak' => $kontrak->id_kontrak,
                 'tanggal_tagihan' => now()->toDateString(),
                 'tanggal_jatuh_tempo' => now()->addDays(7)->toDateString(),
                 'jumlah_tagihan' => $totalHarga,
-                'status' => 'belum_bayar',
+                'status' => $hasUpfrontPayment ? 'lunas' : 'belum_bayar',
             ]);
+
+            if ($hasUpfrontPayment) {
+                PembayaranSewa::create([
+                    'id_tagihan' => $tagihan->id_tagihan,
+                    'id_admin_kos' => $adminKosId,
+                    'tanggal_pembayaran' => now(),
+                    'jumlah_bayar' => $totalHarga,
+                    'bukti_pembayaran' => $booking->bukti_pembayaran,
+                    'status' => 'disetujui',
+                ]);
+            }
 
             Notifikasi::create([
                 'id_admin_kos' => $adminKosId,
                 'id_penghuni' => $booking->id_penghuni,
-                'judul' => 'Booking Kamar Disetujui',
-                'pesan' => "Booking Anda untuk kamar {$booking->kamar->nama_kamar} telah disetujui. Akun Anda kini aktif, kontrak sewa dan tagihan awal telah dibuat.",
+                'judul' => $hasUpfrontPayment ? 'Booking Disetujui & Tagihan Bulan Pertama Lunas' : 'Booking Kamar Disetujui',
+                'pesan' => $hasUpfrontPayment
+                    ? "Booking Anda untuk kamar {$booking->kamar->nama_kamar} telah disetujui. Pembayaran awal terverifikasi sehingga tagihan bulan pertama Anda sudah LUNAS."
+                    : "Booking Anda untuk kamar {$booking->kamar->nama_kamar} telah disetujui. Akun Anda kini aktif, kontrak sewa dan tagihan awal telah dibuat.",
                 'tanggal' => now(),
                 'status' => 'belum_dibaca',
             ]);
         });
 
         return redirect()->route('admin.booking.index')
-            ->with('success', 'Booking disetujui, akun penghuni diaktifkan, dan kontrak sewa berhasil dibuat.');
+            ->with('success', $booking->bukti_pembayaran
+                ? 'Booking disetujui, akun penghuni diaktifkan, dan tagihan bulan pertama otomatis ditandai LUNAS.'
+                : 'Booking disetujui, akun penghuni diaktifkan, dan kontrak sewa berhasil dibuat.');
     }
 
     /** Tolak pengajuan dan kirim pemberitahuan. */

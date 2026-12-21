@@ -279,6 +279,11 @@
                 </a>
 
                 <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="{{ route('admin-super.admin-kos.penghuni', $adminKos->id_admin_kos) }}"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EEF4FF] border border-blue-200/90 hover:bg-blue-100/70 text-[#2563EB] text-[12.5px] font-semibold transition">
+                        <span>Lihat Data Penghuni</span>
+                    </a>
+
                     @if ($waDigits)
                         <a href="https://wa.me/{{ $waDigits }}"
                            target="_blank"

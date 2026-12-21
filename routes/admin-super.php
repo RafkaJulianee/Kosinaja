@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminSuper\AdminKosController;
 use App\Http\Controllers\AdminSuper\DashboardController;
 use App\Http\Controllers\AdminSuper\NotifikasiController;
 use App\Http\Controllers\AdminSuper\PaketLanggananController;
+use App\Http\Controllers\AdminSuper\PengaduanController;
 use App\Http\Controllers\AdminSuper\PengaturanPlatformController;
 use App\Http\Controllers\AdminSuper\TransaksiLanggananController;
 use App\Http\Controllers\AdminSuper\VerifikasiPembayaranController;
@@ -28,6 +29,7 @@ Route::prefix('admin-super')
 
         Route::get('/admin-kos', [AdminKosController::class, 'index'])->name('admin-kos.index');
         Route::get('/admin-kos/{adminKos}', [AdminKosController::class, 'show'])->name('admin-kos.show');
+        Route::get('/admin-kos/{adminKos}/penghuni', [AdminKosController::class, 'penghuni'])->name('admin-kos.penghuni');
         Route::patch('/admin-kos/{adminKos}/status', [AdminKosController::class, 'updateStatus'])->name('admin-kos.status');
         Route::patch('/admin-kos/{adminKos}/aktifkan', [AdminKosController::class, 'aktifkan'])->name('admin-kos.aktifkan');
         Route::patch('/admin-kos/{adminKos}/nonaktifkan', [AdminKosController::class, 'nonaktifkan'])->name('admin-kos.nonaktifkan');
@@ -49,7 +51,12 @@ Route::prefix('admin-super')
         Route::put('/pengaturan-platform', [PengaturanPlatformController::class, 'update'])->name('pengaturan-platform.update');
         Route::get('/pengaturan', [PengaturanPlatformController::class, 'index'])->name('pengaturan');
 
+        Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
+        Route::get('/pengaduan/{pengaduan}', [PengaduanController::class, 'show'])->name('pengaduan.show');
+        Route::patch('/pengaduan/{pengaduan}/status', [PengaduanController::class, 'updateStatus'])->name('pengaduan.update-status');
+
         Route::get('/laporan-pendapatan', [DashboardController::class, 'laporanPendapatan'])->name('laporan-pendapatan');
+        Route::get('/laporan-pendapatan/export', [DashboardController::class, 'exportLaporanKeuangan'])->name('laporan-pendapatan.export');
 
         Route::view('/profil', 'admin-super.profil')->name('profil');
         Route::put('/profil', function (Request $request) {

@@ -33,7 +33,7 @@ class TransaksiLanggananController extends Controller
 
         $transaksiList = $baseQuery->latest('tanggal_pembayaran')
             ->latest('id_pembayaran_langganan')
-            ->paginate(15)
+            ->paginate(10)
             ->withQueryString();
 
         // KPI Cards (Real DB)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PublicMidtransController;
 use App\Models\AdminKos;
 use App\Models\AdminSuper;
 use App\Models\Booking;
@@ -218,6 +219,9 @@ class AuthController extends Controller
             'id_kamar' => ['required', 'exists:tb_kamar,id_kamar'],
             'tanggal_masuk' => ['required', 'date', 'after_or_equal:today'],
             'durasi_bulan' => ['required', 'integer', 'min:1', 'max:60'],
+            'midtrans_order_id' => ['nullable', 'string', 'max:100'],
+            'metode_pembayaran' => ['nullable', 'string', 'max:50'],
+            'bukti_pembayaran' => ['required_without:midtrans_order_id', 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'catatan' => ['nullable', 'string', 'max:1000'],
             'password' => $passwordRule,
         ], [
@@ -226,6 +230,9 @@ class AuthController extends Controller
             'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
             'id_kamar.required' => 'Silakan pilih kos dan kamar yang ingin ditempati.',
             'tanggal_masuk.after_or_equal' => 'Tanggal mulai masuk minimal hari ini.',
+            'bukti_pembayaran.required_without' => 'Selesaikan pembayaran via Midtrans Gateway atau unggah bukti pembayaran.',
+            'bukti_pembayaran.mimes' => 'Bukti pembayaran harus berupa JPG, PNG, atau PDF.',
+            'bukti_pembayaran.max' => 'Ukuran file bukti pembayaran maksimal 4MB.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
@@ -250,9 +257,35 @@ class AuthController extends Controller
         $ktpPath = $request->hasFile('foto_ktp')
             ? $request->file('foto_ktp')->store('ktp', 'public')
             : null;
+        $midtransOrderId = trim((string) ($validated['midtrans_order_id'] ?? ''));
+        $buktiPembayaranPath = null;
+        $metodePembayaran = $validated['metode_pembayaran'] ?? 'Transfer Bank / QRIS';
+        $statusPembayaran = 'menunggu_verifikasi';
+
+        if ($midtransOrderId !== '') {
+            $verifiedOrders = session('midtrans_verified_booking_orders', []);
+            if (isset($verifiedOrders[$midtransOrderId])) {
+                $buktiPembayaranPath = 'midtrans:'.$midtransOrderId;
+                $metodePembayaran = 'Midtrans Gateway';
+                $statusPembayaran = 'lunas';
+            } else {
+                $check = PublicMidtransController::verifyOrderStatus($midtransOrderId);
+                if (! $check['paid']) {
+                    return back()->withErrors([
+                        'bukti_pembayaran' => 'Pembayaran Midtrans belum terverifikasi. Silakan selesaikan pembayaran terlebih dahulu.',
+                    ])->withInput();
+                }
+                $buktiPembayaranPath = 'midtrans:'.$midtransOrderId;
+                $metodePembayaran = 'Midtrans ('.$check['payment_type'].')';
+                $statusPembayaran = 'lunas';
+            }
+        } elseif ($request->hasFile('bukti_pembayaran')) {
+            $buktiPembayaranPath = $request->file('bukti_pembayaran')->store('bukti-sewa', 'public');
+        }
+
         $plainPassword = ! empty($validated['password']) ? $validated['password'] : Str::random(32);
 
-        DB::transaction(function () use ($validated, $googleData, $plainPassword, $ktpPath, $kamar, $durasiBulan, $totalTagihan) {
+        DB::transaction(function () use ($validated, $googleData, $plainPassword, $ktpPath, $buktiPembayaranPath, $metodePembayaran, $statusPembayaran, $kamar, $durasiBulan, $totalTagihan) {
             $penghuni = Penghuni::create([
                 'nama' => $validated['nama'],
                 'email' => strtolower(trim($validated['email'])),
@@ -274,6 +307,9 @@ class AuthController extends Controller
                 'tanggal_masuk' => $validated['tanggal_masuk'],
                 'durasi_bulan' => $durasiBulan,
                 'total_tagihan' => $totalTagihan,
+                'bukti_pembayaran' => $buktiPembayaranPath,
+                'metode_pembayaran' => $metodePembayaran,
+                'status_pembayaran' => $statusPembayaran,
                 'catatan' => $validated['catatan'] ?? null,
                 'status' => 'menunggu',
             ]);
@@ -281,8 +317,8 @@ class AuthController extends Controller
             Notifikasi::create([
                 'id_admin_kos' => $kamar->kos->id_admin_kos,
                 'id_penghuni' => $penghuni->id_penghuni,
-                'judul' => 'Pendaftaran & Pengajuan Penghuni Baru',
-                'pesan' => "Calon penghuni {$penghuni->nama} mendaftar dan mengajukan kamar {$kamar->nama_kamar} ({$durasiBulan} bulan). Konfirmasi untuk mengaktifkan akunnya.",
+                'judul' => 'Pendaftaran & Bukti Bayar Penghuni Baru',
+                'pesan' => "Calon penghuni {$penghuni->nama} mendaftar kamar {$kamar->nama_kamar} ({$durasiBulan} bulan) beserta bukti pembayaran awal. Konfirmasi untuk mengaktifkan akun & melunaskan tagihan bulan pertama.",
                 'tanggal' => now(),
                 'status' => 'belum_dibaca',
             ]);
@@ -291,7 +327,7 @@ class AuthController extends Controller
         $request->session()->forget('google_register_data');
 
         return redirect()->route('login')
-            ->with('success', 'Pendaftaran Penghuni berhasil dikirim! Silakan tunggu konfirmasi persetujuan dari Admin Kos sebelum dapat masuk ke portal.');
+            ->with('success', 'Pendaftaran & bukti pembayaran bulan pertama berhasil dikirim! Setelah disetujui Admin Kos, akun Anda aktif dan tagihan bulan pertama otomatis Lunas.');
     }
 
     /** Keluarkan sesi pengguna dari semua guard aktif. */

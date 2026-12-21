@@ -24,7 +24,7 @@ class PengaduanController extends Controller
             $query->where('status', $request->string('status'));
         }
 
-        $pengaduanList = $query->latest('tanggal_pengaduan')->paginate(15);
+        $pengaduanList = $query->latest('tanggal_pengaduan')->paginate(10);
 
         return view('admin-kos.pengaduan.index', compact('pengaduanList'));
     }

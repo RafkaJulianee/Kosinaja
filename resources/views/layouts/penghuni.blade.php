@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="{{ asset('css/penghuni.css') }}">
     <style>
         @media (max-width: 1023px) {
-            .main-wrapper { padding-bottom: 92px !important; }
+            .main-wrapper { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
         }
     </style>
 @endsection
@@ -115,23 +115,23 @@
             const steps = [
                 {
                     href: @json(route('penghuni.beranda')),
-                    title: '1. Beranda Penghuni',
+                    title: '1. Beranda',
                     desc: 'Lihat ringkasan kamar aktif, status kontrak, tagihan belum lunas, dan pintasan aksi cepat.'
                 },
                 {
-                    href: @json(route('penghuni.informasi-kamar')),
-                    title: '2. Informasi Kamar',
-                    desc: 'Cek detail kamar yang Anda tempati, fasilitas kos, serta peraturan yang berlaku.'
-                },
-                {
-                    href: @json(route('penghuni.kontrak-sewa')),
-                    title: '3. Kontrak Sewa',
-                    desc: 'Pantau masa berlaku kontrak sewa Anda dan rincian biaya sewanya.'
-                },
-                {
                     href: @json(route('penghuni.tagihan-sewa')),
-                    title: '4. Tagihan Sewa',
-                    desc: 'Lihat tagihan sewa bulanan dan unggah bukti pembayaran langsung dari menu ini.'
+                    title: '2. Tagihan Sewa',
+                    desc: 'Lihat tagihan sewa bulanan dan bayar langsung atau unggah bukti pembayaran dari menu ini.'
+                },
+                {
+                    href: @json(route('penghuni.pengaduan')),
+                    title: '3. Pengaduan',
+                    desc: 'Kirim laporan kerusakan atau keluhan kamar langsung ke pemilik kos.'
+                },
+                {
+                    href: @json(route('penghuni.informasi-kamar')),
+                    title: '4. Informasi Kamar & Ulasan',
+                    desc: 'Cek detail kamar, fasilitas, peraturan kos, serta berikan rating bintang & ulasan Anda.'
                 },
                 {
                     href: @json(route('penghuni.riwayat-pembayaran')),
@@ -139,13 +139,18 @@
                     desc: 'Lacak seluruh catatan pembayaran yang sudah diverifikasi maupun yang sedang diproses.'
                 },
                 {
-                    href: @json(route('penghuni.pengaduan')),
-                    title: '6. Pengaduan & Keluhan',
-                    desc: 'Kirim laporan kerusakan atau keluhan kamar langsung ke pemilik kos.'
+                    href: @json(route('penghuni.kontrak-sewa')),
+                    title: '6. Kontrak Sewa',
+                    desc: 'Pantau masa berlaku kontrak sewa Anda dan rincian biaya sewanya.'
+                },
+                {
+                    href: @json(route('penghuni.notifikasi')),
+                    title: '7. Notifikasi',
+                    desc: 'Lihat semua pemberitahuan status booking, tagihan, dan tanggapan pengaduan.'
                 },
                 {
                     href: @json(route('penghuni.profil')),
-                    title: '7. Profil Saya',
+                    title: '8. Profil Saya',
                     desc: 'Perbarui data diri, nomor WhatsApp, dan kata sandi akun Anda kapan saja.'
                 }
             ];
@@ -161,8 +166,8 @@
 
             function findTarget(href) {
                 if (window.innerWidth < 1024) {
-                    return document.querySelector(`nav.kosin-dock a[href="${href}"]`)
-                        || document.querySelector('nav.kosin-dock button:last-child, nav.kosin-dock a:last-child');
+                    return document.querySelector(`nav.kosin-mobile-dock a[href="${href}"]`)
+                        || document.querySelector('.kosin-dock-menu-btn');
                 }
                 return document.querySelector(`aside nav a[href="${href}"], #sidebar nav a[href="${href}"]`);
             }

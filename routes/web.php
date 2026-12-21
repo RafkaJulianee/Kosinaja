@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PublicMidtransController;
 use App\Models\Notifikasi;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -16,9 +17,12 @@ use Illuminate\Support\Facades\Storage;
 
 Route::get('/', [LandingController::class, 'index'])->name('public.landing');
 Route::get('/detail-kos/{kos?}', [LandingController::class, 'detailKos'])->name('public.detail-kos');
+Route::post('/detail-kos/{kos}/ulasan', [LandingController::class, 'storeUlasan'])->middleware('role:penghuni')->name('public.detail-kos.ulasan.store');
 Route::get('/detail-kamar/{kamar}', [LandingController::class, 'detailKamar'])->name('public.detail-kamar');
 Route::get('/booking-kamar/{kamar?}', [LandingController::class, 'showBookingForm'])->name('public.booking-kamar');
 Route::post('/booking-kamar/{kamar}', [LandingController::class, 'storeBooking'])->name('public.booking-kamar.store');
+Route::post('/midtrans/booking-token', [PublicMidtransController::class, 'bookingToken'])->middleware('throttle:20,1')->name('public.midtrans.booking-token');
+Route::post('/midtrans/booking-confirm', [PublicMidtransController::class, 'bookingConfirm'])->middleware('throttle:30,1')->name('public.midtrans.booking-confirm');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');

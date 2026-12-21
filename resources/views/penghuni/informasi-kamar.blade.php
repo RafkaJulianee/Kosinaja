@@ -499,6 +499,66 @@
                             @endforelse
                         </div>
                     </section>
+
+                    @if ($pKos)
+                        <section id="ulasan-saya" class="card-surface">
+                            <div class="card-header-row" style="align-items:flex-start;">
+                                <div>
+                                    <h2 class="card-title">Beri Ulasan &amp; Rating Kos</h2>
+                                    <p class="card-subtitle">Ulasan &amp; bintang Anda otomatis tampil di halaman <strong>Detail Kos</strong> dan <strong>Landing Page</strong>.</p>
+                                </div>
+                                <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:11.5px;font-weight:700;white-space:nowrap;">
+                                    &#9733; {{ number_format((float) ($ratingAvg ?? 0), 1) }} ({{ $ulasanCount ?? 0 }})
+                                </span>
+                            </div>
+
+                            @if (session('success'))
+                                <div style="margin-bottom:12px;padding:10px 14px;border-radius:10px;background:#ecfdf5;border:1px solid #bbf7d0;color:#047857;font-size:12.5px;font-weight:600;">
+                                    {{ session('success') }}
+                                </div>
+                            @endif
+
+                            @if (session('error'))
+                                <div style="margin-bottom:12px;padding:10px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12.5px;font-weight:600;">
+                                    {{ session('error') }}
+                                </div>
+                            @endif
+
+                            <form method="POST" action="{{ route('penghuni.ulasan.store') }}" style="display:flex;flex-direction:column;gap:14px;">
+                                @csrf
+                                @php $currentRating = (int) old('rating', $existingReview?->rating ?? 5); @endphp
+                                <input type="hidden" name="rating" id="kamarRatingInput" value="{{ $currentRating }}">
+
+                                <div>
+                                    <span style="display:block;font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px;">Pilih Rating Bintang</span>
+                                    <div id="kamarStarPicker" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                                        @for ($s = 1; $s <= 5; $s++)
+                                            <button type="button" data-star="{{ $s }}" aria-label="{{ $s }} Bintang" style="padding:3px;cursor:pointer;background:none;border:none;">
+                                                <svg width="28" height="28" viewBox="0 0 20 20" fill="{{ $s <= $currentRating ? '#fbbf24' : '#e2e8f0' }}">
+                                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                                </svg>
+                                            </button>
+                                        @endfor
+                                        <span id="kamarRatingText" style="margin-left:6px;font-size:12px;font-weight:700;color:#475569;">{{ $currentRating }} / 5 Bintang</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="kamarKomentar" class="field-label" style="margin-bottom:6px;display:block;">Ulasan Anda</label>
+                                    <textarea id="kamarKomentar" name="komentar" rows="3" required class="field-input" placeholder="Ceritakan pengalaman tinggal Anda (kenyamanan kamar, kebersihan, fasilitas, keramahan pemilik)...">{{ old('komentar', $existingReview?->komentar ?? '') }}</textarea>
+                                </div>
+
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                                    <a href="{{ route('public.detail-kos', $pKos->id_kos) }}#ulasan-kos" target="_blank" class="btn-link-admin">
+                                        Lihat di Detail Kos &rarr;
+                                    </a>
+                                    <button type="submit" class="btn-primary-dark">
+                                        {{ $existingReview ? 'Perbarui Ulasan' : 'Kirim Ulasan' }}
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+                    @endif
                 </div>
             </div>
         </main>
@@ -598,5 +658,23 @@
             closeModal('adminModal');
             showToast('Pesan berhasil dikirim ke Admin Kos ({{ $pAdminNama }})');
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const picker = document.getElementById('kamarStarPicker');
+            const input = document.getElementById('kamarRatingInput');
+            const label = document.getElementById('kamarRatingText');
+            if (!picker || !input) return;
+
+            picker.querySelectorAll('button[data-star]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const val = Number(btn.dataset.star);
+                    input.value = val;
+                    if (label) label.textContent = `${val} / 5 Bintang`;
+                    picker.querySelectorAll('button[data-star] svg').forEach((svg, idx) => {
+                        svg.setAttribute('fill', idx < val ? '#fbbf24' : '#e2e8f0');
+                    });
+                });
+            });
+        });
     </script>
 @endpush

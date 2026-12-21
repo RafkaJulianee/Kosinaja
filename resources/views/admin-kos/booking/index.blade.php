@@ -156,8 +156,32 @@
                                     <td class="py-3.5 px-4 align-middle text-slate-700 font-medium">
                                         {{ $bk->tanggal_masuk ? $bk->tanggal_masuk->format('d M Y') : '-' }}
                                     </td>
-                                    <td class="py-3.5 px-4 align-middle font-bold text-slate-900">
-                                        Rp {{ number_format($bk->total_tagihan ?? ($kamar->harga ?? 0), 0, ',', '.') }}
+                                    <td class="py-3.5 px-4 align-middle">
+                                        <div class="font-bold text-slate-900">Rp {{ number_format($bk->total_tagihan ?? ($kamar->harga ?? 0), 0, ',', '.') }}</div>
+                                        @if ($bk->bukti_pembayaran)
+                                            @php $isMidtransPaid = str_starts_with((string) $bk->bukti_pembayaran, 'midtrans:'); @endphp
+                                            <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                                                @if ($isMidtransPaid)
+                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10.5px] font-bold">
+                                                        ✓ Lunas Midtrans
+                                                    </span>
+                                                @else
+                                                    <a href="{{ url('media/' . $bk->bukti_pembayaran) }}" target="_blank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-semibold hover:bg-blue-100">
+                                                        Lihat Bukti
+                                                    </a>
+                                                    @if ($bk->status_pembayaran === 'lunas')
+                                                        <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">Lunas</span>
+                                                    @else
+                                                        <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-bold">Ada Bukti</span>
+                                                    @endif
+                                                @endif
+                                            </div>
+                                            @if ($bk->metode_pembayaran)
+                                                <div class="text-[10px] text-slate-400 mt-0.5">{{ $bk->metode_pembayaran }}</div>
+                                            @endif
+                                        @else
+                                            <span class="text-[10.5px] text-slate-400">Belum ada bukti</span>
+                                        @endif
                                     </td>
                                     <td class="py-3.5 px-4 align-middle">
                                         @if ($bk->status === 'menunggu')

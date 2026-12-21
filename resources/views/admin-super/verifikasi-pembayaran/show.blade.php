@@ -69,6 +69,14 @@
                         <img src="{{ $buktiUrl }}" alt="Bukti Pembayaran" class="max-h-96 rounded-xl border border-slate-200 object-contain">
                     </a>
                 </div>
+            @else
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 font-bold">✓</span>
+                    <div>
+                        <p class="text-xs font-extrabold text-emerald-900">Pembayaran Otomatis via Midtrans Gateway</p>
+                        <p class="text-[11.5px] text-emerald-700">Transaksi diverifikasi otomatis oleh Midtrans sehingga tidak memerlukan unggahan bukti transfer manual.</p>
+                    </div>
+                </div>
             @endif
 
             @if ($pembayaran->status === 'menunggu_verifikasi')

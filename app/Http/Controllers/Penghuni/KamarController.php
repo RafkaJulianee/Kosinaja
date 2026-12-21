@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Penghuni;
 
 use App\Http\Controllers\Controller;
 use App\Models\KontrakSewa;
+use App\Models\UlasanKos;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class KamarController extends Controller
@@ -20,6 +22,21 @@ class KamarController extends Controller
             ->latest()
             ->first();
 
-        return view('penghuni.informasi-kamar', compact('kontrakAktif'));
+        $kos = $kontrakAktif?->booking?->kamar?->kos;
+        $existingReview = null;
+        $ratingAvg = 0.0;
+        $ulasanCount = 0;
+
+        if ($kos && Schema::hasTable('tb_ulasan_kos')) {
+            $existingReview = UlasanKos::where('id_kos', $kos->id_kos)
+                ->where('id_penghuni', $penghuniId)
+                ->first();
+            $ulasanCount = UlasanKos::where('id_kos', $kos->id_kos)->count();
+            $ratingAvg = $ulasanCount > 0
+                ? round((float) UlasanKos::where('id_kos', $kos->id_kos)->avg('rating'), 1)
+                : 0.0;
+        }
+
+        return view('penghuni.informasi-kamar', compact('kontrakAktif', 'existingReview', 'ratingAvg', 'ulasanCount'));
     }
 }

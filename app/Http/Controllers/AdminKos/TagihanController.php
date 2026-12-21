@@ -28,7 +28,7 @@ class TagihanController extends Controller
             $query->where('status', $request->string('status'));
         }
 
-        $tagihanList = $query->latest('tanggal_tagihan')->paginate(15);
+        $tagihanList = $query->latest('tanggal_tagihan')->paginate(10);
 
         return view('admin-kos.tagihan.index', compact('tagihanList'));
     }

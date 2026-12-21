@@ -8,6 +8,7 @@ use App\Http\Controllers\Penghuni\PengaduanController;
 use App\Http\Controllers\Penghuni\ProfilController;
 use App\Http\Controllers\Penghuni\RiwayatPembayaranController;
 use App\Http\Controllers\Penghuni\TagihanController;
+use App\Http\Controllers\Penghuni\UlasanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +38,9 @@ Route::prefix('penghuni')
         Route::get('/pengaduan/create', [PengaduanController::class, 'create'])->name('pengaduan.create');
         Route::post('/pengaduan', [PengaduanController::class, 'store'])->name('pengaduan.store');
         Route::get('/pengaduan/{pengaduan}', [PengaduanController::class, 'show'])->name('pengaduan.show');
+
+        Route::get('/ulasan', fn () => redirect()->route('penghuni.informasi-kamar')->withFragment('ulasan-saya'))->name('ulasan');
+        Route::post('/ulasan', [UlasanController::class, 'store'])->name('ulasan.store');
 
         Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
         Route::post('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'markAsRead'])->name('notifikasi.baca');

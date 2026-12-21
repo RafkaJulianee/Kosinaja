@@ -17,7 +17,7 @@ class NotifikasiController extends Controller
 
         $notifikasiList = Notifikasi::where('id_penghuni', $penghuniId)
             ->latest('tanggal')
-            ->paginate(20);
+            ->paginate(10);
 
         return view('penghuni.notifikasi', compact('notifikasiList'));
     }

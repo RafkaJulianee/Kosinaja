@@ -25,7 +25,7 @@ class VerifikasiPembayaranController extends Controller
             $query->where('status', $request->string('status'));
         }
 
-        $pembayaranList = $query->latest('tanggal_pembayaran')->paginate(15);
+        $pembayaranList = $query->latest('tanggal_pembayaran')->paginate(10);
 
         return view('admin-kos.verifikasi-pembayaran.index', compact('pembayaranList'));
     }

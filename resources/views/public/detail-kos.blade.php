@@ -88,65 +88,53 @@
         </div>
 
         {{-- Title --}}
-        <div class="mb-5">
-            <div>
-                <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                    {{ $namaKos }}
-                </h1>
-                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-                    <span class="inline-flex items-center gap-1 font-semibold text-slate-900">
-                        <svg class="h-3.5 w-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                        4.9 <span class="font-normal text-slate-500">(Terverifikasi)</span>
-                    </span>
-                    <span class="text-slate-300">&bull;</span>
-                    <span class="inline-flex items-center gap-1 text-slate-600">
-                        <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        {{ $alamatKos }}
-                    </span>
-                </div>
+        <div class="mb-4">
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                {{ $namaKos }}
+            </h1>
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                <a href="#ulasan-kos" class="inline-flex items-center gap-1 font-semibold text-slate-900 hover:text-amber-600 transition">
+                    <svg class="h-3.5 w-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                    @if (($ulasanCount ?? 0) > 0)
+                        {{ number_format((float) $ratingAvg, 1) }} <span class="font-normal text-slate-500">({{ $ulasanCount }} ulasan)</span>
+                    @else
+                        Baru <span class="font-normal text-slate-500">(Belum ada ulasan)</span>
+                    @endif
+                </a>
+                <span class="text-slate-300">&bull;</span>
+                <span class="inline-flex items-center gap-1 text-slate-600">
+                    <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    {{ $alamatKos }}
+                </span>
             </div>
         </div>
 
-        {{-- Photo Gallery Grid --}}
-        <section class="mb-6 grid grid-cols-1 gap-3 lg:grid-cols-12">
-            <div onclick="openGalleryModal(0)" class="cursor-pointer relative h-[220px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[260px] lg:col-span-7 lg:h-[280px]">
-                <img src="{{ $photo1 }}" alt="{{ $caption1 }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
-                <span class="absolute bottom-3.5 left-3.5 rounded-lg bg-slate-900/75 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+        {{-- Clean Single Hero Photo (klik untuk lihat semua foto di lightbox) --}}
+        <section class="mb-6">
+            <div onclick="openGalleryModal(0)" class="group relative h-[220px] sm:h-[300px] lg:h-[340px] w-full cursor-pointer overflow-hidden rounded-2xl bg-slate-200 shadow-xs">
+                <img src="{{ $photo1 }}" alt="{{ $caption1 }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]">
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/60 to-transparent"></div>
+                <span class="absolute bottom-3.5 left-4 text-xs font-semibold text-white/95 drop-shadow-sm">
                     {{ $caption1 }}
                 </span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 lg:col-span-5 lg:grid-cols-1 lg:grid-rows-2">
-                <div onclick="openGalleryModal({{ $galleryPhotos->count() > 1 ? 1 : 0 }})" class="cursor-pointer relative h-[120px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[134px]">
-                    <img src="{{ $photo2 }}" alt="{{ $caption2 }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
-                    <span class="absolute bottom-3 left-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-                        {{ $caption2 }}
-                    </span>
-                </div>
-                <div onclick="openGalleryModal({{ $galleryPhotos->count() > 2 ? 2 : 0 }})" class="cursor-pointer relative h-[120px] overflow-hidden rounded-2xl bg-slate-200 sm:h-[134px]">
-                    <img src="{{ $photo3 }}" alt="{{ $caption3 }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
-                    <span class="absolute bottom-3 left-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-                        {{ $caption3 }}
-                    </span>
-                    <button type="button" onclick="event.stopPropagation(); openGalleryModal(0)" class="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-1.5 text-[11px] font-bold text-slate-900 shadow-sm backdrop-blur-xs transition hover:bg-white">
-                        <svg class="h-3.5 w-3.5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                        </svg>
-                        Lihat Semua Foto ({{ $galleryPhotos->count() }})
-                    </button>
-                </div>
+                <button type="button" onclick="event.stopPropagation(); openGalleryModal(0)" class="absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-3.5 py-2 text-[11.5px] font-bold text-slate-900 shadow-md backdrop-blur-xs transition hover:bg-white cursor-pointer">
+                    <svg class="h-3.5 w-3.5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+                    </svg>
+                    Lihat Foto ({{ $galleryPhotos->count() }})
+                </button>
             </div>
         </section>
 
         {{-- Main 2-Column Content --}}
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             {{-- Left Column (ordered by frequency of use) --}}
-            <div class="flex flex-col gap-6 lg:col-span-8">
+            <div class="flex flex-col gap-5 lg:col-span-8">
                 {{-- Host & Tentang Properti --}}
                 <section class="order-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
@@ -351,6 +339,73 @@
                                 Koordinat lokasi kos belum diatur oleh pemilik kos.
                             </div>
                         @endif
+                    </div>
+                </section>
+
+                {{-- Ulasan & Rating Penghuni Kos --}}
+                <section id="ulasan-kos" class="order-6 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-[15px] font-bold text-slate-900">Ulasan &amp; Rating Penghuni</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">Hanya penghuni yang terdaftar di {{ $namaKos }} yang dapat memberikan ulasan.</p>
+                        </div>
+                        <div class="flex items-center gap-2 rounded-2xl bg-amber-50 border border-amber-200/80 px-4 py-2">
+                            <svg class="h-5 w-5 fill-amber-400 text-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            <div class="leading-tight">
+                                <span class="text-base font-extrabold text-slate-900">{{ number_format((float) ($ratingAvg ?? 0), 1) }}</span>
+                                <span class="text-[11px] font-semibold text-slate-500"> / 5 ({{ $ulasanCount ?? 0 }} ulasan)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (session('success'))
+                        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-700">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+                    @if (session('error'))
+                        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
+                    {{-- Info: Form ulasan ada di Portal Penghuni --}}
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                        <span>Ulasan ditulis oleh penghuni resmi melalui menu <strong>Informasi Kamar</strong> di Portal Penghuni.</span>
+                        @if (!empty($canReview))
+                            <a href="{{ route('penghuni.informasi-kamar') }}#ulasan-saya" class="font-bold text-blue-600 hover:underline">Tulis / Edit Ulasan &rarr;</a>
+                        @elseif (!\Illuminate\Support\Facades\Auth::guard('penghuni')->check())
+                            <a href="{{ route('login') }}" class="font-bold text-blue-600 hover:underline">Masuk Portal Penghuni &rarr;</a>
+                        @endif
+                    </div>
+
+                    {{-- Daftar Ulasan --}}
+                    <div class="space-y-3">
+                        @forelse ($ulasanList ?? [] as $ulasan)
+                            @php
+                                $namaP = $ulasan->penghuni?->nama ?? 'Penghuni';
+                                $inisialP = strtoupper(substr($namaP, 0, 1));
+                            @endphp
+                            <article class="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">{{ $inisialP }}</span>
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-900">{{ $namaP }}</p>
+                                            <p class="text-[10.5px] text-slate-400">{{ $ulasan->created_at?->translatedFormat('d M Y') }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-0.5 shrink-0" aria-label="{{ $ulasan->rating }} dari 5 bintang">
+                                        @for ($i = 1; $i <= 5; $i++)
+                                            <svg class="h-3.5 w-3.5 {{ $i <= (int) $ulasan->rating ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200' }}" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                        @endfor
+                                    </div>
+                                </div>
+                                <p class="mt-2.5 text-xs leading-relaxed text-slate-700">{{ $ulasan->komentar }}</p>
+                            </article>
+                        @empty
+                            <p class="py-6 text-center text-xs text-slate-400">Belum ada ulasan untuk kos ini. Jadilah penghuni pertama yang memberi rating!</p>
+                        @endforelse
                     </div>
                 </section>
             </div>

@@ -433,6 +433,12 @@
                                                 </form>
                                             @endif
 
+                                            <a href="{{ route('admin-super.admin-kos.penghuni', $adminKos->id_admin_kos) }}"
+                                               title="Lihat Data Penghuni"
+                                               class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#EEF4FF] border border-blue-200/80 hover:bg-blue-100/70 text-[#2563EB] text-[10.5px] font-semibold transition">
+                                                <span>Penghuni</span>
+                                            </a>
+
                                             <a href="{{ route('admin-super.admin-kos.show', $adminKos->id_admin_kos) }}"
                                                title="Detail &amp; Kelola"
                                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[10.5px] font-semibold transition">
