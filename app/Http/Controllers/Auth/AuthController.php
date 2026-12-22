@@ -15,7 +15,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -167,40 +169,23 @@ class AuthController extends Controller
             ]);
 
             $plainPassword = ! empty($validated['password']) ? $validated['password'] : Str::random(32);
+            $payload = [
+                'role' => 'admin_kos',
+                'nama' => $validated['nama'],
+                'email' => strtolower(trim($validated['email'])),
+                'google_id' => $googleData['google_id'] ?? null,
+                'avatar' => $googleData['avatar'] ?? null,
+                'password' => $plainPassword,
+                'no_hp' => $validated['no_hp'],
+                'nama_kos' => $validated['nama_kos'],
+                'alamat_kos' => $validated['alamat_kos'],
+            ];
 
-            DB::transaction(function () use ($validated, $googleData, $plainPassword) {
-                $admin = AdminKos::create([
-                    'nama' => $validated['nama'],
-                    'email' => strtolower(trim($validated['email'])),
-                    'google_id' => $googleData['google_id'] ?? null,
-                    'avatar' => $googleData['avatar'] ?? null,
-                    'password' => $plainPassword,
-                    'no_hp' => $validated['no_hp'],
-                    'status_akun' => 'pending',
-                    'trial_ends_at' => null,
-                ]);
+            if (! $googleData) {
+                return $this->startRegisterOtp($request, $payload);
+            }
 
-                Kos::create([
-                    'id_admin_kos' => $admin->id_admin_kos,
-                    'nama_kos' => $validated['nama_kos'],
-                    'alamat' => $validated['alamat_kos'],
-                ]);
-
-                $adminSuper = AdminSuper::first();
-                if ($adminSuper) {
-                    Notifikasi::create([
-                        'id_admin_super' => $adminSuper->id_admin_super,
-                        'id_admin_kos' => $admin->id_admin_kos,
-                        'judul' => 'Registrasi Mitra Baru (Menunggu Konfirmasi)',
-                        'pesan' => "Mitra {$admin->nama} mendaftarkan properti {$validated['nama_kos']} (Uji Coba 1 Bulan) dan menunggu konfirmasi dari Super Admin.",
-                        'tanggal' => now(),
-                        'status' => 'belum_dibaca',
-                    ]);
-                }
-
-                return $admin;
-            });
-
+            $this->finalizeAdminKosRegistration($payload);
             $request->session()->forget('google_register_data');
 
             return redirect()->route('login')
@@ -308,18 +293,225 @@ class AuthController extends Controller
 
         $plainPassword = ! empty($validated['password']) ? $validated['password'] : Str::random(32);
 
-        DB::transaction(function () use ($validated, $googleData, $plainPassword, $ktpPath, $buktiPembayaranPath, $metodePembayaran, $statusPembayaran, $kamar, $durasiBulan, $totalTagihan) {
+        $payload = [
+            'role' => 'penghuni',
+            'nama' => $validated['nama'],
+            'email' => strtolower(trim($validated['email'])),
+            'google_id' => $googleData['google_id'] ?? null,
+            'avatar' => $googleData['avatar'] ?? null,
+            'password' => $plainPassword,
+            'no_hp' => $validated['no_hp'],
+            'jenis_kelamin' => $validated['jenis_kelamin'],
+            'pekerjaan' => $validated['pekerjaan'] ?? null,
+            'instansi' => $validated['instansi'] ?? null,
+            'foto_ktp' => $ktpPath,
+            'id_kamar' => $kamar->id_kamar,
+            'tanggal_masuk' => $validated['tanggal_masuk'],
+            'durasi_bulan' => $durasiBulan,
+            'total_tagihan' => $totalTagihan,
+            'bukti_pembayaran' => $buktiPembayaranPath,
+            'metode_pembayaran' => $metodePembayaran,
+            'status_pembayaran' => $statusPembayaran,
+            'catatan' => $validated['catatan'] ?? null,
+        ];
+
+        if (! $googleData) {
+            return $this->startRegisterOtp($request, $payload);
+        }
+
+        $this->finalizePenghuniRegistration($payload);
+        $request->session()->forget('google_register_data');
+
+        return redirect()->route('login')
+            ->with('success', 'Pendaftaran & bukti pembayaran bulan pertama berhasil dikirim! Setelah disetujui Admin Kos, akun Anda aktif dan tagihan bulan pertama otomatis Lunas.');
+    }
+
+    /** Tampilkan halaman verifikasi OTP email pendaftaran. */
+    public function showVerifyOtpForm(Request $request): View|RedirectResponse
+    {
+        $pending = $request->session()->get('pending_register_otp');
+        if (! $pending || empty($pending['payload']['email'])) {
+            return redirect()->route('register')
+                ->with('error', 'Sesi verifikasi OTP tidak ditemukan. Silakan daftar kembali.');
+        }
+
+        return view('auth.verify-otp', [
+            'email' => $pending['payload']['email'],
+            'role' => $pending['payload']['role'] ?? 'penghuni',
+            'expiresAt' => $pending['expires_at'] ?? null,
+            'mailIsLog' => config('mail.default') === 'log',
+        ]);
+    }
+
+    /** Verifikasi kode OTP 6 digit lalu selesaikan pembuatan akun. */
+    public function verifyOtp(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'otp' => ['required', 'digits:6'],
+        ], [
+            'otp.required' => 'Masukkan 6 digit kode OTP.',
+            'otp.digits' => 'Kode OTP harus berupa 6 angka.',
+        ]);
+
+        $pending = $request->session()->get('pending_register_otp');
+        if (! $pending || empty($pending['payload'])) {
+            return redirect()->route('register')
+                ->with('error', 'Sesi verifikasi OTP telah berakhir. Silakan daftar kembali.');
+        }
+
+        if (now()->timestamp > (int) ($pending['expires_at'] ?? 0)) {
+            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa. Klik "Kirim Ulang Kode OTP".']);
+        }
+
+        $attempts = (int) ($pending['attempts'] ?? 0);
+        if ($attempts >= 5) {
+            $request->session()->forget('pending_register_otp');
+
+            return redirect()->route('register')
+                ->withErrors(['email' => 'Terlalu banyak percobaan OTP salah. Silakan daftar ulang.']);
+        }
+
+        if (! Hash::check($request->string('otp')->toString(), (string) $pending['otp_hash'])) {
+            $pending['attempts'] = $attempts + 1;
+            $request->session()->put('pending_register_otp', $pending);
+
+            return back()->withErrors(['otp' => 'Kode OTP tidak sesuai. Sisa percobaan: '.(5 - $pending['attempts']).'.']);
+        }
+
+        $payload = $pending['payload'];
+        $email = strtolower(trim((string) $payload['email']));
+        if (
+            AdminSuper::where('email', $email)->exists()
+            || AdminKos::where('email', $email)->exists()
+            || Penghuni::where('email', $email)->exists()
+        ) {
+            $request->session()->forget('pending_register_otp');
+
+            return redirect()->route('login')
+                ->with('error', 'Alamat email tersebut sudah terdaftar. Silakan langsung masuk.');
+        }
+
+        if (($payload['role'] ?? '') === 'admin_kos') {
+            $this->finalizeAdminKosRegistration($payload);
+            $msg = 'Email terverifikasi! Pendaftaran Admin Kos Anda sedang menunggu konfirmasi Super Admin.';
+        } else {
+            $this->finalizePenghuniRegistration($payload);
+            $msg = 'Email terverifikasi! Pendaftaran & pembayaran awal Anda sedang menunggu konfirmasi Admin Kos.';
+        }
+
+        $request->session()->forget('pending_register_otp');
+
+        return redirect()->route('login')->with('success', $msg);
+    }
+
+    /** Kirim ulang kode OTP baru ke email pendaftaran. */
+    public function resendOtp(Request $request): RedirectResponse
+    {
+        $pending = $request->session()->get('pending_register_otp');
+        if (! $pending || empty($pending['payload'])) {
+            return redirect()->route('register')
+                ->with('error', 'Sesi verifikasi OTP tidak ditemukan. Silakan daftar kembali.');
+        }
+
+        $this->dispatchOtpToSession($request, $pending['payload']);
+
+        return back()->with('success', 'Kode OTP baru telah dikirim ke '.$pending['payload']['email'].'.');
+    }
+
+    /** Mulai alur verifikasi OTP email untuk pendaftaran non-Google. */
+    private function startRegisterOtp(Request $request, array $payload): RedirectResponse
+    {
+        $this->dispatchOtpToSession($request, $payload);
+
+        return redirect()->route('register.otp.form')
+            ->with('success', 'Kode OTP 6 digit telah dikirim ke '.$payload['email'].'. Berlaku selama 10 menit.');
+    }
+
+    /** Generate OTP baru, simpan hash di session, dan kirim lewat Mailer. */
+    private function dispatchOtpToSession(Request $request, array $payload): void
+    {
+        $otp = (string) random_int(100000, 999999);
+        $request->session()->put('pending_register_otp', [
+            'payload' => $payload,
+            'otp_hash' => Hash::make($otp),
+            'expires_at' => now()->addMinutes(10)->timestamp,
+            'attempts' => 0,
+        ]);
+
+        try {
+            Mail::send('emails.otp', [
+                'subjectLine' => 'Kode OTP Verifikasi Email - Kosin Aja',
+                'badge' => 'Verifikasi Pendaftaran',
+                'nama' => $payload['nama'],
+                'intro' => 'Gunakan kode OTP berikut untuk menyelesaikan verifikasi email pendaftaran akun Kosin Aja Anda:',
+                'otp' => $otp,
+            ], function ($message) use ($payload) {
+                $message->to($payload['email'])
+                    ->subject('Kode OTP Verifikasi Email - Kosin Aja');
+            });
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim OTP email pendaftaran: '.$e->getMessage(), [
+                'email' => $payload['email'],
+            ]);
+        }
+
+        if (config('mail.default') === 'log') {
+            Log::info("[KosinAja OTP] Email: {$payload['email']} | Kode OTP: {$otp}");
+        }
+    }
+
+    /** Simpan pendaftaran Admin Kos ke database. */
+    private function finalizeAdminKosRegistration(array $payload): void
+    {
+        DB::transaction(function () use ($payload) {
+            $admin = AdminKos::create([
+                'nama' => $payload['nama'],
+                'email' => $payload['email'],
+                'google_id' => $payload['google_id'] ?? null,
+                'avatar' => $payload['avatar'] ?? null,
+                'password' => $payload['password'],
+                'no_hp' => $payload['no_hp'],
+                'status_akun' => 'pending',
+                'trial_ends_at' => null,
+            ]);
+
+            Kos::create([
+                'id_admin_kos' => $admin->id_admin_kos,
+                'nama_kos' => $payload['nama_kos'],
+                'alamat' => $payload['alamat_kos'],
+            ]);
+
+            $adminSuper = AdminSuper::first();
+            if ($adminSuper) {
+                Notifikasi::create([
+                    'id_admin_super' => $adminSuper->id_admin_super,
+                    'id_admin_kos' => $admin->id_admin_kos,
+                    'judul' => 'Registrasi Mitra Baru (Menunggu Konfirmasi)',
+                    'pesan' => "Mitra {$admin->nama} mendaftarkan properti {$payload['nama_kos']} (Uji Coba 1 Bulan) dan menunggu konfirmasi dari Super Admin.",
+                    'tanggal' => now(),
+                    'status' => 'belum_dibaca',
+                ]);
+            }
+        });
+    }
+
+    /** Simpan pendaftaran Penghuni & booking awalnya ke database. */
+    private function finalizePenghuniRegistration(array $payload): void
+    {
+        $kamar = Kamar::with('kos')->findOrFail($payload['id_kamar']);
+
+        DB::transaction(function () use ($payload, $kamar) {
             $penghuni = Penghuni::create([
-                'nama' => $validated['nama'],
-                'email' => strtolower(trim($validated['email'])),
-                'google_id' => $googleData['google_id'] ?? null,
-                'avatar' => $googleData['avatar'] ?? null,
-                'password' => $plainPassword,
-                'no_hp' => $validated['no_hp'],
-                'jenis_kelamin' => $validated['jenis_kelamin'],
-                'pekerjaan' => $validated['pekerjaan'] ?? null,
-                'instansi' => $validated['instansi'] ?? null,
-                'foto_ktp' => $ktpPath,
+                'nama' => $payload['nama'],
+                'email' => $payload['email'],
+                'google_id' => $payload['google_id'] ?? null,
+                'avatar' => $payload['avatar'] ?? null,
+                'password' => $payload['password'],
+                'no_hp' => $payload['no_hp'],
+                'jenis_kelamin' => $payload['jenis_kelamin'],
+                'pekerjaan' => $payload['pekerjaan'] ?? null,
+                'instansi' => $payload['instansi'] ?? null,
+                'foto_ktp' => $payload['foto_ktp'] ?? null,
                 'status_akun' => 'pending',
             ]);
 
@@ -327,13 +519,13 @@ class AuthController extends Controller
                 'id_kamar' => $kamar->id_kamar,
                 'id_penghuni' => $penghuni->id_penghuni,
                 'tanggal_booking' => now(),
-                'tanggal_masuk' => $validated['tanggal_masuk'],
-                'durasi_bulan' => $durasiBulan,
-                'total_tagihan' => $totalTagihan,
-                'bukti_pembayaran' => $buktiPembayaranPath,
-                'metode_pembayaran' => $metodePembayaran,
-                'status_pembayaran' => $statusPembayaran,
-                'catatan' => $validated['catatan'] ?? null,
+                'tanggal_masuk' => $payload['tanggal_masuk'],
+                'durasi_bulan' => $payload['durasi_bulan'],
+                'total_tagihan' => $payload['total_tagihan'],
+                'bukti_pembayaran' => $payload['bukti_pembayaran'] ?? null,
+                'metode_pembayaran' => $payload['metode_pembayaran'] ?? null,
+                'status_pembayaran' => $payload['status_pembayaran'] ?? 'menunggu_verifikasi',
+                'catatan' => $payload['catatan'] ?? null,
                 'status' => 'menunggu',
             ]);
 
@@ -341,16 +533,11 @@ class AuthController extends Controller
                 'id_admin_kos' => $kamar->kos->id_admin_kos,
                 'id_penghuni' => $penghuni->id_penghuni,
                 'judul' => 'Pendaftaran & Bukti Bayar Penghuni Baru',
-                'pesan' => "Calon penghuni {$penghuni->nama} mendaftar kamar {$kamar->nama_kamar} ({$durasiBulan} bulan) beserta bukti pembayaran awal. Konfirmasi untuk mengaktifkan akun & melunaskan tagihan bulan pertama.",
+                'pesan' => "Calon penghuni {$penghuni->nama} mendaftar kamar {$kamar->nama_kamar} ({$payload['durasi_bulan']} bulan) beserta bukti pembayaran awal. Konfirmasi untuk mengaktifkan akun & melunaskan tagihan bulan pertama.",
                 'tanggal' => now(),
                 'status' => 'belum_dibaca',
             ]);
         });
-
-        $request->session()->forget('google_register_data');
-
-        return redirect()->route('login')
-            ->with('success', 'Pendaftaran & bukti pembayaran bulan pertama berhasil dikirim! Setelah disetujui Admin Kos, akun Anda aktif dan tagihan bulan pertama otomatis Lunas.');
     }
 
     /** Keluarkan sesi pengguna dari semua guard aktif. */
@@ -368,7 +555,7 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 
-    /** Buat token reset kata sandi dan arahkan ke halaman atur ulang. */
+    /** Kirim kode OTP 6 digit ke email untuk verifikasi reset kata sandi. */
     public function sendResetLink(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -376,16 +563,81 @@ class AuthController extends Controller
         ]);
 
         $email = strtolower(trim($validated['email']));
-        $exists = AdminSuper::where('email', $email)->exists()
-            || AdminKos::where('email', $email)->exists()
-            || Penghuni::where('email', $email)->exists();
+        $user = AdminSuper::where('email', $email)->first()
+            ?? AdminKos::where('email', $email)->first()
+            ?? Penghuni::where('email', $email)->first();
 
-        if (! $exists) {
+        if (! $user) {
             return back()->withErrors([
                 'email' => 'Alamat email tersebut tidak terdaftar di sistem kami.',
             ])->onlyInput('email');
         }
 
+        $this->dispatchResetOtpToSession($request, $email, (string) ($user->nama ?? 'Pengguna'));
+
+        return redirect()->route('password.otp.form')
+            ->with('success', 'Kode OTP reset kata sandi telah dikirim ke '.$email.'. Berlaku selama 10 menit.');
+    }
+
+    /** Tampilkan halaman verifikasi OTP reset kata sandi. */
+    public function showResetOtpForm(Request $request): View|RedirectResponse
+    {
+        $pending = $request->session()->get('pending_reset_otp');
+        if (! $pending || empty($pending['email'])) {
+            return redirect()->route('login')
+                ->with('error', 'Sesi OTP reset kata sandi tidak ditemukan. Silakan ajukan ulang.');
+        }
+
+        return view('auth.verify-otp', [
+            'email' => $pending['email'],
+            'expiresAt' => $pending['expires_at'] ?? null,
+            'mailIsLog' => config('mail.default') === 'log',
+            'badge' => 'Reset Kata Sandi',
+            'heading' => 'Verifikasi Kode OTP',
+            'verifyRoute' => route('password.otp.verify'),
+            'resendRoute' => route('password.otp.resend'),
+            'backRoute' => route('login'),
+            'backLabel' => 'Kembali ke Login',
+            'buttonText' => 'Verifikasi & Lanjut Ganti Sandi',
+        ]);
+    }
+
+    /** Verifikasi kode OTP reset kata sandi lalu buat token reset. */
+    public function verifyResetOtp(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'otp' => ['required', 'digits:6'],
+        ], [
+            'otp.required' => 'Masukkan 6 digit kode OTP.',
+            'otp.digits' => 'Kode OTP harus berupa 6 angka.',
+        ]);
+
+        $pending = $request->session()->get('pending_reset_otp');
+        if (! $pending || empty($pending['email'])) {
+            return redirect()->route('login')
+                ->with('error', 'Sesi OTP reset kata sandi telah berakhir. Silakan ajukan ulang.');
+        }
+
+        if (now()->timestamp > (int) ($pending['expires_at'] ?? 0)) {
+            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa. Klik "Kirim Ulang Kode OTP".']);
+        }
+
+        $attempts = (int) ($pending['attempts'] ?? 0);
+        if ($attempts >= 5) {
+            $request->session()->forget('pending_reset_otp');
+
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Terlalu banyak percobaan OTP salah. Silakan ajukan reset kata sandi ulang.']);
+        }
+
+        if (! Hash::check($request->string('otp')->toString(), (string) $pending['otp_hash'])) {
+            $pending['attempts'] = $attempts + 1;
+            $request->session()->put('pending_reset_otp', $pending);
+
+            return back()->withErrors(['otp' => 'Kode OTP tidak sesuai. Sisa percobaan: '.(5 - $pending['attempts']).'.']);
+        }
+
+        $email = $pending['email'];
         $token = Str::random(64);
         DB::table('password_reset_tokens')->updateOrInsert(
             ['email' => $email],
@@ -395,11 +647,56 @@ class AuthController extends Controller
             ]
         );
 
-        $resetUrl = route('password.reset', ['token' => $token, 'email' => $email]);
-        Log::info("Reset password link for {$email}: {$resetUrl}");
+        $request->session()->forget('pending_reset_otp');
 
         return redirect()->route('password.reset', ['token' => $token, 'email' => $email])
-            ->with('info', 'Tautan pemulihan terverifikasi. Silakan buat kata sandi baru Anda di bawah ini.');
+            ->with('info', 'Kode OTP terverifikasi! Silakan buat kata sandi baru Anda di bawah ini.');
+    }
+
+    /** Kirim ulang kode OTP reset kata sandi. */
+    public function resendResetOtp(Request $request): RedirectResponse
+    {
+        $pending = $request->session()->get('pending_reset_otp');
+        if (! $pending || empty($pending['email'])) {
+            return redirect()->route('login')
+                ->with('error', 'Sesi OTP reset kata sandi tidak ditemukan. Silakan ajukan ulang.');
+        }
+
+        $this->dispatchResetOtpToSession($request, $pending['email'], (string) ($pending['nama'] ?? 'Pengguna'));
+
+        return back()->with('success', 'Kode OTP baru telah dikirim ke '.$pending['email'].'.');
+    }
+
+    /** Generate OTP reset kata sandi, simpan hash di session, dan kirim via Mailer. */
+    private function dispatchResetOtpToSession(Request $request, string $email, string $nama): void
+    {
+        $otp = (string) random_int(100000, 999999);
+        $request->session()->put('pending_reset_otp', [
+            'email' => $email,
+            'nama' => $nama,
+            'otp_hash' => Hash::make($otp),
+            'expires_at' => now()->addMinutes(10)->timestamp,
+            'attempts' => 0,
+        ]);
+
+        try {
+            Mail::send('emails.otp', [
+                'subjectLine' => 'Kode OTP Reset Kata Sandi - Kosin Aja',
+                'badge' => 'Reset Kata Sandi',
+                'nama' => $nama,
+                'intro' => 'Gunakan kode OTP berikut untuk mengatur ulang kata sandi akun Kosin Aja Anda:',
+                'otp' => $otp,
+            ], function ($message) use ($email) {
+                $message->to($email)
+                    ->subject('Kode OTP Reset Kata Sandi - Kosin Aja');
+            });
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim OTP reset kata sandi: '.$e->getMessage(), ['email' => $email]);
+        }
+
+        if (config('mail.default') === 'log') {
+            Log::info("[KosinAja Reset OTP] Email: {$email} | Kode OTP: {$otp}");
+        }
     }
 
     /** Tampilkan form atur ulang kata sandi baru. */
