@@ -263,16 +263,39 @@ class AuthController extends Controller
         $statusPembayaran = 'menunggu_verifikasi';
 
         if ($midtransOrderId !== '') {
+            if (! preg_match('/^KOSIN-BK-'.$kamar->id_kamar.'-/', $midtransOrderId)) {
+                return back()->withErrors([
+                    'bukti_pembayaran' => 'Order ID Midtrans tidak sesuai dengan kamar yang dipilih.',
+                ])->withInput();
+            }
+
+            if (Booking::where('bukti_pembayaran', 'midtrans:'.$midtransOrderId)->exists()) {
+                return back()->withErrors([
+                    'bukti_pembayaran' => 'Order ID Midtrans tersebut sudah pernah digunakan untuk pendaftaran lain.',
+                ])->withInput();
+            }
+
             $verifiedOrders = session('midtrans_verified_booking_orders', []);
             if (isset($verifiedOrders[$midtransOrderId])) {
+                $paidAmount = (float) ($verifiedOrders[$midtransOrderId]['amount'] ?? 0);
+                if ($paidAmount > 0 && $paidAmount + 1 < $totalTagihan) {
+                    return back()->withErrors([
+                        'bukti_pembayaran' => 'Nominal pembayaran Midtrans tidak sesuai dengan total tagihan kamar & durasi yang dipilih.',
+                    ])->withInput();
+                }
                 $buktiPembayaranPath = 'midtrans:'.$midtransOrderId;
-                $metodePembayaran = 'Midtrans Gateway';
+                $metodePembayaran = 'Midtrans ('.($verifiedOrders[$midtransOrderId]['payment_type'] ?? 'Gateway').')';
                 $statusPembayaran = 'lunas';
             } else {
                 $check = PublicMidtransController::verifyOrderStatus($midtransOrderId);
                 if (! $check['paid']) {
                     return back()->withErrors([
                         'bukti_pembayaran' => 'Pembayaran Midtrans belum terverifikasi. Silakan selesaikan pembayaran terlebih dahulu.',
+                    ])->withInput();
+                }
+                if ((float) $check['amount'] + 1 < $totalTagihan) {
+                    return back()->withErrors([
+                        'bukti_pembayaran' => 'Nominal pembayaran Midtrans tidak sesuai dengan total tagihan kamar & durasi yang dipilih.',
                     ])->withInput();
                 }
                 $buktiPembayaranPath = 'midtrans:'.$midtransOrderId;

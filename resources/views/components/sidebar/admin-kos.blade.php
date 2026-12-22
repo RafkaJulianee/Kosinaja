@@ -6,23 +6,18 @@
         ? \App\Models\Kos::where('id_admin_kos', $authAdminKos->id_admin_kos)->first()
         : null;
 
-    $pendingBookingCount = $authAdminKos
-        ? \App\Models\Booking::whereHas('kamar.kos', fn ($q) => $q->where('id_admin_kos', $authAdminKos->id_admin_kos))
-            ->where('status', 'menunggu')
-            ->count()
-        : 0;
+    $sidebarBadges = $authAdminKos
+        ? \Illuminate\Support\Facades\Cache::remember('kosin_badges_admin_kos_' . $authAdminKos->id_admin_kos, 15, fn () => [
+            'booking' => \App\Models\Booking::whereHas('kamar.kos', fn ($q) => $q->where('id_admin_kos', $authAdminKos->id_admin_kos))->where('status', 'menunggu')->count(),
+            'tagihan' => \App\Models\Tagihan::whereHas('kontrakSewa.booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $authAdminKos->id_admin_kos))->where('status', 'menunggu_verifikasi')->count(),
+            'pengaduan' => \App\Models\Pengaduan::whereHas('kontrakSewa.booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $authAdminKos->id_admin_kos))->where('status', 'menunggu_penanganan')->count(),
+            'notif' => \App\Models\Notifikasi::where('id_admin_kos', $authAdminKos->id_admin_kos)->where('status', 'belum_dibaca')->count(),
+        ])
+        : ['booking' => 0, 'tagihan' => 0, 'pengaduan' => 0, 'notif' => 0];
 
-    $pendingTagihanCount = $authAdminKos
-        ? \App\Models\Tagihan::whereHas('kontrakSewa.booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $authAdminKos->id_admin_kos))
-            ->where('status', 'menunggu_verifikasi')
-            ->count()
-        : 0;
-
-    $pendingPengaduanCount = $authAdminKos
-        ? \App\Models\Pengaduan::whereHas('kontrakSewa.booking.kamar.kos', fn ($q) => $q->where('id_admin_kos', $authAdminKos->id_admin_kos))
-            ->where('status', 'menunggu_penanganan')
-            ->count()
-        : 0;
+    $pendingBookingCount = $sidebarBadges['booking'];
+    $pendingTagihanCount = $sidebarBadges['tagihan'];
+    $pendingPengaduanCount = $sidebarBadges['pengaduan'];
 
     $itemClass = fn (string $key) => $active === $key
         ? 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0B1220] text-white text-[13.5px] font-medium shadow-sm'

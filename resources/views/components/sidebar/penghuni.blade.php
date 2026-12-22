@@ -10,14 +10,14 @@
     $kamarLabel = $activeBooking?->kamar
         ? ($activeBooking->kamar->nama_kamar . ' • ' . ($activeBooking->kamar->kos->nama_kos ?? 'Kos'))
         : 'Belum ada kamar aktif';
-    $unreadNotif = $authPenghuni
-        ? \App\Models\Notifikasi::where('id_penghuni', $authPenghuni->id_penghuni)->where('status', 'belum_dibaca')->count()
-        : 0;
-    $unpaidTagihanCount = $authPenghuni
-        ? \App\Models\Tagihan::whereHas('kontrakSewa.booking', fn ($q) => $q->where('id_penghuni', $authPenghuni->id_penghuni))
-            ->whereIn('status', ['belum_bayar', 'terlambat'])
-            ->count()
-        : 0;
+    $pSidebarBadges = $authPenghuni
+        ? \Illuminate\Support\Facades\Cache::remember('kosin_badges_penghuni_' . $authPenghuni->id_penghuni, 15, fn () => [
+            'tagihan' => \App\Models\Tagihan::whereHas('kontrakSewa.booking', fn ($q) => $q->where('id_penghuni', $authPenghuni->id_penghuni))->whereIn('status', ['belum_bayar', 'terlambat'])->count(),
+            'notif' => \App\Models\Notifikasi::where('id_penghuni', $authPenghuni->id_penghuni)->where('status', 'belum_dibaca')->count(),
+        ])
+        : ['tagihan' => 0, 'notif' => 0];
+    $unreadNotif = $pSidebarBadges['notif'];
+    $unpaidTagihanCount = $pSidebarBadges['tagihan'];
 @endphp
 
 <div id="mobileBackdrop" class="mobile-backdrop" onclick="toggleSidebar(false)"></div>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\KontrakSewa;
 use App\Models\UlasanKos;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
@@ -27,7 +28,7 @@ class KamarController extends Controller
         $ratingAvg = 0.0;
         $ulasanCount = 0;
 
-        if ($kos && Schema::hasTable('tb_ulasan_kos')) {
+        if ($kos && Cache::remember('kosin_schema_tb_ulasan_kos', 600, fn () => Schema::hasTable('tb_ulasan_kos'))) {
             $existingReview = UlasanKos::where('id_kos', $kos->id_kos)
                 ->where('id_penghuni', $penghuniId)
                 ->first();

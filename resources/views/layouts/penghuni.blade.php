@@ -28,8 +28,14 @@
     @php
         $activeMenu = trim($__env->yieldContent('active_menu', 'beranda'));
         $pAuth = \Illuminate\Support\Facades\Auth::guard('penghuni')->user();
-        $pTagihanDot = $pAuth ? \App\Models\Tagihan::whereHas('kontrakSewa.booking', fn($q) => $q->where('id_penghuni', $pAuth->id_penghuni))->whereIn('status', ['belum_bayar', 'terlambat'])->exists() : false;
-        $pNotifDot = $pAuth ? \App\Models\Notifikasi::where('id_penghuni', $pAuth->id_penghuni)->where('status', 'belum_dibaca')->exists() : false;
+        $pBadges = $pAuth
+            ? \Illuminate\Support\Facades\Cache::remember('kosin_badges_penghuni_' . $pAuth->id_penghuni, 15, fn () => [
+                'tagihan' => \App\Models\Tagihan::whereHas('kontrakSewa.booking', fn($q) => $q->where('id_penghuni', $pAuth->id_penghuni))->whereIn('status', ['belum_bayar', 'terlambat'])->count(),
+                'notif' => \App\Models\Notifikasi::where('id_penghuni', $pAuth->id_penghuni)->where('status', 'belum_dibaca')->count(),
+            ])
+            : ['tagihan' => 0, 'notif' => 0];
+        $pTagihanDot = $pBadges['tagihan'] > 0;
+        $pNotifDot = $pBadges['notif'] > 0;
 
         $dockItems = [
             ['label' => 'Beranda', 'short' => 'Beranda', 'href' => route('penghuni.beranda'), 'active' => $activeMenu === 'beranda', 'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/></svg>'],

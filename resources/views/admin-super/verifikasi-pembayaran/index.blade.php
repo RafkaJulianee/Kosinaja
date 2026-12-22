@@ -226,7 +226,8 @@
                             $kode = 'PAY-' . str_pad((string) $item->id_pembayaran_langganan, 4, '0', STR_PAD_LEFT);
                             $tanggal = $item->tanggal_pembayaran ? $item->tanggal_pembayaran->translatedFormat('d M Y, H:i') : '-';
                             $jumlahFmt = 'Rp ' . number_format((float) $item->jumlah_bayar, 0, ',', '.');
-                            $metode = $item->bukti_pembayaran ? 'Transfer / Bukti Manual' : 'Midtrans Gateway';
+                            $isMidtrans = ! $item->bukti_pembayaran || str_starts_with((string) $item->bukti_pembayaran, 'midtrans:');
+                            $metode = $isMidtrans ? 'Midtrans Gateway' : 'Transfer / Bukti Manual';
                             $statusKey = match ($item->status) {
                                 'disetujui' => 'disetujui',
                                 'ditolak' => 'ditolak',
@@ -269,7 +270,7 @@
 
                             <td class="py-3.5 px-4 align-middle whitespace-nowrap">
                                 <div class="font-bold text-slate-900 tabular-nums">{{ $jumlahFmt }}</div>
-                                <div class="text-[10.5px] font-semibold {{ $item->bukti_pembayaran ? 'text-slate-400' : 'text-emerald-600' }} mt-0.5">
+                                <div class="text-[10.5px] font-semibold {{ $isMidtrans ? 'text-emerald-600' : 'text-slate-400' }} mt-0.5">
                                     {{ $metode }}
                                 </div>
                             </td>

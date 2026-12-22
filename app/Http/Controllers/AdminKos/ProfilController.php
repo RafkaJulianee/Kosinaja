@@ -43,6 +43,9 @@ class ProfilController extends Controller
                 'link_maps' => ['nullable', 'string', 'max:1000'],
                 'biaya_layanan' => ['nullable', 'numeric', 'min:0'],
                 'deposit_kamar' => ['nullable', 'numeric', 'min:0'],
+                'nama_bank' => ['nullable', 'string', 'max:60'],
+                'no_rekening' => ['nullable', 'string', 'max:50'],
+                'atas_nama_rekening' => ['nullable', 'string', 'max:100'],
                 'gambar' => ['nullable', 'image', 'max:2048'],
                 'remove_gambar' => ['nullable'],
                 'fasilitas' => ['nullable', 'array'],
@@ -142,6 +145,14 @@ class ProfilController extends Controller
                 return $kosRecord;
             });
 
+            if (array_key_exists('nama_bank', $validated) || array_key_exists('no_rekening', $validated) || array_key_exists('atas_nama_rekening', $validated)) {
+                $adminKos->update([
+                    'nama_bank' => isset($validated['nama_bank']) && trim((string) $validated['nama_bank']) !== '' ? trim((string) $validated['nama_bank']) : null,
+                    'no_rekening' => isset($validated['no_rekening']) && trim((string) $validated['no_rekening']) !== '' ? trim((string) $validated['no_rekening']) : null,
+                    'atas_nama_rekening' => isset($validated['atas_nama_rekening']) && trim((string) $validated['atas_nama_rekening']) !== '' ? trim((string) $validated['atas_nama_rekening']) : null,
+                ]);
+            }
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
@@ -161,6 +172,9 @@ class ProfilController extends Controller
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100', "unique:tb_admin_kos,email,{$adminKos->id_admin_kos},id_admin_kos"],
             'no_hp' => ['nullable', 'string', 'max:20'],
+            'nama_bank' => ['nullable', 'string', 'max:60'],
+            'no_rekening' => ['nullable', 'string', 'max:50'],
+            'atas_nama_rekening' => ['nullable', 'string', 'max:100'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 

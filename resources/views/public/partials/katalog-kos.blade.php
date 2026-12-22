@@ -115,6 +115,7 @@
                         width="800"
                         height="520"
                         loading="lazy"
+                        decoding="async"
                         class="aspect-[16/10.5] w-full object-cover transition duration-500 group-hover:scale-105"
                     >
                     <div class="absolute left-3.5 top-3.5 flex items-center gap-2">

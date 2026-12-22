@@ -179,12 +179,11 @@ class LanggananController extends Controller
     {
         $adminKos = Auth::guard('admin_kos')->user();
         $orderId = trim((string) $request->input('order_id'));
-        if ($orderId === '') {
-            return response()->json(['message' => 'Order ID tidak valid.'], 422);
+        if ($orderId === '' || ! preg_match('/^KOSIN-LNG-'.$adminKos->id_admin_kos.'-'.$paket->id_paket.'-/', $orderId)) {
+            return response()->json(['paid' => false, 'message' => 'Order ID tidak valid untuk akun atau paket ini.'], 422);
         }
 
-        $clientStatus = (string) $request->input('transaction_status', '');
-        $result = $this->verifyAndActivateLangganan($adminKos, $paket, $orderId, $clientStatus);
+        $result = $this->verifyAndActivateLangganan($adminKos, $paket, $orderId);
 
         return response()->json($result);
     }
@@ -216,9 +215,11 @@ class LanggananController extends Controller
                 $grossAmount = (float) ($response->json('gross_amount') ?? $paket->harga);
             }
         } catch (\Throwable) {
-            if (! $isProd && in_array($clientStatus, ['settlement', 'capture'], true)) {
-                $txStatus = $clientStatus;
-            }
+            return [
+                'paid' => false,
+                'status' => 'error',
+                'message' => 'Gagal menghubungi Midtrans untuk verifikasi status. Silakan coba lagi.',
+            ];
         }
 
         if (! in_array($txStatus, ['settlement', 'capture'], true)) {
@@ -229,10 +230,10 @@ class LanggananController extends Controller
             ];
         }
 
-        // Hindari duplikasi aktivasi untuk order_id yang sama
-        $settledKey = 'midtrans_settled_'.$orderId;
-        if (! session()->has($settledKey)) {
-            DB::transaction(function () use ($adminKos, $paket, $grossAmount) {
+        // Hindari duplikasi aktivasi lintas browser/device berdasarkan database
+        $dbRef = 'midtrans:'.$orderId;
+        if (! PembayaranLangganan::where('bukti_pembayaran', $dbRef)->exists()) {
+            DB::transaction(function () use ($adminKos, $paket, $grossAmount, $dbRef) {
                 Langganan::where('id_admin_kos', $adminKos->id_admin_kos)
                     ->where('status', 'aktif')
                     ->update(['status' => 'expired']);
@@ -249,7 +250,7 @@ class LanggananController extends Controller
                     'id_langganan' => $langganan->id_langganan,
                     'tanggal_pembayaran' => now(),
                     'jumlah_bayar' => $grossAmount,
-                    'bukti_pembayaran' => null,
+                    'bukti_pembayaran' => $dbRef,
                     'status' => 'disetujui',
                 ]);
 
@@ -266,7 +267,6 @@ class LanggananController extends Controller
                 }
             });
 
-            session([$settledKey => true]);
             session()->flash('success', "Pembayaran Midtrans berhasil! Paket {$paket->nama_paket} kini aktif.");
         }
 

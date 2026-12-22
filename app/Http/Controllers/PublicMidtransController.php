@@ -171,10 +171,15 @@ class PublicMidtransController extends Controller
                 $paymentType = (string) ($response->json('payment_type') ?: 'Midtrans Gateway');
                 $amount = (float) ($response->json('gross_amount') ?? 0);
             }
-        } catch (\Throwable) {
-            if (! $isProd && in_array($clientStatus, ['settlement', 'capture'], true)) {
-                $txStatus = $clientStatus;
-            }
+        } catch (\Throwable $e) {
+            return [
+                'paid' => false,
+                'order_id' => $orderId,
+                'status' => 'error',
+                'payment_type' => 'MIDTRANS',
+                'amount' => 0.0,
+                'message' => 'Gagal menghubungi Midtrans untuk verifikasi status. Silakan coba lagi.',
+            ];
         }
 
         $paid = in_array($txStatus, ['settlement', 'capture'], true);

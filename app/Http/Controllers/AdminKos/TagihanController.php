@@ -116,6 +116,17 @@ class TagihanController extends Controller
                     continue;
                 }
 
+                // Lewati kontrak yang sudah lunas penuh di awal (multi-bulan) selama masih dalam masa kontrak
+                $durasiBulan = max(1, (int) ($kontrak->booking?->durasi_bulan ?? 1));
+                $paidTotal = (float) Tagihan::where('id_kontrak', $kontrak->id_kontrak)
+                    ->where('status', 'lunas')
+                    ->sum('jumlah_tagihan');
+                if ($durasiBulan > 1 && $kontrak->total_harga > 0 && $paidTotal + 1 >= (float) $kontrak->total_harga && $kontrak->tanggal_berakhir && $kontrak->tanggal_berakhir->isFuture()) {
+                    $skipped++;
+
+                    continue;
+                }
+
                 $nominal = (float) ($kontrak->booking?->kamar?->harga ?? $kontrak->total_harga ?? 0);
                 $jatuhTempo = $now->copy()->addDays(7)->toDateString();
 

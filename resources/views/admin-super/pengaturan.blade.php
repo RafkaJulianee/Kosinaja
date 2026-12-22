@@ -57,7 +57,7 @@
                             <a href="{{ route('admin-super.verifikasi-pembayaran.index') }}" class="block px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-semibold">
                                 Verifikasi Pembayaran ({{ $pendingVerifikasiCount ?? 0 }})
                             </a>
-                            <a href="{{ route('admin-super.paket-langganan.create') }}" class="block px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-semibold">Tambah Paket Langganan</a>
+                            <a href="{{ route('admin-super.paket-langganan.index') }}" class="block px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-semibold">Kelola Paket Langganan</a>
                             <a href="{{ route('admin-super.admin-kos.index') }}" class="block px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-semibold">Kelola Mitra Admin Kos</a>
                         </div>
                     </div>
@@ -408,6 +408,41 @@
                                        type="text"
                                        value="{{ old('nomor_dana', $pengaturan->nomor_dana) }}"
                                        class="mt-1.5 w-full rounded-xl bg-[#EEF4FF]/65 border border-slate-200/80 px-3.5 py-2.5 text-[13px] font-semibold text-slate-800 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition">
+                            </div>
+
+                            <div class="pt-4 mt-2 border-t border-slate-100 space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rekening Bank / E-Wallet Platform</p>
+                                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Opsional</span>
+                                </div>
+                                <div>
+                                    <label for="platform-nama-bank" class="block text-[12px] font-bold text-slate-800">Bank / E-Wallet</label>
+                                    <input id="platform-nama-bank" name="nama_bank" list="platformBankOptions" type="text"
+                                           value="{{ old('nama_bank', $pengaturan->nama_bank) }}"
+                                           placeholder="Pilih atau ketik nama bank..."
+                                           class="mt-1.5 w-full rounded-xl bg-[#EEF4FF]/65 border border-slate-200/80 px-3.5 py-2.5 text-[13px] font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition">
+                                    <datalist id="platformBankOptions">
+                                        @foreach (['BCA', 'Mandiri', 'BRI', 'BNI', 'BSI', 'CIMB Niaga', 'Permata', 'SeaBank', 'Bank Jago', 'DANA', 'OVO', 'GoPay', 'ShopeePay'] as $bOpt)
+                                            <option value="{{ $bOpt }}"></option>
+                                        @endforeach
+                                    </datalist>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="platform-no-rek" class="block text-[12px] font-bold text-slate-800">Nomor Rekening</label>
+                                        <input id="platform-no-rek" name="no_rekening" type="text" inputmode="numeric"
+                                               value="{{ old('no_rekening', $pengaturan->no_rekening) }}"
+                                               placeholder="Nomor rekening / e-wallet"
+                                               class="mt-1.5 w-full rounded-xl bg-[#EEF4FF]/65 border border-slate-200/80 px-3.5 py-2.5 text-[13px] font-semibold text-slate-800 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition">
+                                    </div>
+                                    <div>
+                                        <label for="platform-atas-nama" class="block text-[12px] font-bold text-slate-800">Atas Nama</label>
+                                        <input id="platform-atas-nama" name="atas_nama_rekening" type="text"
+                                               value="{{ old('atas_nama_rekening', $pengaturan->atas_nama_rekening) }}"
+                                               placeholder="Nama pemilik rekening"
+                                               class="mt-1.5 w-full rounded-xl bg-[#EEF4FF]/65 border border-slate-200/80 px-3.5 py-2.5 text-[13px] font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

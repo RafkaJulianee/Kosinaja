@@ -15,6 +15,9 @@ class PengaturanPlatform extends Model
         'pesan_instruksi',
         'merchant_qris',
         'nomor_dana',
+        'nama_bank',
+        'no_rekening',
+        'atas_nama_rekening',
         'qris_image',
     ];
 

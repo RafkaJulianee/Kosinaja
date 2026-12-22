@@ -64,20 +64,24 @@ class TagihanController extends Controller
             return back()->with('error', 'Tagihan ini sudah lunas.');
         }
 
+        if ($tagihan->status === 'menunggu_verifikasi') {
+            return back()->with('error', 'Bukti pembayaran sebelumnya masih menunggu verifikasi Admin Kos.');
+        }
+
         $validated = $request->validate([
-            'jumlah_bayar' => ['required', 'numeric', 'min:1'],
             'bukti_pembayaran' => ['required', 'image', 'max:2048'],
         ]);
 
         $buktiPath = $request->file('bukti_pembayaran')->store('bukti-sewa', 'public');
         $adminKosId = $tagihan->kontrakSewa->booking->kamar->kos->id_admin_kos;
+        $nominalTagihan = (float) $tagihan->jumlah_tagihan;
 
-        DB::transaction(function () use ($validated, $tagihan, $buktiPath, $adminKosId, $penghuni) {
+        DB::transaction(function () use ($nominalTagihan, $tagihan, $buktiPath, $adminKosId, $penghuni) {
             PembayaranSewa::create([
                 'id_tagihan' => $tagihan->id_tagihan,
                 'id_admin_kos' => $adminKosId,
                 'tanggal_pembayaran' => now(),
-                'jumlah_bayar' => $validated['jumlah_bayar'],
+                'jumlah_bayar' => $nominalTagihan,
                 'bukti_pembayaran' => $buktiPath,
                 'status' => 'menunggu_verifikasi',
             ]);
@@ -180,12 +184,11 @@ class TagihanController extends Controller
         abort_if($tagihan->kontrakSewa->booking->id_penghuni !== $penghuni->id_penghuni, 403);
 
         $orderId = trim((string) $request->input('order_id'));
-        if ($orderId === '') {
-            return response()->json(['message' => 'Order ID tidak valid.'], 422);
+        if ($orderId === '' || ! preg_match('/^KOSIN-TGH-'.$tagihan->id_tagihan.'-/', $orderId)) {
+            return response()->json(['paid' => false, 'message' => 'Order ID tidak valid untuk tagihan ini.'], 422);
         }
 
-        $clientStatus = (string) $request->input('transaction_status', '');
-        $result = $this->verifyAndSettleMidtrans($tagihan, $orderId, $penghuni, $clientStatus);
+        $result = $this->verifyAndSettleMidtrans($tagihan, $orderId, $penghuni);
 
         return response()->json($result);
     }
@@ -218,10 +221,11 @@ class TagihanController extends Controller
                 $grossAmount = (float) ($response->json('gross_amount') ?? $tagihan->jumlah_tagihan);
             }
         } catch (\Throwable) {
-            // Jika di Sandbox dan cURL timeout, gunakan status dari callback onSuccess Midtrans Snap
-            if (! $isProd && in_array($clientStatus, ['settlement', 'capture'], true)) {
-                $txStatus = $clientStatus;
-            }
+            return [
+                'paid' => false,
+                'status' => 'error',
+                'message' => 'Gagal menghubungi Midtrans untuk verifikasi status. Silakan coba lagi.',
+            ];
         }
 
         if (! in_array($txStatus, ['settlement', 'capture'], true)) {

@@ -367,8 +367,137 @@
                         </div>
                     </section>
 
+                    <!-- Card: Rekening Bank Admin Kos (Terpisah & Rapi) -->
+                    <section class="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                        <div class="flex items-start gap-3 pb-3.5 border-b border-slate-100">
+                            <span class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+                                </svg>
+                            </span>
+                            <div class="min-w-0">
+                                <h2 class="text-[15px] font-bold text-slate-900 leading-tight">Rekening Bank / E-Wallet</h2>
+                                <p class="text-[11.5px] text-slate-500 mt-0.5 leading-snug">Tujuan transfer manual penghuni &amp; pencairan dana Midtrans.</p>
+                            </div>
+                        </div>
+
+                        @php
+                            $bankCatalog = [
+                                ['name' => 'BCA', 'short' => 'BCA', 'bg' => '#005BAA', 'type' => 'Bank'],
+                                ['name' => 'Mandiri', 'short' => 'MDR', 'bg' => '#003D79', 'type' => 'Bank'],
+                                ['name' => 'BRI', 'short' => 'BRI', 'bg' => '#00529C', 'type' => 'Bank'],
+                                ['name' => 'BNI', 'short' => 'BNI', 'bg' => '#F15A23', 'type' => 'Bank'],
+                                ['name' => 'BSI', 'short' => 'BSI', 'bg' => '#00A39D', 'type' => 'Bank'],
+                                ['name' => 'CIMB Niaga', 'short' => 'CMB', 'bg' => '#780000', 'type' => 'Bank'],
+                                ['name' => 'Permata', 'short' => 'PMT', 'bg' => '#6EA621', 'type' => 'Bank'],
+                                ['name' => 'SeaBank', 'short' => 'SEA', 'bg' => '#F57224', 'type' => 'Bank Digital'],
+                                ['name' => 'Bank Jago', 'short' => 'JGO', 'bg' => '#F5A623', 'type' => 'Bank Digital'],
+                                ['name' => 'DANA', 'short' => 'DANA', 'bg' => '#118EEA', 'type' => 'E-Wallet'],
+                                ['name' => 'OVO', 'short' => 'OVO', 'bg' => '#4C3494', 'type' => 'E-Wallet'],
+                                ['name' => 'GoPay', 'short' => 'GOP', 'bg' => '#00AA13', 'type' => 'E-Wallet'],
+                                ['name' => 'ShopeePay', 'short' => 'SPY', 'bg' => '#EE4D2D', 'type' => 'E-Wallet'],
+                            ];
+                            $currentBank = trim((string) ($adminKos->nama_bank ?? ''));
+                            $matchedBank = collect($bankCatalog)->first(fn ($b) => strtolower($b['name']) === strtolower($currentBank));
+                        @endphp
+
+                        <div class="mt-4 space-y-3.5">
+                            {{-- Custom Dropdown Bank / E-Wallet dengan Icon --}}
+                            <div class="relative" id="bankDropdownWrap">
+                                <label class="block text-[12px] font-semibold text-slate-700 mb-1.5">Bank / E-Wallet</label>
+                                <input id="namaBankInput" type="hidden" value="{{ $currentBank }}">
+
+                                <button type="button" id="bankDropdownTrigger"
+                                        onclick="toggleBankDropdown()"
+                                        class="w-full flex items-center justify-between gap-2.5 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-slate-300 px-3 py-2.5 text-left transition cursor-pointer focus:outline-none focus:border-blue-500 focus:bg-white">
+                                    <span id="bankSelectedDisplay" class="flex items-center gap-2.5 min-w-0">
+                                        @if ($matchedBank)
+                                            <span class="inline-flex items-center justify-center w-9 h-6 rounded-md text-white text-[9.5px] font-extrabold tracking-tight shrink-0" style="background:{{ $matchedBank['bg'] }}">{{ $matchedBank['short'] }}</span>
+                                            <span class="text-[13px] font-semibold text-slate-800 truncate">{{ $matchedBank['name'] }}</span>
+                                        @elseif ($currentBank !== '')
+                                            <span class="inline-flex items-center justify-center w-9 h-6 rounded-md bg-slate-700 text-white text-[9.5px] font-extrabold shrink-0">BNK</span>
+                                            <span class="text-[13px] font-semibold text-slate-800 truncate">{{ $currentBank }}</span>
+                                        @else
+                                            <span class="inline-flex items-center justify-center w-9 h-6 rounded-md bg-slate-200 text-slate-500 text-[9px] font-bold shrink-0">--</span>
+                                            <span class="text-[13px] font-medium text-slate-400 truncate">Pilih Bank atau E-Wallet</span>
+                                        @endif
+                                    </span>
+                                    <svg id="bankDropdownChevron" class="w-4 h-4 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </button>
+
+                                <div id="bankDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 z-30 max-h-64 overflow-y-auto rounded-xl bg-white border border-slate-200 shadow-xl p-1.5 space-y-0.5">
+                                    @foreach ($bankCatalog as $b)
+                                        <button type="button"
+                                                onclick="selectBankOption('{{ $b['name'] }}', '{{ $b['short'] }}', '{{ $b['bg'] }}')"
+                                                class="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-50 text-left transition cursor-pointer">
+                                            <span class="flex items-center gap-2.5 min-w-0">
+                                                <span class="inline-flex items-center justify-center w-9 h-6 rounded-md text-white text-[9.5px] font-extrabold tracking-tight shrink-0" style="background:{{ $b['bg'] }}">{{ $b['short'] }}</span>
+                                                <span class="text-[12.5px] font-semibold text-slate-800 truncate">{{ $b['name'] }}</span>
+                                            </span>
+                                            <span class="text-[10px] font-medium text-slate-400 shrink-0">{{ $b['type'] }}</span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="noRekeningInput" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Nomor Rekening / No. HP E-Wallet</label>
+                                <input id="noRekeningInput" type="text" inputmode="numeric"
+                                       value="{{ $adminKos->no_rekening ?? '' }}"
+                                       placeholder="Contoh: 1234567890"
+                                       class="w-full rounded-xl bg-slate-50/70 border border-slate-200 px-3.5 py-2.5 text-[13px] font-semibold text-slate-800 tabular-nums focus:bg-white focus:outline-none focus:border-blue-500">
+                            </div>
+
+                            <div>
+                                <label for="atasNamaInput" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Nama Pemilik Rekening (Atas Nama)</label>
+                                <input id="atasNamaInput" type="text"
+                                       value="{{ $adminKos->atas_nama_rekening ?? '' }}"
+                                       placeholder="Sesuai buku tabungan / e-wallet"
+                                       class="w-full rounded-xl bg-slate-50/70 border border-slate-200 px-3.5 py-2.5 text-[13px] font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <p class="mt-3.5 pt-3 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
+                            Catatan tujuan transfer &amp; pencairan sewa — tidak otomatis mengubah pengaturan Midtrans.
+                        </p>
+                    </section>
+
+                    <script>
+                        function toggleBankDropdown() {
+                            const menu = document.getElementById('bankDropdownMenu');
+                            const chev = document.getElementById('bankDropdownChevron');
+                            if (!menu) return;
+                            const isHidden = menu.classList.contains('hidden');
+                            menu.classList.toggle('hidden', !isHidden);
+                            if (chev) chev.classList.toggle('rotate-180', isHidden);
+                        }
+
+                        function selectBankOption(name, shortLabel, bg) {
+                            const input = document.getElementById('namaBankInput');
+                            const disp = document.getElementById('bankSelectedDisplay');
+                            const menu = document.getElementById('bankDropdownMenu');
+                            const chev = document.getElementById('bankDropdownChevron');
+                            if (input) input.value = name;
+                            if (disp) {
+                                disp.innerHTML = `<span class="inline-flex items-center justify-center w-9 h-6 rounded-md text-white text-[9.5px] font-extrabold tracking-tight shrink-0" style="background:${bg}">${shortLabel}</span><span class="text-[13px] font-semibold text-slate-800 truncate">${name}</span>`;
+                            }
+                            if (menu) menu.classList.add('hidden');
+                            if (chev) chev.classList.remove('rotate-180');
+                        }
+
+                        document.addEventListener('click', function (e) {
+                            const wrap = document.getElementById('bankDropdownWrap');
+                            if (wrap && !wrap.contains(e.target)) {
+                                document.getElementById('bankDropdownMenu')?.classList.add('hidden');
+                                document.getElementById('bankDropdownChevron')?.classList.remove('rotate-180');
+                            }
+                        });
+                    </script>
+
                     <!-- Card 2: Fasilitas Umum Kos -->
-                    <section class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                    <section class="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <div class="flex items-center gap-2 min-w-0">
                                 <svg class="w-4 h-4 text-slate-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -694,6 +823,9 @@
         formData.append('link_maps', linkMapsVal);
         formData.append('biaya_layanan', (document.getElementById('biayaLayananInput')?.value || '0').trim());
         formData.append('deposit_kamar', (document.getElementById('depositKamarInput')?.value || '0').trim());
+        formData.append('nama_bank', (document.getElementById('namaBankInput')?.value || '').trim());
+        formData.append('no_rekening', (document.getElementById('noRekeningInput')?.value || '').trim());
+        formData.append('atas_nama_rekening', (document.getElementById('atasNamaInput')?.value || '').trim());
 
         if (photoInput?.files && photoInput.files[0]) {
             formData.append('gambar', photoInput.files[0]);

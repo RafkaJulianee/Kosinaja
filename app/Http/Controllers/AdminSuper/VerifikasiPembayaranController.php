@@ -56,6 +56,11 @@ class VerifikasiPembayaranController extends Controller
     /** Setujui pembayaran langganan dan aktifkan paket Admin Kos. */
     public function setujui(PembayaranLangganan $pembayaran): RedirectResponse
     {
+        if ($pembayaran->status !== 'menunggu_verifikasi') {
+            return redirect()->route('admin-super.verifikasi-pembayaran.index')
+                ->with('error', 'Pembayaran langganan ini sudah diproses sebelumnya.');
+        }
+
         $adminSuper = Auth::guard('admin_super')->user();
 
         DB::transaction(function () use ($pembayaran, $adminSuper) {
@@ -68,6 +73,12 @@ class VerifikasiPembayaranController extends Controller
             if (! $langganan) {
                 return;
             }
+
+            // Nonaktifkan langganan aktif sebelumnya agar tidak dobel aktif
+            \App\Models\Langganan::where('id_admin_kos', $langganan->id_admin_kos)
+                ->where('id_langganan', '!=', $langganan->id_langganan)
+                ->where('status', 'aktif')
+                ->update(['status' => 'expired']);
 
             $durasiHari = max(1, (int) ($langganan->paket?->durasi ?? 30));
             $langganan->update([
@@ -99,6 +110,11 @@ class VerifikasiPembayaranController extends Controller
     /** Tolak pembayaran langganan dan kirim notifikasi ke Admin Kos. */
     public function tolak(Request $request, PembayaranLangganan $pembayaran): RedirectResponse
     {
+        if ($pembayaran->status !== 'menunggu_verifikasi') {
+            return redirect()->route('admin-super.verifikasi-pembayaran.index')
+                ->with('error', 'Pembayaran langganan ini sudah diproses sebelumnya.');
+        }
+
         $validated = $request->validate([
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);

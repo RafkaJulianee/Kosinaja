@@ -13,6 +13,7 @@ use App\Models\UlasanKos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ class LandingController extends Controller
             $q->where('status', 'tersedia');
         }, 'fasilitas']);
 
-        if (Schema::hasTable('tb_ulasan_kos')) {
+        if (Cache::remember('kosin_schema_tb_ulasan_kos', 600, fn () => Schema::hasTable('tb_ulasan_kos'))) {
             $query->withAvg('ulasan', 'rating')->withCount('ulasan');
         }
 
@@ -71,7 +72,7 @@ class LandingController extends Controller
         if ($kos) {
             $kos->load(['adminKos', 'kamar.fotoKamar', 'fasilitas', 'peraturan', 'durasiSewa']);
 
-            if (Schema::hasTable('tb_ulasan_kos')) {
+            if (Cache::remember('kosin_schema_tb_ulasan_kos', 600, fn () => Schema::hasTable('tb_ulasan_kos'))) {
                 $ulasanList = UlasanKos::with('penghuni')
                     ->where('id_kos', $kos->id_kos)
                     ->latest()
@@ -149,7 +150,7 @@ class LandingController extends Controller
         $kamar = $kamar ?? Kamar::latest()->first();
 
         if ($kamar) {
-            $kamar->load(['kos.fasilitas', 'kos.peraturan', 'kos.durasiSewa', 'fotoKamar']);
+            $kamar->load(['kos.adminKos', 'kos.fasilitas', 'kos.peraturan', 'kos.durasiSewa', 'fotoKamar']);
         }
 
         return view('public.booking-kamar', compact('kamar'));
@@ -226,15 +227,30 @@ class LandingController extends Controller
         $statusPembayaran = 'menunggu_verifikasi';
 
         if ($midtransOrderId !== '') {
+            if (! preg_match('/^KOSIN-BK-'.$kamar->id_kamar.'-/', $midtransOrderId)) {
+                return back()->withInput()->with('error', 'Order ID Midtrans tidak sesuai dengan kamar yang dipilih.');
+            }
+
+            if (Booking::where('bukti_pembayaran', 'midtrans:'.$midtransOrderId)->exists()) {
+                return back()->withInput()->with('error', 'Order ID Midtrans tersebut sudah pernah digunakan untuk booking lain.');
+            }
+
             $verifiedOrders = session('midtrans_verified_booking_orders', []);
             if (isset($verifiedOrders[$midtransOrderId])) {
+                $paidAmount = (float) ($verifiedOrders[$midtransOrderId]['amount'] ?? 0);
+                if ($paidAmount > 0 && $paidAmount + 1 < $totalTagihan) {
+                    return back()->withInput()->with('error', 'Nominal pembayaran Midtrans tidak sesuai dengan total tagihan kamar & durasi yang dipilih.');
+                }
                 $buktiPembayaranPath = 'midtrans:'.$midtransOrderId;
-                $metodePembayaran = 'Midtrans Gateway';
+                $metodePembayaran = 'Midtrans ('.($verifiedOrders[$midtransOrderId]['payment_type'] ?? 'Gateway').')';
                 $statusPembayaran = 'lunas';
             } else {
                 $check = PublicMidtransController::verifyOrderStatus($midtransOrderId);
                 if (! $check['paid']) {
                     return back()->withInput()->with('error', 'Pembayaran Midtrans belum terverifikasi. Silakan selesaikan pembayaran terlebih dahulu.');
+                }
+                if ((float) $check['amount'] + 1 < $totalTagihan) {
+                    return back()->withInput()->with('error', 'Nominal pembayaran Midtrans tidak sesuai dengan total tagihan kamar & durasi yang dipilih.');
                 }
                 $buktiPembayaranPath = 'midtrans:'.$midtransOrderId;
                 $metodePembayaran = 'Midtrans ('.$check['payment_type'].')';

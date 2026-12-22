@@ -201,6 +201,20 @@
                         </div>
 
                         <div>
+                            <div class="text-[10px] font-bold uppercase tracking-[0.06em] text-slate-400">REKENING BANK (PENCAIRAN SEWA)</div>
+                            @if ($adminKos->no_rekening)
+                                <div class="text-[13px] font-bold text-slate-900 mt-0.5 tabular-nums">
+                                    {{ $adminKos->nama_bank ?: 'Bank' }} &bull; {{ $adminKos->no_rekening }}
+                                </div>
+                                @if ($adminKos->atas_nama_rekening)
+                                    <div class="text-[11px] text-slate-500">a.n. {{ $adminKos->atas_nama_rekening }}</div>
+                                @endif
+                            @else
+                                <div class="text-[12px] text-slate-400 mt-0.5">Belum diisi oleh Admin Kos</div>
+                            @endif
+                        </div>
+
+                        <div>
                             <label for="status-akun-select" class="block text-[10px] font-bold uppercase tracking-[0.06em] text-slate-400">
                                 STATUS AKUN
                             </label>

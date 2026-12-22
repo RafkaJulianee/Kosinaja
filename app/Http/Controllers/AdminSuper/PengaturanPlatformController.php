@@ -42,6 +42,9 @@ class PengaturanPlatformController extends Controller
             'pesan_instruksi' => ['nullable', 'string', 'max:250'],
             'merchant_qris' => ['required', 'string', 'max:120'],
             'nomor_dana' => ['nullable', 'string', 'max:50'],
+            'nama_bank' => ['nullable', 'string', 'max:60'],
+            'no_rekening' => ['nullable', 'string', 'max:50'],
+            'atas_nama_rekening' => ['nullable', 'string', 'max:100'],
             'qris_image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
             'nama_superadmin' => ['required', 'string', 'max:100'],
             'email_superadmin' => [
@@ -60,6 +63,9 @@ class PengaturanPlatformController extends Controller
             'pesan_instruksi' => $validated['pesan_instruksi'] ?? null,
             'merchant_qris' => $validated['merchant_qris'],
             'nomor_dana' => $validated['nomor_dana'] ?? null,
+            'nama_bank' => $validated['nama_bank'] ?? null,
+            'no_rekening' => $validated['no_rekening'] ?? null,
+            'atas_nama_rekening' => $validated['atas_nama_rekening'] ?? null,
         ];
 
         if ($request->hasFile('qris_image')) {

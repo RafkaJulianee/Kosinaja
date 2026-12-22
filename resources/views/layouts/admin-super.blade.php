@@ -26,12 +26,26 @@
 @section('shell')
     @php
         $activeMenu = trim($__env->yieldContent('active_menu', 'dashboard'));
-        $asPendingDot = \App\Models\PembayaranLangganan::where('status', 'menunggu_verifikasi')->exists();
-        $asPendingMitraDot = \App\Models\AdminKos::where('status_akun', 'pending')->exists();
-        $asPengaduanDot = \Illuminate\Support\Facades\Schema::hasTable('tb_pengaduan_sistem')
-            ? \App\Models\PengaduanSistem::where('status', 'menunggu')->exists()
-            : false;
-        $asNotifDot = \App\Models\Notifikasi::whereNotNull('id_admin_super')->where('status', 'belum_dibaca')->exists();
+        $asBadges = \Illuminate\Support\Facades\Cache::remember('kosin_badges_admin_super', 15, function () {
+            $hasPengaduanSistem = \Illuminate\Support\Facades\Cache::remember(
+                'kosin_schema_tb_pengaduan_sistem',
+                600,
+                fn () => \Illuminate\Support\Facades\Schema::hasTable('tb_pengaduan_sistem')
+            );
+
+            return [
+                'pending_langganan' => \App\Models\PembayaranLangganan::where('status', 'menunggu_verifikasi')->count(),
+                'pending_mitra' => \App\Models\AdminKos::where('status_akun', 'pending')->count(),
+                'pending_pengaduan' => $hasPengaduanSistem
+                    ? \App\Models\PengaduanSistem::where('status', 'menunggu')->count()
+                    : 0,
+                'unread_notif' => \App\Models\Notifikasi::whereNotNull('id_admin_super')->where('status', 'belum_dibaca')->count(),
+            ];
+        });
+        $asPendingDot = $asBadges['pending_langganan'] > 0;
+        $asPendingMitraDot = $asBadges['pending_mitra'] > 0;
+        $asPengaduanDot = $asBadges['pending_pengaduan'] > 0;
+        $asNotifDot = $asBadges['unread_notif'] > 0;
 
         $dockItems = [
             ['label' => 'Dashboard', 'short' => 'Beranda', 'href' => route('admin-super.dashboard'), 'active' => $activeMenu === 'dashboard', 'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'],

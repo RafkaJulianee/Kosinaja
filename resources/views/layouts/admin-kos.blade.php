@@ -29,10 +29,18 @@
     @php
         $activeMenu = trim($__env->yieldContent('active_menu', 'dashboard'));
         $akUser = \Illuminate\Support\Facades\Auth::guard('admin_kos')->user();
-        $akBookingDot = $akUser ? \App\Models\Booking::whereHas('kamar.kos', fn($q) => $q->where('id_admin_kos', $akUser->id_admin_kos))->where('status', 'menunggu')->exists() : false;
-        $akTagihanDot = $akUser ? \App\Models\Tagihan::whereHas('kontrakSewa.booking.kamar.kos', fn($q) => $q->where('id_admin_kos', $akUser->id_admin_kos))->where('status', 'menunggu_verifikasi')->exists() : false;
-        $akPengaduanDot = $akUser ? \App\Models\Pengaduan::whereHas('kontrakSewa.booking.kamar.kos', fn($q) => $q->where('id_admin_kos', $akUser->id_admin_kos))->where('status', 'menunggu_penanganan')->exists() : false;
-        $akNotifDot = $akUser ? \App\Models\Notifikasi::where('id_admin_kos', $akUser->id_admin_kos)->where('status', 'belum_dibaca')->exists() : false;
+        $akBadges = $akUser
+            ? \Illuminate\Support\Facades\Cache::remember('kosin_badges_admin_kos_' . $akUser->id_admin_kos, 15, fn () => [
+                'booking' => \App\Models\Booking::whereHas('kamar.kos', fn($q) => $q->where('id_admin_kos', $akUser->id_admin_kos))->where('status', 'menunggu')->count(),
+                'tagihan' => \App\Models\Tagihan::whereHas('kontrakSewa.booking.kamar.kos', fn($q) => $q->where('id_admin_kos', $akUser->id_admin_kos))->where('status', 'menunggu_verifikasi')->count(),
+                'pengaduan' => \App\Models\Pengaduan::whereHas('kontrakSewa.booking.kamar.kos', fn($q) => $q->where('id_admin_kos', $akUser->id_admin_kos))->where('status', 'menunggu_penanganan')->count(),
+                'notif' => \App\Models\Notifikasi::where('id_admin_kos', $akUser->id_admin_kos)->where('status', 'belum_dibaca')->count(),
+            ])
+            : ['booking' => 0, 'tagihan' => 0, 'pengaduan' => 0, 'notif' => 0];
+        $akBookingDot = $akBadges['booking'] > 0;
+        $akTagihanDot = $akBadges['tagihan'] > 0;
+        $akPengaduanDot = $akBadges['pengaduan'] > 0;
+        $akNotifDot = $akBadges['notif'] > 0;
 
         $dockItems = [
             ['label' => 'Dashboard', 'short' => 'Beranda', 'href' => route('admin.dashboard'), 'active' => $activeMenu === 'dashboard', 'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'],

@@ -46,6 +46,10 @@ class BookingController extends Controller
     public function setujui(Request $request, Booking $booking): RedirectResponse
     {
         $this->authorizeOwner($booking);
+        if ($booking->status !== 'menunggu') {
+            return redirect()->route('admin.booking.index')
+                ->with('error', 'Booking ini sudah diproses sebelumnya.');
+        }
 
         $validated = $request->validate([
             'tanggal_mulai' => ['nullable', 'date'],
@@ -119,6 +123,10 @@ class BookingController extends Controller
     public function tolak(Request $request, Booking $booking): RedirectResponse
     {
         $this->authorizeOwner($booking);
+        if ($booking->status !== 'menunggu') {
+            return redirect()->route('admin.booking.index')
+                ->with('error', 'Booking ini sudah diproses sebelumnya.');
+        }
 
         $validated = $request->validate([
             'alasan' => ['nullable', 'string', 'max:500'],

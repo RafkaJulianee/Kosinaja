@@ -117,7 +117,7 @@
         {{-- Clean Single Hero Photo (klik untuk lihat semua foto di lightbox) --}}
         <section class="mb-6">
             <div onclick="openGalleryModal(0)" class="group relative h-[220px] sm:h-[300px] lg:h-[340px] w-full cursor-pointer overflow-hidden rounded-2xl bg-slate-200 shadow-xs">
-                <img src="{{ $photo1 }}" alt="{{ $caption1 }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]">
+                <img src="{{ $photo1 }}" alt="{{ $caption1 }}" decoding="async" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]">
                 <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/60 to-transparent"></div>
                 <span class="absolute bottom-3.5 left-4 text-xs font-semibold text-white/95 drop-shadow-sm">
                     {{ $caption1 }}

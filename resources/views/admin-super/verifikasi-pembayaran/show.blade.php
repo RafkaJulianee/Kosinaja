@@ -7,7 +7,9 @@
     $langganan = $pembayaran->langganan;
     $adminKos = $langganan?->adminKos;
     $paket = $langganan?->paket;
-    $buktiUrl = $pembayaran->bukti_pembayaran ? url('media/' . $pembayaran->bukti_pembayaran) : null;
+    $buktiRaw = (string) ($pembayaran->bukti_pembayaran ?? '');
+    $isMidtrans = $buktiRaw === '' || str_starts_with($buktiRaw, 'midtrans:');
+    $buktiUrl = ! $isMidtrans ? url('media/' . $buktiRaw) : null;
 @endphp
 
 <main class="px-4 sm:px-6 lg:px-7 py-6 max-w-[920px] w-full mx-auto space-y-5">

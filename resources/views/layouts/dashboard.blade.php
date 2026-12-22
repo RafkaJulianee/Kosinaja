@@ -50,7 +50,7 @@
     {{-- Live Auto-Sync: perbarui data & badge sidebar otomatis tanpa refresh --}}
     <script>
     (function () {
-        const POLL_INTERVAL_MS = 30000;
+        const POLL_INTERVAL_MS = 60000;
         let lastMainHash = '';
 
         function isUserBusy() {

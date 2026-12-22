@@ -43,6 +43,11 @@ class VerifikasiPembayaranController extends Controller
     public function setujui(PembayaranSewa $pembayaran): RedirectResponse
     {
         $this->authorizeOwner($pembayaran);
+        if ($pembayaran->status !== 'menunggu_verifikasi') {
+            return redirect()->route('admin.verifikasi.index')
+                ->with('error', 'Pembayaran ini sudah diproses sebelumnya.');
+        }
+
         $adminKosId = Auth::guard('admin_kos')->id();
 
         DB::transaction(function () use ($pembayaran, $adminKosId) {
@@ -74,6 +79,10 @@ class VerifikasiPembayaranController extends Controller
     public function tolak(Request $request, PembayaranSewa $pembayaran): RedirectResponse
     {
         $this->authorizeOwner($pembayaran);
+        if ($pembayaran->status !== 'menunggu_verifikasi') {
+            return redirect()->route('admin.verifikasi.index')
+                ->with('error', 'Pembayaran ini sudah diproses sebelumnya.');
+        }
 
         $validated = $request->validate([
             'catatan' => ['nullable', 'string', 'max:500'],

@@ -1,14 +1,25 @@
 @props(['active' => 'dashboard'])
 
 @php
-    $pendingLanggananCount = \App\Models\PembayaranLangganan::where('status', 'menunggu_verifikasi')->count();
-    $pendingPengaduanSistemCount = \Illuminate\Support\Facades\Schema::hasTable('tb_pengaduan_sistem')
-        ? \App\Models\PengaduanSistem::where('status', 'menunggu')->count()
-        : 0;
-    $superAuth = \Illuminate\Support\Facades\Auth::guard('admin_super')->user();
-    $superUnreadNotif = $superAuth
-        ? \App\Models\Notifikasi::where('id_admin_super', $superAuth->id_admin_super)->where('status', 'belum_dibaca')->count()
-        : 0;
+    $superBadges = \Illuminate\Support\Facades\Cache::remember('kosin_badges_admin_super', 15, function () {
+        $hasPengaduanSistem = \Illuminate\Support\Facades\Cache::remember(
+            'kosin_schema_tb_pengaduan_sistem',
+            600,
+            fn () => \Illuminate\Support\Facades\Schema::hasTable('tb_pengaduan_sistem')
+        );
+
+        return [
+            'pending_langganan' => \App\Models\PembayaranLangganan::where('status', 'menunggu_verifikasi')->count(),
+            'pending_mitra' => \App\Models\AdminKos::where('status_akun', 'pending')->count(),
+            'pending_pengaduan' => $hasPengaduanSistem
+                ? \App\Models\PengaduanSistem::where('status', 'menunggu')->count()
+                : 0,
+            'unread_notif' => \App\Models\Notifikasi::whereNotNull('id_admin_super')->where('status', 'belum_dibaca')->count(),
+        ];
+    });
+    $pendingLanggananCount = $superBadges['pending_langganan'];
+    $pendingPengaduanSistemCount = $superBadges['pending_pengaduan'];
+    $superUnreadNotif = $superBadges['unread_notif'];
 
     $itemClass = fn (string $key) => $active === $key
         ? 'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#0B0F19] text-white text-[13px] font-semibold shadow-sm transition'

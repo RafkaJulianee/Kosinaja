@@ -377,6 +377,16 @@
                                 <svg class="h-4 w-4 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                             </summary>
                             <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-slate-200/70 pt-3">
+                                @if ($kosBooking?->adminKos?->no_rekening)
+                                    <div class="sm:col-span-2 rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2.5 text-[11.5px] text-blue-900">
+                                        <span class="font-bold">Tujuan Transfer Pemilik Kos:</span>
+                                        {{ $kosBooking->adminKos->nama_bank ?: 'Bank' }} &bull;
+                                        <strong class="tabular-nums">{{ $kosBooking->adminKos->no_rekening }}</strong>
+                                        @if ($kosBooking->adminKos->atas_nama_rekening)
+                                            (a.n. {{ $kosBooking->adminKos->atas_nama_rekening }})
+                                        @endif
+                                    </div>
+                                @endif
                                 <div>
                                     <label for="metodePembayaran" class="mb-1 block text-[11px] font-semibold text-slate-700">Metode Transfer Manual</label>
                                     <select id="metodePembayaran" name="metode_pembayaran" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-emerald-600 focus:outline-none">
