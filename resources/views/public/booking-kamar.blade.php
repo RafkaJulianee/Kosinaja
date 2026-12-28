@@ -305,102 +305,87 @@
                     </div>
                 </section>
 
-                {{-- 4. Pembayaran Awal (Payment Gateway Midtrans) --}}
+                {{-- 4. Pembayaran Awal (Transfer Manual ke Pemilik Kos) --}}
                 <section class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
-                    <div class="bg-gradient-to-r from-[#0B1220] via-[#122038] to-[#0F2A4A] px-6 py-5 text-white">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 ring-1 ring-emerald-400/40 text-emerald-300">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                                    </svg>
-                                </span>
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <h2 class="text-sm font-extrabold tracking-tight">4. Pembayaran Awal (Bulan Pertama)</h2>
-                                        <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300 ring-1 ring-emerald-400/30">Otomatis</span>
-                                    </div>
-                                    <p class="mt-0.5 text-[11px] text-slate-300">Bayar instan via Midtrans — begitu akun disetujui, tagihan bulan pertama langsung <strong>LUNAS</strong>.</p>
-                                </div>
+                    <div class="bg-[#0B1220] px-6 py-4 text-white flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+                                <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h2 class="text-sm font-extrabold tracking-tight">4. Pembayaran Awal (Bulan Pertama) <span class="text-rose-400">*</span></h2>
+                                <p class="mt-0.5 text-[11px] text-slate-300">Transfer langsung ke pemilik kos lalu unggah bukti transfer.</p>
                             </div>
-                            <div class="text-right">
-                                <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Dibayar</p>
-                                <p id="gatewayTotalAmount" class="text-lg font-extrabold tracking-tight text-white tabular-nums">Rp 0</p>
-                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Transfer</p>
+                            <p id="gatewayTotalAmount" class="text-base font-extrabold tracking-tight text-white tabular-nums">Rp 0</p>
                         </div>
                     </div>
 
                     <div class="p-6 space-y-4">
-                        {{-- Payment Channel Badges --}}
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            @foreach (['QRIS', 'GoPay', 'DANA / OVO', 'BCA VA', 'Mandiri VA', 'BNI VA', 'BRI VA', 'Alfamart'] as $ch)
-                                <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10.5px] font-bold text-slate-700">{{ $ch }}</span>
-                            @endforeach
-                        </div>
-
-                        {{-- Gateway Pay Action Box --}}
-                        <div id="midtransUnpaidBox" class="rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-50/70 to-indigo-50/50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                            <div class="space-y-1">
-                                <p class="text-xs font-extrabold text-slate-900">Bayar Aman &amp; Instan dengan Midtrans</p>
-                                <p class="text-[11px] text-slate-600">Pilih QRIS, E-Wallet, atau Virtual Account Bank langsung di popup pembayaran resmi.</p>
-                            </div>
-                            <button type="button" id="payWithMidtransBtn" onclick="openBookingMidtrans()" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] px-5 py-3 text-xs font-extrabold text-white shadow-md shadow-blue-500/20 transition cursor-pointer disabled:opacity-70">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
-                                </svg>
-                                <span id="payWithMidtransText">Bayar Sekarang via Midtrans</span>
-                            </button>
-                        </div>
-
-                        {{-- Verified Paid State --}}
-                        <div id="midtransPaidBox" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5">
-                            <div class="flex items-start gap-3">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                    </svg>
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-extrabold text-emerald-900">Pembayaran Terverifikasi (LUNAS)</p>
-                                    <p id="midtransPaidMeta" class="mt-0.5 text-[11.5px] font-medium text-emerald-700">Order ID terverifikasi oleh Midtrans Gateway.</p>
-                                    <p class="mt-1 text-[11px] text-emerald-700/90">Silakan klik tombol <strong>Kirim Pengajuan &amp; Buat Akun</strong> di sebelah kanan untuk menyelesaikan pendaftaran.</p>
+                        @if ($kosBooking?->adminKos?->qris_image)
+                            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row items-center gap-4">
+                                <a href="{{ url('media/' . $kosBooking->adminKos->qris_image) }}" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-white rounded-xl border border-slate-200 p-2 shadow-2xs hover:border-blue-400 transition">
+                                    <img src="{{ url('media/' . $kosBooking->adminKos->qris_image) }}" alt="QRIS Pemilik Kos" class="w-36 h-36 object-contain">
+                                </a>
+                                <div class="text-center sm:text-left">
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">Scan QRIS</span>
+                                    <p class="mt-1.5 text-sm font-extrabold text-slate-900">Bayar Lebih Cepat Pakai QRIS</p>
+                                    <p class="mt-1 text-[11.5px] text-slate-600 leading-relaxed">
+                                        Scan kode QR di samping menggunakan aplikasi m-banking, DANA, OVO, GoPay, atau ShopeePay. Klik gambar untuk memperbesar.
+                                    </p>
                                 </div>
                             </div>
-                        </div>
+                        @endif
 
-                        <div id="midtransErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700"></div>
-
-                        {{-- Subtle Manual Transfer Fallback --}}
-                        <details class="group rounded-xl border border-slate-200/80 bg-slate-50/60 px-4 py-3">
-                            <summary class="flex cursor-pointer items-center justify-between text-[11.5px] font-semibold text-slate-600 hover:text-slate-900">
-                                <span>Atau upload bukti transfer manual (opsional)</span>
-                                <svg class="h-4 w-4 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                            </summary>
-                            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-slate-200/70 pt-3">
-                                @if ($kosBooking?->adminKos?->no_rekening)
-                                    <div class="sm:col-span-2 rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2.5 text-[11.5px] text-blue-900">
-                                        <span class="font-bold">Tujuan Transfer Pemilik Kos:</span>
-                                        {{ $kosBooking->adminKos->nama_bank ?: 'Bank' }} &bull;
-                                        <strong class="tabular-nums">{{ $kosBooking->adminKos->no_rekening }}</strong>
-                                        @if ($kosBooking->adminKos->atas_nama_rekening)
-                                            (a.n. {{ $kosBooking->adminKos->atas_nama_rekening }})
-                                        @endif
-                                    </div>
-                                @endif
+                        @if ($kosBooking?->adminKos?->no_rekening)
+                            <div class="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 flex flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <label for="metodePembayaran" class="mb-1 block text-[11px] font-semibold text-slate-700">Metode Transfer Manual</label>
-                                    <select id="metodePembayaran" name="metode_pembayaran" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-emerald-600 focus:outline-none">
-                                        <option value="Transfer Bank" {{ old('metode_pembayaran') === 'Transfer Bank' ? 'selected' : '' }}>Transfer Bank</option>
-                                        <option value="QRIS / E-Wallet" {{ old('metode_pembayaran') === 'QRIS / E-Wallet' ? 'selected' : '' }}>QRIS / E-Wallet</option>
-                                        <option value="Tunai di Tempat" {{ old('metode_pembayaran') === 'Tunai di Tempat' ? 'selected' : '' }}>Tunai / Kwitansi DP</option>
-                                    </select>
+                                    <p class="text-[10.5px] font-bold uppercase tracking-wider text-blue-600">Rekening Tujuan Pemilik Kos</p>
+                                    <p class="mt-0.5 text-sm font-extrabold text-slate-900">
+                                        {{ $kosBooking->adminKos->nama_bank ?: 'Bank / E-Wallet' }} &bull;
+                                        <span id="bookingNoRek" class="tabular-nums">{{ $kosBooking->adminKos->no_rekening }}</span>
+                                    </p>
+                                    @if ($kosBooking->adminKos->atas_nama_rekening)
+                                        <p class="text-[11.5px] text-slate-600">a.n. <strong>{{ $kosBooking->adminKos->atas_nama_rekening }}</strong></p>
+                                    @endif
                                 </div>
-                                <div>
-                                    <label for="buktiPembayaran" class="mb-1 block text-[11px] font-semibold text-slate-700">Upload Bukti Pembayaran</label>
-                                    <input id="buktiPembayaran" name="bukti_pembayaran" type="file" accept=".jpg,.jpeg,.png,.pdf" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-slate-900 file:px-2.5 file:py-1 file:text-[10.5px] file:font-semibold file:text-white">
-                                </div>
+                                <button type="button"
+                                        onclick="navigator.clipboard?.writeText('{{ $kosBooking->adminKos->no_rekening }}'); this.textContent='Disalin!'; setTimeout(() => this.textContent='Salin Nomor', 1800);"
+                                        class="px-3.5 py-2 rounded-xl bg-white border border-blue-200 hover:bg-blue-100/70 text-blue-700 text-xs font-bold transition cursor-pointer">
+                                    Salin Nomor
+                                </button>
                             </div>
-                        </details>
+                        @elseif (!$kosBooking?->adminKos?->qris_image)
+                            <div class="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-800">
+                                Pemilik kos belum mencantumkan nomor rekening atau QRIS di profil. Silakan hubungi pemilik kos untuk informasi pembayaran.
+                            </div>
+                        @endif
+
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="metodePembayaran" class="mb-1.5 block text-xs font-semibold text-slate-800">Metode Pembayaran</label>
+                                <select id="metodePembayaran" name="metode_pembayaran" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs font-semibold text-slate-900 focus:bg-white focus:border-slate-900 focus:outline-none">
+                                    <option value="Transfer Bank" {{ old('metode_pembayaran') === 'Transfer Bank' ? 'selected' : '' }}>Transfer Bank</option>
+                                    <option value="QRIS / E-Wallet" {{ old('metode_pembayaran') === 'QRIS / E-Wallet' ? 'selected' : '' }}>QRIS / E-Wallet (DANA/OVO/GoPay)</option>
+                                    <option value="Tunai di Tempat" {{ old('metode_pembayaran') === 'Tunai di Tempat' ? 'selected' : '' }}>Tunai / Kwitansi DP</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="buktiPembayaran" class="mb-1.5 block text-xs font-semibold text-slate-800">
+                                    Upload Bukti Transfer <span class="text-rose-500">*</span>
+                                </label>
+                                <input id="buktiPembayaran" name="bukti_pembayaran" type="file" accept=".jpg,.jpeg,.png,.pdf" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-[#0B1220] file:px-3 file:py-1 file:text-[11px] file:font-semibold file:text-white">
+                                <p class="mt-1 text-[10px] text-slate-500">Format JPG, PNG, atau PDF (maks. 4MB).</p>
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-slate-500">
+                            Setelah Anda mengirim pengajuan, Admin Kos akan mengecek mutasi lalu klik <strong>Setujui</strong> — otomatis tagihan bulan pertama Anda berstatus <strong>Lunas</strong>.
+                        </p>
                     </div>
                 </section>
             </div>
@@ -497,8 +482,8 @@
 @endif
 <script>
 const bookingKamarId = {{ (int) ($kamar?->id_kamar ?? 0) }};
-const midtransTokenUrl = @json(route('public.midtrans.booking-token'));
-const midtransConfirmUrl = @json(route('public.midtrans.booking-confirm'));
+const midtransTokenUrl = '';
+const midtransConfirmUrl = '';
 const csrfToken = @json(csrf_token());
 
 function showMidtransError(msg) {

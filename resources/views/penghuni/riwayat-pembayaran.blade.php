@@ -57,6 +57,7 @@
                         <th class="py-3 px-4">TANGGAL BAYAR</th>
                         <th class="py-3 px-4">NOMINAL</th>
                         <th class="py-3 px-4">STATUS</th>
+                        <th class="py-3 pl-4 text-right">KWITANSI</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -81,10 +82,22 @@
                                     {{ ucfirst(str_replace('_', ' ', $p->status)) }}
                                 </span>
                             </td>
+                            <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+                                @if ($p->status === 'disetujui' && $p->tagihan && $p->tagihan->status === 'lunas')
+                                    <button type="button"
+                                            data-url="{{ route('penghuni.tagihan-sewa.kwitansi', $p->tagihan->id_tagihan) }}"
+                                            onclick="openKwitansiModal(this.dataset.url)"
+                                            class="inline-flex items-center px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition cursor-pointer">
+                                        Cetak PDF
+                                    </button>
+                                @else
+                                    <span class="text-xs text-slate-400">-</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-10 text-center text-slate-400">
+                            <td colspan="6" class="py-10 text-center text-slate-400">
                                 Belum ada riwayat pembayaran untuk akun Anda.
                             </td>
                         </tr>
@@ -100,4 +113,8 @@
         @endif
     </section>
 </main>
+@endsection
+
+@section('overlays')
+<x-ui.kwitansi-modal />
 @endsection

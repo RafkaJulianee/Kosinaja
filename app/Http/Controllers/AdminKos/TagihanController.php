@@ -291,6 +291,46 @@ class TagihanController extends Controller
             ->with('success', 'Tagihan ditandai lunas dan pemasukan telah masuk ke Dashboard.');
     }
 
+    /** Tampilkan kwitansi / bukti lunas digital siap cetak & simpan PDF. */
+    public function kwitansi(Tagihan $tagihan): View|RedirectResponse
+    {
+        $adminKosId = Auth::guard('admin_kos')->id();
+        $tagihan->load(['kontrakSewa.booking.penghuni', 'kontrakSewa.booking.kamar.kos.adminKos', 'pembayaranSewa']);
+
+        abort_if($tagihan->kontrakSewa?->booking?->kamar?->kos?->id_admin_kos !== $adminKosId, 403);
+
+        if ($tagihan->status !== 'lunas') {
+            return redirect()->route('admin.tagihan.index')
+                ->with('error', 'Kwitansi hanya tersedia untuk tagihan yang sudah lunas.');
+        }
+
+        $pembayaran = $tagihan->pembayaranSewa->where('status', 'disetujui')->sortByDesc('tanggal_pembayaran')->first()
+            ?? $tagihan->pembayaranSewa->sortByDesc('tanggal_pembayaran')->first();
+
+        $booking = $tagihan->kontrakSewa?->booking;
+        $penghuni = $booking?->penghuni;
+        $kamar = $booking?->kamar;
+        $kos = $kamar?->kos;
+        $adminKos = $kos?->adminKos;
+        $tanggalLunas = $pembayaran?->tanggal_pembayaran ?? $tagihan->updated_at;
+        $nominalBayar = $pembayaran?->jumlah_bayar ?? $tagihan->jumlah_tagihan;
+        $nomorKwitansi = 'KW-'.($tanggalLunas ? $tanggalLunas->format('Ymd') : now()->format('Ymd')).'-'.str_pad((string) $tagihan->id_tagihan, 4, '0', STR_PAD_LEFT);
+        $backUrl = route('admin.tagihan.index');
+
+        return view('shared.kwitansi', compact(
+            'tagihan',
+            'pembayaran',
+            'penghuni',
+            'kamar',
+            'kos',
+            'adminKos',
+            'tanggalLunas',
+            'nominalBayar',
+            'nomorKwitansi',
+            'backUrl'
+        ));
+    }
+
     /** Hapus data yang dipilih dari database. */
     public function destroy(Tagihan $tagihan): RedirectResponse
     {

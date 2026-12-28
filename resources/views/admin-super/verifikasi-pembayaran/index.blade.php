@@ -149,7 +149,7 @@
 
             <div class="my-2">
                 <div class="text-[22px] font-extrabold text-slate-900 tracking-tight leading-tight">
-                    Midtrans &amp; Manual
+                    Transfer &amp; QRIS
                 </div>
             </div>
 

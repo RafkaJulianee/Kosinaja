@@ -184,7 +184,7 @@ class LandingController extends Controller
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:100', 'unique:tb_penghuni,email'],
                 'password' => $googleData ? ['nullable', 'string', 'min:6'] : ['required', 'string', 'min:6'],
-                'no_wa' => ['required', 'string', 'max:20'],
+                'no_wa' => ['required', 'regex:/^(\+62|62|0)8[1-9][0-9]{7,11}$/'],
                 'jenis_kelamin' => ['nullable', 'in:L,P'],
                 'pekerjaan' => ['nullable', 'string', 'max:50'],
                 'instansi' => ['nullable', 'string', 'max:150'],

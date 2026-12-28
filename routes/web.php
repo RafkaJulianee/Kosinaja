@@ -4,7 +4,10 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PublicMidtransController;
+use App\Models\Booking;
 use App\Models\Notifikasi;
+use App\Models\PembayaranLangganan;
+use App\Models\PembayaranSewa;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -20,9 +23,7 @@ Route::get('/detail-kos/{kos?}', [LandingController::class, 'detailKos'])->name(
 Route::post('/detail-kos/{kos}/ulasan', [LandingController::class, 'storeUlasan'])->middleware('role:penghuni')->name('public.detail-kos.ulasan.store');
 Route::get('/detail-kamar/{kamar}', [LandingController::class, 'detailKamar'])->name('public.detail-kamar');
 Route::get('/booking-kamar/{kamar?}', [LandingController::class, 'showBookingForm'])->name('public.booking-kamar');
-Route::post('/booking-kamar/{kamar}', [LandingController::class, 'storeBooking'])->name('public.booking-kamar.store');
-Route::post('/midtrans/booking-token', [PublicMidtransController::class, 'bookingToken'])->middleware('throttle:20,1')->name('public.midtrans.booking-token');
-Route::post('/midtrans/booking-confirm', [PublicMidtransController::class, 'bookingConfirm'])->middleware('throttle:30,1')->name('public.midtrans.booking-confirm');
+Route::post('/booking-kamar/{kamar}', [LandingController::class, 'storeBooking'])->middleware('throttle:10,1')->name('public.booking-kamar.store');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
@@ -36,7 +37,7 @@ Route::get('/forgot-password/verify-otp', [AuthController::class, 'showResetOtpF
 Route::post('/forgot-password/verify-otp', [AuthController::class, 'verifyResetOtp'])->middleware('throttle:10,1')->name('password.otp.verify');
 Route::post('/forgot-password/verify-otp/resend', [AuthController::class, 'resendResetOtp'])->middleware('throttle:3,1')->name('password.otp.resend');
 Route::get('/reset-password/{token}', [AuthController::class, 'showResetForm'])->name('password.reset');
-Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.update');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
@@ -97,6 +98,42 @@ Route::get('/media/{path}', function (string $path) {
         abort(403);
     }
 
+    $isPrivateProof = (bool) preg_match('#^(bukti-sewa|bukti-langganan|bukti-pembayaran|bukti-booking)(/|$)#i', $normalized);
+
+    if ($isPrivateProof) {
+        $allowed = false;
+
+        if (Auth::guard('admin_super')->check()) {
+            $allowed = true;
+        } elseif (Auth::guard('admin_kos')->check()) {
+            $adminKosId = Auth::guard('admin_kos')->id();
+            $allowed = PembayaranLangganan::where('bukti_pembayaran', $normalized)
+                ->whereHas('langganan', fn ($q) => $q->where('id_admin_kos', $adminKosId))
+                ->exists()
+                || PembayaranSewa::where('bukti_pembayaran', $normalized)
+                    ->where(function ($q) use ($adminKosId) {
+                        $q->where('id_admin_kos', $adminKosId)
+                            ->orWhereHas('tagihan.kontrakSewa.booking.kamar.kos', fn ($k) => $k->where('id_admin_kos', $adminKosId));
+                    })
+                    ->exists()
+                || Booking::where('bukti_pembayaran', $normalized)
+                    ->whereHas('kamar.kos', fn ($k) => $k->where('id_admin_kos', $adminKosId))
+                    ->exists();
+        } elseif (Auth::guard('penghuni')->check()) {
+            $penghuniId = Auth::guard('penghuni')->id();
+            $allowed = PembayaranSewa::where('bukti_pembayaran', $normalized)
+                ->whereHas('tagihan.kontrakSewa.booking', fn ($b) => $b->where('id_penghuni', $penghuniId))
+                ->exists()
+                || Booking::where('bukti_pembayaran', $normalized)
+                    ->where('id_penghuni', $penghuniId)
+                    ->exists();
+        }
+
+        if (! $allowed) {
+            abort(403);
+        }
+    }
+
     $disk = Storage::disk('public');
     if (! $disk->exists($normalized)) {
         abort(404);
@@ -107,6 +144,6 @@ Route::get('/media/{path}', function (string $path) {
 
     return response()->file($fullPath, [
         'Content-Type' => $mimeType,
-        'Cache-Control' => 'public, max-age=86400',
+        'Cache-Control' => $isPrivateProof ? 'private, no-store, max-age=0' : 'public, max-age=86400',
     ]);
 })->where('path', '.*')->name('media.serve');

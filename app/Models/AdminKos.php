@@ -25,6 +25,7 @@ class AdminKos extends Authenticatable
         'nama_bank',
         'no_rekening',
         'atas_nama_rekening',
+        'qris_image',
         'avatar',
         'status_akun',
         'trial_ends_at',

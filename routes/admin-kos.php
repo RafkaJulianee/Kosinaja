@@ -43,6 +43,7 @@ Route::prefix('admin-kos')
         Route::post('/tagihan', [TagihanController::class, 'store'])->name('tagihan.store');
         Route::post('/tagihan/generate-bulanan', [TagihanController::class, 'generateBulanan'])->name('tagihan.generate-bulanan');
         Route::patch('/tagihan/{tagihan}/lunas', [TagihanController::class, 'tandaiLunas'])->name('tagihan.lunas');
+        Route::get('/tagihan/{tagihan}/kwitansi', [TagihanController::class, 'kwitansi'])->name('tagihan.kwitansi');
 
         Route::get('/laporan-keuangan', [TagihanController::class, 'laporanKeuangan'])->name('laporan-keuangan.index');
         Route::get('/laporan-keuangan/export', [TagihanController::class, 'exportLaporanKeuangan'])->name('laporan-keuangan.export');

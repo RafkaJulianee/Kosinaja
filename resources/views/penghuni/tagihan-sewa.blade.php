@@ -105,20 +105,33 @@
                             </td>
                             <td class="py-3.5 pl-4 text-right whitespace-nowrap">
                                 @if (in_array($t->status, ['belum_bayar', 'terlambat'], true))
-                                    <div class="inline-flex items-center justify-end gap-1.5">
-                                        @if (config('services.midtrans.client_key'))
-                                            <button type="button"
-                                                    onclick="payWithMidtrans(this, '{{ route('penghuni.tagihan-sewa.midtrans-token', $t->id_tagihan) }}', '{{ route('penghuni.tagihan-sewa.midtrans-confirm', $t->id_tagihan) }}')"
-                                                    class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
-                                                Bayar Otomatis
-                                            </button>
-                                        @endif
-                                        <button type="button"
-                                                onclick="openBayarModal('{{ route('penghuni.tagihan-sewa.bayar', $t->id_tagihan) }}', '{{ (int) $t->jumlah_tagihan }}', '#INV-{{ str_pad((string) $t->id_tagihan, 4, '0', STR_PAD_LEFT) }}')"
-                                                class="px-3 py-1.5 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
-                                            Upload Bukti
-                                        </button>
-                                    </div>
+                                    @php
+                                        $adminBayar = $t->kontrakSewa?->booking?->kamar?->kos?->adminKos;
+                                        $bankLabel = $adminBayar?->no_rekening
+                                            ? (($adminBayar->nama_bank ?: 'Bank') . ' • ' . $adminBayar->no_rekening . ($adminBayar->atas_nama_rekening ? ' (a.n. ' . $adminBayar->atas_nama_rekening . ')' : ''))
+                                            : '';
+                                        $qrisUrl = !empty($adminBayar?->qris_image) ? url('media/' . $adminBayar->qris_image) : '';
+                                        $bayarActionUrl = route('penghuni.tagihan-sewa.bayar', $t->id_tagihan);
+                                        $bayarInvLabel = '#INV-' . str_pad((string) $t->id_tagihan, 4, '0', STR_PAD_LEFT);
+                                    @endphp
+                                    <button type="button"
+                                            data-action="{{ $bayarActionUrl }}"
+                                            data-amount="{{ (int) $t->jumlah_tagihan }}"
+                                            data-invoice="{{ $bayarInvLabel }}"
+                                            data-bank="{{ $bankLabel }}"
+                                            data-norek="{{ $adminBayar?->no_rekening ?? '' }}"
+                                            data-qris="{{ $qrisUrl }}"
+                                            onclick="openBayarModalFromBtn(this)"
+                                            class="px-3.5 py-1.5 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+                                        Bayar &amp; Upload Bukti
+                                    </button>
+                                @elseif ($t->status === 'lunas')
+                                    <button type="button"
+                                            data-url="{{ route('penghuni.tagihan-sewa.kwitansi', $t->id_tagihan) }}"
+                                            onclick="openKwitansiModal(this.dataset.url)"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition cursor-pointer">
+                                        <span>Kwitansi PDF</span>
+                                    </button>
                                 @else
                                     <span class="text-xs text-slate-400">-</span>
                                 @endif
@@ -157,6 +170,24 @@
 
         <form id="bayarForm" method="POST" action="#" enctype="multipart/form-data" class="space-y-4">
             @csrf
+            <div id="bayarQrisBox" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+                <span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 mb-2">Scan QRIS Pemilik Kos</span>
+                <a id="bayarQrisLink" href="#" target="_blank" rel="noopener noreferrer" class="block mx-auto w-36 h-36 bg-white rounded-xl border border-slate-200 p-1.5">
+                    <img id="bayarQrisImg" src="" alt="QRIS Kos" class="w-full h-full object-contain">
+                </a>
+                <p class="mt-1.5 text-[10.5px] text-slate-500">Klik QRIS untuk memperbesar gambar.</p>
+            </div>
+
+            <div id="bayarBankBox" class="hidden rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Rekening Tujuan</p>
+                    <p id="bayarBankLabel" class="text-xs font-extrabold text-slate-900 break-words"></p>
+                </div>
+                <button type="button" id="bayarCopyRekBtn" onclick="copyBayarRek()" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 text-[11px] font-bold cursor-pointer">
+                    Salin
+                </button>
+            </div>
+
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Bayar (Rp)</label>
                 <input id="bayarJumlahInput" name="jumlah_bayar" type="number" min="1" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-900">
@@ -174,6 +205,7 @@
         </form>
     </div>
 </div>
+<x-ui.kwitansi-modal />
 @endsection
 
 @push('scripts')
@@ -184,13 +216,57 @@
 <script>
 const CSRF_TOKEN = @json(csrf_token());
 
-function openBayarModal(actionUrl, amount, invoiceNo) {
+function openBayarModalFromBtn(btn) {
+    openBayarModal(
+        btn.dataset.action || '#',
+        btn.dataset.amount || '0',
+        btn.dataset.invoice || '#INV',
+        btn.dataset.bank || '',
+        btn.dataset.norek || '',
+        btn.dataset.qris || ''
+    );
+}
+
+function openBayarModal(actionUrl, amount, invoiceNo, bankLabel = '', noRek = '', qrisUrl = '') {
     document.getElementById('bayarForm').action = actionUrl;
     document.getElementById('bayarJumlahInput').value = amount;
     document.getElementById('bayarInvoiceLabel').textContent = invoiceNo;
+
+    const qrisBox = document.getElementById('bayarQrisBox');
+    const qrisImg = document.getElementById('bayarQrisImg');
+    const qrisLink = document.getElementById('bayarQrisLink');
+    if (qrisBox && qrisImg && qrisLink && qrisUrl) {
+        qrisImg.src = qrisUrl;
+        qrisLink.href = qrisUrl;
+        qrisBox.classList.remove('hidden');
+    } else if (qrisBox) {
+        qrisBox.classList.add('hidden');
+    }
+
+    const bankBox = document.getElementById('bayarBankBox');
+    const bankLabelEl = document.getElementById('bayarBankLabel');
+    if (bankBox && bankLabelEl && bankLabel) {
+        bankLabelEl.textContent = bankLabel;
+        bankBox.dataset.norek = noRek || '';
+        bankBox.classList.remove('hidden');
+    } else if (bankBox) {
+        bankBox.classList.add('hidden');
+    }
+
     const modal = document.getElementById('bayarModal');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+}
+
+function copyBayarRek() {
+    const norek = document.getElementById('bayarBankBox')?.dataset?.norek || '';
+    const btn = document.getElementById('bayarCopyRekBtn');
+    if (!norek) return;
+    navigator.clipboard?.writeText(norek);
+    if (btn) {
+        btn.textContent = 'Disalin!';
+        setTimeout(() => btn.textContent = 'Salin', 1800);
+    }
 }
 
 function closeBayarModal() {

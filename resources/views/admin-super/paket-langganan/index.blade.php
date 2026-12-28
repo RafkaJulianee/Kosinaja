@@ -72,7 +72,7 @@
         <a href="{{ route('admin-super.verifikasi-pembayaran.index') }}"
            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 hover:border-slate-300 text-slate-700 text-[12px] font-bold shadow-2xs transition">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>Midtrans &amp; QRIS Aktif</span>
+            <span>Transfer Manual &amp; QRIS Aktif</span>
         </a>
     </div>
 

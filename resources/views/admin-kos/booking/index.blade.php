@@ -166,9 +166,23 @@
                                                         ✓ Lunas Midtrans
                                                     </span>
                                                 @else
-                                                    <a href="{{ url('media/' . $bk->bukti_pembayaran) }}" target="_blank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-semibold hover:bg-blue-100">
+                                                    @php
+                                                        $buktiUrlModal = url('media/' . $bk->bukti_pembayaran);
+                                                        $isPdfBukti = str_ends_with(strtolower((string) $bk->bukti_pembayaran), '.pdf') ? '1' : '0';
+                                                        $nominalModal = 'Rp ' . number_format($bk->total_tagihan ?? ($kamar->harga ?? 0), 0, ',', '.');
+                                                        $kamarLabelModal = ($kamar->kos->nama_kos ?? '-') . ' • ' . ($kamar->nama_kamar ?? '-');
+                                                    @endphp
+                                                    <button type="button"
+                                                            data-url="{{ $buktiUrlModal }}"
+                                                            data-nama="{{ $penghuni->nama ?? '-' }}"
+                                                            data-kamar="{{ $kamarLabelModal }}"
+                                                            data-nominal="{{ $nominalModal }}"
+                                                            data-metode="{{ $bk->metode_pembayaran ?? 'Transfer / QRIS' }}"
+                                                            data-pdf="{{ $isPdfBukti }}"
+                                                            onclick="openBuktiModalFromBtn(this)"
+                                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-semibold hover:bg-blue-100 cursor-pointer">
                                                         Lihat Bukti
-                                                    </a>
+                                                    </button>
                                                     @if ($bk->status_pembayaran === 'lunas')
                                                         <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">Lunas</span>
                                                     @else
@@ -234,8 +248,94 @@
     </div>
 @endsection
 
+@section('overlays')
+<div id="buktiPreviewModal" onclick="if (event.target.id === 'buktiPreviewModal') closeBuktiModal()" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-100">
+            <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-slate-900">Detail Bukti Pembayaran</h3>
+                <p id="buktiModalSubtitle" class="text-[11.5px] text-slate-500 truncate mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeBuktiModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold cursor-pointer shrink-0">&times;</button>
+        </div>
+
+        <div class="p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-xs">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nominal</p>
+                    <p id="buktiModalNominal" class="font-extrabold text-slate-900 mt-0.5 tabular-nums"></p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Metode</p>
+                    <p id="buktiModalMetode" class="font-bold text-slate-700 mt-0.5"></p>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center min-h-[240px] max-h-[60vh]">
+                <img id="buktiModalImg" src="" alt="Bukti Pembayaran" class="hidden max-h-[60vh] w-auto object-contain">
+                <iframe id="buktiModalPdf" src="" class="hidden w-full h-[55vh] border-0"></iframe>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeBuktiModal()" class="px-4 py-2 rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
 @push('scripts')
 <script>
+function openBuktiModalFromBtn(btn) {
+    openBuktiModal(
+        btn.dataset.url || '',
+        btn.dataset.nama || '-',
+        btn.dataset.kamar || '-',
+        btn.dataset.nominal || '-',
+        btn.dataset.metode || 'Transfer / QRIS',
+        btn.dataset.pdf === '1'
+    );
+}
+
+function openBuktiModal(url, nama, kamar, nominal, metode, isPdf) {
+    document.getElementById('buktiModalSubtitle').textContent = `${nama} • ${kamar}`;
+    document.getElementById('buktiModalNominal').textContent = nominal;
+    document.getElementById('buktiModalMetode').textContent = metode;
+
+    const img = document.getElementById('buktiModalImg');
+    const pdf = document.getElementById('buktiModalPdf');
+
+    if (isPdf) {
+        img.classList.add('hidden');
+        img.src = '';
+        pdf.src = url;
+        pdf.classList.remove('hidden');
+    } else {
+        pdf.classList.add('hidden');
+        pdf.src = '';
+        img.src = url;
+        img.classList.remove('hidden');
+    }
+
+    const modal = document.getElementById('buktiPreviewModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeBuktiModal() {
+    const modal = document.getElementById('buktiPreviewModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.getElementById('buktiModalImg').src = '';
+    document.getElementById('buktiModalPdf').src = '';
+}
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeBuktiModal();
+});
+
 let activeBookingFilter = 'all';
 
 function setBookingFilter(status) {

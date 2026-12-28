@@ -109,17 +109,10 @@
                         </div>
 
                         <div class="mt-6 pt-4 border-t {{ $isCurrentPaket ? 'border-white/10' : 'border-slate-100' }} flex flex-col gap-2">
-                            @if (config('services.midtrans.client_key'))
-                                <button type="button"
-                                        onclick="payLanggananMidtrans(this, '{{ route('admin.langganan.midtrans-token', $pkt->id_paket) }}', '{{ route('admin.langganan.midtrans-confirm', $pkt->id_paket) }}')"
-                                        class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
-                                    Bayar Otomatis (Midtrans)
-                                </button>
-                            @endif
                             <button type="button"
                                     onclick="document.getElementById('id_paket_select').value = '{{ $pkt->id_paket }}'; document.getElementById('id_paket_select').focus();"
-                                    class="w-full py-2 px-4 rounded-xl {{ $isCurrentPaket ? 'bg-white text-slate-900 hover:bg-slate-100' : 'bg-[#0B1220] hover:bg-slate-800 text-white' }} text-xs font-semibold transition cursor-pointer">
-                                Bayar Manual (Upload Bukti)
+                                    class="w-full py-2.5 px-4 rounded-xl {{ $isCurrentPaket ? 'bg-white text-slate-900 hover:bg-slate-100' : 'bg-[#0B1220] hover:bg-slate-800 text-white' }} text-xs font-bold transition cursor-pointer">
+                                Pilih &amp; Upload Bukti Bayar
                             </button>
                         </div>
                     </div>

@@ -377,7 +377,7 @@
                             </span>
                             <div class="min-w-0">
                                 <h2 class="text-[15px] font-bold text-slate-900 leading-tight">Rekening Bank / E-Wallet</h2>
-                                <p class="text-[11.5px] text-slate-500 mt-0.5 leading-snug">Tujuan transfer manual penghuni &amp; pencairan dana Midtrans.</p>
+                                <p class="text-[11.5px] text-slate-500 mt-0.5 leading-snug">Tujuan transfer pembayaran sewa dari penghuni.</p>
                             </div>
                         </div>
 
@@ -457,14 +457,88 @@
                                        placeholder="Sesuai buku tabungan / e-wallet"
                                        class="w-full rounded-xl bg-slate-50/70 border border-slate-200 px-3.5 py-2.5 text-[13px] font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-blue-500">
                             </div>
+
+                            @php
+                                $initialQrisUrl = !empty($adminKos->qris_image) ? url('media/' . $adminKos->qris_image) : '';
+                            @endphp
+                            <div class="pt-3 border-t border-slate-100">
+                                <label class="block text-[12px] font-semibold text-slate-700 mb-2">Gambar QRIS (Opsional)</label>
+                                <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-3.5 flex items-center gap-3.5">
+                                    <div class="w-20 h-20 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0 flex items-center justify-center">
+                                        <img id="qrisPreviewImg" src="{{ $initialQrisUrl }}" alt="QRIS Kos" class="w-full h-full object-contain {{ $initialQrisUrl ? '' : 'hidden' }}">
+                                        <div id="qrisPlaceholder" class="flex flex-col items-center justify-center text-slate-400 text-center px-1 {{ $initialQrisUrl ? 'hidden' : '' }}">
+                                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="3" y="3" width="7" height="7"></rect>
+                                                <rect x="14" y="3" width="7" height="7"></rect>
+                                                <rect x="3" y="14" width="7" height="7"></rect>
+                                                <path d="M14 14h3v3h-3z"></path>
+                                                <path d="M19 14v7"></path>
+                                                <path d="M14 19h5"></path>
+                                            </svg>
+                                            <span class="text-[9px] font-semibold mt-0.5">QRIS</span>
+                                        </div>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <input type="file" id="qrisImageInput" accept="image/png, image/jpeg, image/webp" class="hidden" onchange="handleQrisChange(event)">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button type="button" onclick="document.getElementById('qrisImageInput').click()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[12px] font-semibold transition cursor-pointer">
+                                                {{ $initialQrisUrl ? 'Ganti QRIS' : 'Upload QRIS' }}
+                                            </button>
+                                            <button type="button" onclick="resetQris()" class="text-[12px] font-medium text-slate-500 hover:text-rose-600 transition cursor-pointer">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                        <p class="text-[10.5px] text-slate-400 mt-1.5 leading-relaxed">
+                                            JPG/PNG maks. 2MB. Tampil otomatis saat penghuni booking atau membayar tagihan.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <p class="mt-3.5 pt-3 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
-                            Catatan tujuan transfer &amp; pencairan sewa — tidak otomatis mengubah pengaturan Midtrans.
+                            Rekening &amp; QRIS ini akan ditampilkan kepada penghuni saat melakukan pembayaran sewa kos.
                         </p>
                     </section>
 
                     <script>
+                        let removeQrisFlag = false;
+
+                        function handleQrisChange(event) {
+                            const file = event.target?.files?.[0];
+                            if (!file) return;
+                            if (file.size > 2 * 1024 * 1024) {
+                                alert('Ukuran file QRIS maksimal 2MB.');
+                                event.target.value = '';
+                                return;
+                            }
+                            removeQrisFlag = false;
+                            const reader = new FileReader();
+                            reader.onload = function (e) {
+                                const img = document.getElementById('qrisPreviewImg');
+                                const ph = document.getElementById('qrisPlaceholder');
+                                if (img) {
+                                    img.src = e.target.result;
+                                    img.classList.remove('hidden');
+                                }
+                                if (ph) ph.classList.add('hidden');
+                            };
+                            reader.readAsDataURL(file);
+                        }
+
+                        function resetQris() {
+                            const input = document.getElementById('qrisImageInput');
+                            const img = document.getElementById('qrisPreviewImg');
+                            const ph = document.getElementById('qrisPlaceholder');
+                            if (input) input.value = '';
+                            if (img) {
+                                img.src = '';
+                                img.classList.add('hidden');
+                            }
+                            if (ph) ph.classList.remove('hidden');
+                            removeQrisFlag = true;
+                        }
+
                         function toggleBankDropdown() {
                             const menu = document.getElementById('bankDropdownMenu');
                             const chev = document.getElementById('bankDropdownChevron');
@@ -481,7 +555,7 @@
                             const chev = document.getElementById('bankDropdownChevron');
                             if (input) input.value = name;
                             if (disp) {
-                                disp.innerHTML = `<span class="inline-flex items-center justify-center w-9 h-6 rounded-md text-white text-[9.5px] font-extrabold tracking-tight shrink-0" style="background:${bg}">${shortLabel}</span><span class="text-[13px] font-semibold text-slate-800 truncate">${name}</span>`;
+                                disp.innerHTML = `<span class="inline-flex items-center justify-center w-9 h-6 rounded-md text-white text-[9.5px] font-extrabold tracking-tight shrink-0" style="background:${escapeHtml(bg)}">${escapeHtml(shortLabel)}</span><span class="text-[13px] font-semibold text-slate-800 truncate">${escapeHtml(name)}</span>`;
                             }
                             if (menu) menu.classList.add('hidden');
                             if (chev) chev.classList.remove('rotate-180');
@@ -826,6 +900,12 @@
         formData.append('nama_bank', (document.getElementById('namaBankInput')?.value || '').trim());
         formData.append('no_rekening', (document.getElementById('noRekeningInput')?.value || '').trim());
         formData.append('atas_nama_rekening', (document.getElementById('atasNamaInput')?.value || '').trim());
+        formData.append('remove_qris', removeQrisFlag ? '1' : '0');
+
+        const qrisInput = document.getElementById('qrisImageInput');
+        if (qrisInput?.files && qrisInput.files[0]) {
+            formData.append('qris_image', qrisInput.files[0]);
+        }
 
         if (photoInput?.files && photoInput.files[0]) {
             formData.append('gambar', photoInput.files[0]);

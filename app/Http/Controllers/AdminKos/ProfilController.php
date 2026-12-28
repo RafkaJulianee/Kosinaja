@@ -46,7 +46,9 @@ class ProfilController extends Controller
                 'nama_bank' => ['nullable', 'string', 'max:60'],
                 'no_rekening' => ['nullable', 'string', 'max:50'],
                 'atas_nama_rekening' => ['nullable', 'string', 'max:100'],
-                'gambar' => ['nullable', 'image', 'max:2048'],
+                'qris_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+                'remove_qris' => ['nullable'],
+                'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
                 'remove_gambar' => ['nullable'],
                 'fasilitas' => ['nullable', 'array'],
                 'fasilitas.*' => ['nullable', 'string', 'max:100'],
@@ -145,12 +147,27 @@ class ProfilController extends Controller
                 return $kosRecord;
             });
 
+            $adminUpdate = [];
             if (array_key_exists('nama_bank', $validated) || array_key_exists('no_rekening', $validated) || array_key_exists('atas_nama_rekening', $validated)) {
-                $adminKos->update([
-                    'nama_bank' => isset($validated['nama_bank']) && trim((string) $validated['nama_bank']) !== '' ? trim((string) $validated['nama_bank']) : null,
-                    'no_rekening' => isset($validated['no_rekening']) && trim((string) $validated['no_rekening']) !== '' ? trim((string) $validated['no_rekening']) : null,
-                    'atas_nama_rekening' => isset($validated['atas_nama_rekening']) && trim((string) $validated['atas_nama_rekening']) !== '' ? trim((string) $validated['atas_nama_rekening']) : null,
-                ]);
+                $adminUpdate['nama_bank'] = isset($validated['nama_bank']) && trim((string) $validated['nama_bank']) !== '' ? trim((string) $validated['nama_bank']) : null;
+                $adminUpdate['no_rekening'] = isset($validated['no_rekening']) && trim((string) $validated['no_rekening']) !== '' ? trim((string) $validated['no_rekening']) : null;
+                $adminUpdate['atas_nama_rekening'] = isset($validated['atas_nama_rekening']) && trim((string) $validated['atas_nama_rekening']) !== '' ? trim((string) $validated['atas_nama_rekening']) : null;
+            }
+
+            if ($request->hasFile('qris_image')) {
+                if ($adminKos->qris_image) {
+                    Storage::disk('public')->delete($adminKos->qris_image);
+                }
+                $adminUpdate['qris_image'] = $request->file('qris_image')->store('qris', 'public');
+            } elseif ($request->boolean('remove_qris')) {
+                if ($adminKos->qris_image) {
+                    Storage::disk('public')->delete($adminKos->qris_image);
+                }
+                $adminUpdate['qris_image'] = null;
+            }
+
+            if (! empty($adminUpdate)) {
+                $adminKos->update($adminUpdate);
             }
 
             if ($request->expectsJson()) {
@@ -162,6 +179,7 @@ class ProfilController extends Controller
                         'nama_kos' => $kos->nama_kos,
                         'gambar_url' => $kos->gambar ? url('media/'.$kos->gambar) : null,
                     ],
+                    'qris_url' => $adminKos->qris_image ? url('media/'.$adminKos->qris_image) : null,
                 ]);
             }
 
@@ -175,11 +193,27 @@ class ProfilController extends Controller
             'nama_bank' => ['nullable', 'string', 'max:60'],
             'no_rekening' => ['nullable', 'string', 'max:50'],
             'atas_nama_rekening' => ['nullable', 'string', 'max:100'],
+            'qris_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_qris' => ['nullable'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
+        unset($validatedAdmin['qris_image'], $validatedAdmin['remove_qris']);
+
         if (empty($validatedAdmin['password'])) {
             unset($validatedAdmin['password']);
+        }
+
+        if ($request->hasFile('qris_image')) {
+            if ($adminKos->qris_image) {
+                Storage::disk('public')->delete($adminKos->qris_image);
+            }
+            $validatedAdmin['qris_image'] = $request->file('qris_image')->store('qris', 'public');
+        } elseif ($request->boolean('remove_qris')) {
+            if ($adminKos->qris_image) {
+                Storage::disk('public')->delete($adminKos->qris_image);
+            }
+            $validatedAdmin['qris_image'] = null;
         }
 
         $adminKos->update($validatedAdmin);

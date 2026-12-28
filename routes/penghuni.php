@@ -29,6 +29,7 @@ Route::prefix('penghuni')
 
         Route::get('/tagihan-sewa', [TagihanController::class, 'index'])->name('tagihan-sewa');
         Route::post('/tagihan-sewa/{tagihan}/bayar', [TagihanController::class, 'bayar'])->name('tagihan-sewa.bayar');
+        Route::get('/tagihan-sewa/{tagihan}/kwitansi', [TagihanController::class, 'kwitansi'])->name('tagihan-sewa.kwitansi');
         Route::post('/tagihan-sewa/{tagihan}/midtrans-token', [TagihanController::class, 'midtransToken'])->name('tagihan-sewa.midtrans-token');
         Route::post('/tagihan-sewa/{tagihan}/midtrans-confirm', [TagihanController::class, 'midtransConfirm'])->name('tagihan-sewa.midtrans-confirm');
 

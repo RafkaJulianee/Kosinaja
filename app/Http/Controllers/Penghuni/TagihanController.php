@@ -46,7 +46,7 @@ class TagihanController extends Controller
         }
         session(['midtrans_pending_orders' => $ordersToCheck]);
 
-        $tagihanList = Tagihan::with(['kontrakSewa.booking.kamar.kos', 'pembayaranSewa'])
+        $tagihanList = Tagihan::with(['kontrakSewa.booking.kamar.kos.adminKos', 'pembayaranSewa'])
             ->whereHas('kontrakSewa.booking', fn ($q) => $q->where('id_penghuni', $penghuniId))
             ->latest('tanggal_tagihan')
             ->paginate(10);
@@ -69,7 +69,7 @@ class TagihanController extends Controller
         }
 
         $validated = $request->validate([
-            'bukti_pembayaran' => ['required', 'image', 'max:2048'],
+            'bukti_pembayaran' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $buktiPath = $request->file('bukti_pembayaran')->store('bukti-sewa', 'public');
@@ -99,6 +99,45 @@ class TagihanController extends Controller
         });
 
         return back()->with('success', 'Bukti pembayaran berhasil dikirim. Menunggu verifikasi Admin Kos.');
+    }
+
+    /** Tampilkan kwitansi / bukti lunas digital siap cetak & simpan PDF. */
+    public function kwitansi(Tagihan $tagihan): View|RedirectResponse
+    {
+        $penghuni = Auth::guard('penghuni')->user();
+        $tagihan->load(['kontrakSewa.booking.penghuni', 'kontrakSewa.booking.kamar.kos.adminKos', 'pembayaranSewa']);
+
+        abort_if($tagihan->kontrakSewa?->booking?->id_penghuni !== $penghuni->id_penghuni, 403);
+
+        if ($tagihan->status !== 'lunas') {
+            return redirect()->route('penghuni.tagihan-sewa')
+                ->with('error', 'Kwitansi hanya tersedia untuk tagihan yang sudah lunas.');
+        }
+
+        $pembayaran = $tagihan->pembayaranSewa->where('status', 'disetujui')->sortByDesc('tanggal_pembayaran')->first()
+            ?? $tagihan->pembayaranSewa->sortByDesc('tanggal_pembayaran')->first();
+
+        $booking = $tagihan->kontrakSewa?->booking;
+        $kamar = $booking?->kamar;
+        $kos = $kamar?->kos;
+        $adminKos = $kos?->adminKos;
+        $tanggalLunas = $pembayaran?->tanggal_pembayaran ?? $tagihan->updated_at;
+        $nominalBayar = $pembayaran?->jumlah_bayar ?? $tagihan->jumlah_tagihan;
+        $nomorKwitansi = 'KW-'.($tanggalLunas ? $tanggalLunas->format('Ymd') : now()->format('Ymd')).'-'.str_pad((string) $tagihan->id_tagihan, 4, '0', STR_PAD_LEFT);
+        $backUrl = route('penghuni.tagihan-sewa');
+
+        return view('shared.kwitansi', compact(
+            'tagihan',
+            'pembayaran',
+            'penghuni',
+            'kamar',
+            'kos',
+            'adminKos',
+            'tanggalLunas',
+            'nominalBayar',
+            'nomorKwitansi',
+            'backUrl'
+        ));
     }
 
     /** Buat Midtrans Snap Token untuk pembayaran otomatis tagihan sewa. */

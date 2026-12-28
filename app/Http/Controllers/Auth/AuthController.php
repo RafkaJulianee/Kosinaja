@@ -106,6 +106,7 @@ class AuthController extends Controller
         $selectedKamarId = $request->query('kamar');
 
         $kosList = Kos::with([
+            'adminKos',
             'kamar' => fn ($q) => $q->where('status', 'tersedia')->orderBy('nama_kamar'),
             'durasiSewa',
         ])
@@ -154,9 +155,11 @@ class AuthController extends Controller
             $validated = $request->validate([
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:100'],
-                'no_hp' => ['required', 'string', 'max:20'],
+                'no_hp' => ['required', 'regex:/^(\+62|62|0)8[1-9][0-9]{7,11}$/'],
                 'nama_kos' => ['required', 'string', 'max:150'],
                 'alamat_kos' => ['required', 'string', 'max:500'],
+                'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+                'longitude' => ['nullable', 'numeric', 'between:-180,180'],
                 'password' => $passwordRule,
             ], [
                 'nama.required' => 'Nama lengkap pemilik/pengelola wajib diisi.',
@@ -179,6 +182,8 @@ class AuthController extends Controller
                 'no_hp' => $validated['no_hp'],
                 'nama_kos' => $validated['nama_kos'],
                 'alamat_kos' => $validated['alamat_kos'],
+                'latitude' => $validated['latitude'] ?? null,
+                'longitude' => $validated['longitude'] ?? null,
             ];
 
             if (! $googleData) {
@@ -196,7 +201,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100'],
-            'no_hp' => ['required', 'string', 'max:20'],
+            'no_hp' => ['required', 'regex:/^(\+62|62|0)8[1-9][0-9]{7,11}$/'],
             'jenis_kelamin' => ['required', 'in:L,P'],
             'pekerjaan' => ['nullable', 'string', 'max:50'],
             'instansi' => ['nullable', 'string', 'max:150'],
@@ -215,7 +220,7 @@ class AuthController extends Controller
             'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
             'id_kamar.required' => 'Silakan pilih kos dan kamar yang ingin ditempati.',
             'tanggal_masuk.after_or_equal' => 'Tanggal mulai masuk minimal hari ini.',
-            'bukti_pembayaran.required_without' => 'Selesaikan pembayaran via Midtrans Gateway atau unggah bukti pembayaran.',
+            'bukti_pembayaran.required_without' => 'Silakan unggah bukti pembayaran transfer atau QRIS terlebih dahulu.',
             'bukti_pembayaran.mimes' => 'Bukti pembayaran harus berupa JPG, PNG, atau PDF.',
             'bukti_pembayaran.max' => 'Ukuran file bukti pembayaran maksimal 4MB.',
             'password.required' => 'Kata sandi wajib diisi.',
@@ -479,6 +484,8 @@ class AuthController extends Controller
                 'id_admin_kos' => $admin->id_admin_kos,
                 'nama_kos' => $payload['nama_kos'],
                 'alamat' => $payload['alamat_kos'],
+                'latitude' => $payload['latitude'] ?? null,
+                'longitude' => $payload['longitude'] ?? null,
             ]);
 
             $adminSuper = AdminSuper::first();
@@ -568,9 +575,8 @@ class AuthController extends Controller
             ?? Penghuni::where('email', $email)->first();
 
         if (! $user) {
-            return back()->withErrors([
-                'email' => 'Alamat email tersebut tidak terdaftar di sistem kami.',
-            ])->onlyInput('email');
+            return redirect()->route('login')
+                ->with('success', 'Jika alamat email tersebut terdaftar, kode OTP reset kata sandi telah dikirim.');
         }
 
         $this->dispatchResetOtpToSession($request, $email, (string) ($user->nama ?? 'Pengguna'));
