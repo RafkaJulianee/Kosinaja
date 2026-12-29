@@ -54,15 +54,16 @@
             align-items: center;
             justify-content: center;
             gap: 2.5px;
-            min-width: 58px;
-            padding: 7px 9px;
+            min-width: 60px;
+            min-height: 48px;
+            padding: 8px 10px;
             border-radius: 16px;
             color: #64748b;
             text-decoration: none;
             border: none;
             background: transparent;
             cursor: pointer;
-            transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+            transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
         }
         .kosin-dock-item:active {
             transform: scale(0.92);

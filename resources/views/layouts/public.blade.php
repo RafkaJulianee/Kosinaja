@@ -44,6 +44,7 @@
     </script>
 
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mobile-system.css') }}?v=1">
     <style>
         html, body { max-width: 100%; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
     </style>

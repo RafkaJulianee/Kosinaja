@@ -1,0 +1,219 @@
+/*
+|--------------------------------------------------------------------------
+| Kosin Aja — Unified Mobile Design System
+| Principles: Visual Hierarchy, Spacing System (4/8px), Type Scale,
+| Semantic Color, Thumb Zone (>=44px), Micro-interactions
+|--------------------------------------------------------------------------
+*/
+
+:root {
+    /* 1. Semantic Color Tokens */
+    --ka-primary: #0b1220;
+    --ka-primary-hover: #1e293b;
+    --ka-brand: #2563eb;
+    --ka-brand-soft: #eff6ff;
+    --ka-success: #059669;
+    --ka-success-soft: #ecfdf5;
+    --ka-warning: #d97706;
+    --ka-warning-soft: #fffbeb;
+    --ka-danger: #dc2626;
+    --ka-danger-soft: #fef2f2;
+    --ka-surface: #ffffff;
+    --ka-bg: #f8fafc;
+    --ka-border: #e2e8f0;
+    --ka-text: #0f172a;
+    --ka-text-muted: #64748b;
+
+    /* 2. Spacing System (4px / 8px Grid) */
+    --ka-space-1: 4px;
+    --ka-space-2: 8px;
+    --ka-space-3: 12px;
+    --ka-space-4: 16px;
+    --ka-space-5: 20px;
+    --ka-space-6: 24px;
+    --ka-radius-sm: 10px;
+    --ka-radius-md: 14px;
+    --ka-radius-lg: 20px;
+
+    /* 3. Type Scale */
+    --ka-text-xs: 0.75rem;     /* 12px */
+    --ka-text-sm: 0.875rem;    /* 14px */
+    --ka-text-base: 0.9375rem; /* 15px */
+    --ka-text-lg: 1.125rem;    /* 18px */
+    --ka-text-xl: 1.375rem;    /* 22px */
+    --ka-text-2xl: 1.625rem;   /* 26px */
+
+    /* 4. Motion & Elevation */
+    --ka-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ka-shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --ka-shadow-float: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+/* Global Micro-interactions */
+button,
+a,
+[role="button"],
+input,
+select,
+textarea {
+    transition:
+        background-color 160ms var(--ka-ease),
+        border-color 160ms var(--ka-ease),
+        color 160ms var(--ka-ease),
+        box-shadow 160ms var(--ka-ease),
+        transform 120ms var(--ka-ease);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid rgba(37, 99, 235, 0.38);
+    outline-offset: 2px;
+}
+
+button:active:not(:disabled),
+a[class*="rounded"]:active,
+[role="button"]:active {
+    transform: scale(0.975);
+}
+
+@media (max-width: 1023px) {
+    /* Base Mobile Rhythm */
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: clip;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior-y: contain;
+    }
+
+    body {
+        font-size: var(--ka-text-sm);
+        line-height: 1.5;
+        color: var(--ka-text);
+    }
+
+    /* Visual Hierarchy & Type Scale */
+    main h1 {
+        font-size: var(--ka-text-xl) !important;
+        line-height: 1.24 !important;
+        letter-spacing: -0.025em;
+        font-weight: 800;
+        color: var(--ka-text);
+    }
+
+    main h2 {
+        font-size: var(--ka-text-lg);
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+    }
+
+    main h3 {
+        font-size: var(--ka-text-base);
+        line-height: 1.35;
+    }
+
+    /* Visual Hierarchy & Compact App-Like Layout (No Endless Stacking) */
+    main {
+        padding-left: var(--ka-space-3) !important;
+        padding-right: var(--ka-space-3) !important;
+        padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+    }
+
+    main > section,
+    main > .space-y-5 > section,
+    main > .grid > section {
+        border-radius: 22px;
+        box-shadow: var(--ka-shadow-card);
+    }
+
+    /* Compact 2-Column Bento Grid for KPI / Summary / Card Grids on Mobile */
+    main section.grid.grid-cols-1.sm\:grid-cols-2,
+    main section.grid.grid-cols-1.sm\:grid-cols-3,
+    main section.grid.grid-cols-1.sm\:grid-cols-4,
+    main section.grid.grid-cols-1.md\:grid-cols-2,
+    main section.grid.grid-cols-1.md\:grid-cols-3,
+    main section.grid.grid-cols-1.md\:grid-cols-4,
+    main .grid.grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-4,
+    main .grid.grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-3,
+    main .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-4,
+    main .grid.grid-cols-1.md\:grid-cols-3.lg\:grid-cols-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    /* 3-Column Mini Stat Strip when exactly 3 KPI cards exist */
+    main section.grid.grid-cols-1.sm\:grid-cols-3 > div:first-child:nth-last-child(3),
+    main section.grid.grid-cols-1.sm\:grid-cols-3 > div:first-child:nth-last-child(3) ~ div {
+        padding: 14px 12px !important;
+        border-radius: 20px !important;
+    }
+
+    /* Make first KPI card span 2 columns when it's a hero total (odd count of 3) */
+    main section.grid.grid-cols-1.sm\:grid-cols-3 > div:first-child:nth-last-child(3) {
+        grid-column: span 2 / span 2;
+    }
+
+    /* Tighter card padding inside 2-column mobile grids */
+    main section.grid > div {
+        padding: 14px !important;
+        border-radius: 20px !important;
+    }
+
+    main section.grid .text-2xl,
+    main section.grid .text-3xl {
+        font-size: 1.25rem !important;
+        line-height: 1.2 !important;
+    }
+
+    /* Thumb Zone: Comfortable Tap Targets & No iOS Input Zoom */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+        min-height: 44px;
+        border-radius: var(--ka-radius-md);
+    }
+
+    main button:not(.kosin-dock-item),
+    main a[class*="px-3"],
+    main a[class*="px-4"],
+    main a[class*="px-5"] {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Smooth Horizontal Scroll for Tables */
+    .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    table {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Crisp Modal Presentation on Mobile (Bottom-Friendly) */
+    div[id*="Modal"] > div,
+    div[id*="modal"] > div {
+        border-radius: var(--ka-radius-lg);
+        max-height: 90dvh;
+        overflow-y: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button,
+    a,
+    [role="button"],
+    input,
+    select,
+    textarea {
+        transition: none !important;
+        transform: none !important;
+    }
+}

@@ -17,6 +17,8 @@
     {{-- Style khusus halaman: @push('styles') ... @endpush --}}
     @stack('styles')
 
+    <link rel="stylesheet" href="{{ asset('css/mobile-system.css') }}?v=1">
+
     <style>
         html, body {
             max-width: 100%;

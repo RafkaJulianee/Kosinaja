@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0B1220">
     <title>@yield('title', 'Masuk - Kosin Aja | Portal Masuk Terpadu')</title>
     <link rel="icon" type="image/png" href="{{ asset('images/Logo/Logo Doang putih.png') }}?v=1">
 
@@ -38,6 +39,7 @@
     </script>
 
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mobile-system.css') }}?v=1">
     @stack('styles')
 </head>
 <body class="min-h-screen bg-white text-navy-900 antialiased selection:bg-brand-600 selection:text-white">
