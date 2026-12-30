@@ -251,6 +251,76 @@
                                   class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-[12.5px] font-medium text-navy-900 focus:border-navy-900 focus:bg-white focus:outline-none resize-none">{{ old('alamat_kos') }}</textarea>
                         <p id="regGpsStatus" class="mt-0.5 hidden text-[10.5px] font-medium text-slate-500"></p>
                     </div>
+
+                    @if (($paketList ?? collect())->isNotEmpty())
+                        <div>
+                            <label class="mb-1.5 block text-[11.5px] font-semibold text-navy-900">
+                                Pilih Paket Berlangganan <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                @foreach ($paketList as $pkt)
+                                    @php
+                                        $isPaid = (float) $pkt->harga > 0;
+                                        $defaultPktId = old('id_paket', $selectedPaketId ?? $paketList->first()->id_paket);
+                                        $isChecked = (string) $defaultPktId === (string) $pkt->id_paket;
+                                    @endphp
+                                    <label class="cursor-pointer rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 transition has-[:checked]:border-[#0B1220] has-[:checked]:bg-blue-50/50">
+                                        <input type="radio"
+                                               name="id_paket"
+                                               value="{{ $pkt->id_paket }}"
+                                               data-harga="{{ (float) $pkt->harga }}"
+                                               onchange="toggleRegPaketPayment(this)"
+                                               {{ $isChecked ? 'checked' : '' }}
+                                               class="sr-only">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="text-[11.5px] font-extrabold text-slate-900 truncate">{{ $pkt->nama_paket }}</span>
+                                            @if (!$isPaid)
+                                                <span class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">Gratis</span>
+                                            @endif
+                                        </div>
+                                        <p class="mt-0.5 text-[12px] font-extrabold text-blue-600 tabular-nums">
+                                            {{ $isPaid ? 'Rp ' . number_format((float) $pkt->harga, 0, ',', '.') : 'Rp 0' }}
+                                        </p>
+                                        <p class="text-[10px] text-slate-500">Maks. {{ $pkt->batas_kamar }} kamar</p>
+                                    </label>
+                                @endforeach
+                            </div>
+
+                            <div id="regPaketPaymentBox" class="hidden mt-2 rounded-xl border border-blue-200 bg-blue-50/60 p-3 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                    <div>
+                                        <p class="font-bold text-blue-700">Pembayaran Paket Berbayar</p>
+                                        @if (!empty($pengaturanPlatform?->no_rekening))
+                                            <p class="text-slate-700">
+                                                {{ $pengaturanPlatform->nama_bank ?: 'Bank' }} &bull;
+                                                <strong class="tabular-nums">{{ $pengaturanPlatform->no_rekening }}</strong>
+                                                @if (!empty($pengaturanPlatform->atas_nama_rekening))
+                                                    (a.n. {{ $pengaturanPlatform->atas_nama_rekening }})
+                                                @endif
+                                            </p>
+                                        @else
+                                            <p class="text-slate-600">Transfer / QRIS ke rekening resmi Kosin Aja lalu unggah bukti bayar.</p>
+                                        @endif
+                                    </div>
+                                    @if (!empty($pengaturanPlatform?->qris_image))
+                                        <a href="{{ url('media/' . $pengaturanPlatform->qris_image) }}" target="_blank" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 text-[10.5px] font-bold">
+                                            Lihat QRIS
+                                        </a>
+                                    @endif
+                                </div>
+                                <div>
+                                    <label for="buktiPaketInput" class="mb-1 block text-[11px] font-semibold text-slate-800">
+                                        Upload Bukti Transfer Paket <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input id="buktiPaketInput"
+                                           name="bukti_pembayaran_paket"
+                                           type="file"
+                                           accept=".jpg,.jpeg,.png,.pdf"
+                                           class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-[#0B1220] file:px-2.5 file:py-1 file:text-[10.5px] file:font-semibold file:text-white">
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- ================= FIELD KHUSUS PENGHUNI ================= -->
@@ -504,6 +574,21 @@
             bankBox.classList.add('hidden');
         }
     }
+
+    function toggleRegPaketPayment(radio) {
+        const box = document.getElementById('regPaketPaymentBox');
+        const input = document.getElementById('buktiPaketInput');
+        if (!box) return;
+        const harga = Number(radio?.dataset?.harga || 0);
+        const isPaid = harga > 0;
+        box.classList.toggle('hidden', !isPaid);
+        if (input) input.required = isPaid;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkedPaket = document.querySelector('input[name="id_paket"]:checked');
+        if (checkedPaket) toggleRegPaketPayment(checkedPaket);
+    });
 
     function useRegisterGps() {
         const btn = document.getElementById('btnRegGps');

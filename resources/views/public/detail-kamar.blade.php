@@ -110,7 +110,7 @@
                                     onclick="selectRoomPhoto('{{ $foto['url'] }}', '{{ addslashes($foto['caption']) }}', this)"
                                     class="room-thumb aspect-square overflow-hidden rounded-xl border-2 {{ $idx === 0 ? 'border-blue-600' : 'border-transparent opacity-75 hover:opacity-100' }} bg-slate-100 transition"
                                 >
-                                    <img src="{{ $foto['url'] }}" alt="{{ $foto['caption'] }}" class="h-full w-full object-cover">
+                                    <img src="{{ $foto['url'] }}" alt="{{ $foto['caption'] }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
                                 </button>
                             @endforeach
                         </div>

@@ -31,6 +31,8 @@ Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('regi
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.submit');
 Route::get('/verify-otp', [AuthController::class, 'showVerifyOtpForm'])->name('register.otp.form');
 Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('register.otp.verify');
+Route::get('/verify-otp/resend', fn () => redirect()->route('register.otp.form'));
+Route::get('/menunggu-konfirmasi', [AuthController::class, 'showPendingVerification'])->name('auth.pending-verification');
 Route::post('/verify-otp/resend', [AuthController::class, 'resendOtp'])->middleware('throttle:3,1')->name('register.otp.resend');
 Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:10,1')->name('password.email');
 Route::get('/forgot-password/verify-otp', [AuthController::class, 'showResetOtpForm'])->name('password.otp.form');

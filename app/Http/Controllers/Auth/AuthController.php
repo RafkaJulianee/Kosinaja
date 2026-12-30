@@ -9,7 +9,11 @@ use App\Models\AdminSuper;
 use App\Models\Booking;
 use App\Models\Kamar;
 use App\Models\Kos;
+use App\Models\Langganan;
 use App\Models\Notifikasi;
+use App\Models\PaketLangganan;
+use App\Models\PembayaranLangganan;
+use App\Models\PengaturanPlatform;
 use App\Models\Penghuni;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,10 +53,13 @@ class AuthController extends Controller
         if ($adminKos && Auth::guard('admin_kos')->attempt($credentials, $remember)) {
             if ($adminKos->status_akun === 'pending') {
                 Auth::guard('admin_kos')->logout();
+                $request->session()->put('pending_verification_info', [
+                    'role' => 'admin_kos',
+                    'nama' => $adminKos->nama,
+                    'email' => $adminKos->email,
+                ]);
 
-                return back()->withErrors([
-                    'email' => 'Akun Admin Kos Anda sedang menunggu konfirmasi dari Super Admin. Silakan tunggu persetujuan sebelum dapat masuk.',
-                ])->onlyInput('email');
+                return redirect()->route('auth.pending-verification');
             }
 
             if ($adminKos->deactivateIfExpired()) {
@@ -80,9 +87,18 @@ class AuthController extends Controller
         if ($penghuni && Auth::guard('penghuni')->attempt($credentials, $remember)) {
             if ($penghuni->status_akun !== 'aktif') {
                 Auth::guard('penghuni')->logout();
+                if ($penghuni->status_akun === 'pending') {
+                    $request->session()->put('pending_verification_info', [
+                        'role' => 'penghuni',
+                        'nama' => $penghuni->nama,
+                        'email' => $penghuni->email,
+                    ]);
+
+                    return redirect()->route('auth.pending-verification');
+                }
 
                 return back()->withErrors([
-                    'email' => 'Akun Penghuni Anda belum aktif. Menunggu konfirmasi/persetujuan dari Admin Kos.',
+                    'email' => 'Akun Penghuni Anda sedang tidak aktif. Hubungi Admin Kos untuk informasi lebih lanjut.',
                 ])->onlyInput('email');
             }
 
@@ -104,6 +120,9 @@ class AuthController extends Controller
             ? $request->query('role')
             : 'penghuni';
         $selectedKamarId = $request->query('kamar');
+        $selectedPaketId = $request->query('paket');
+        $paketList = PaketLangganan::orderBy('harga')->get();
+        $pengaturanPlatform = PengaturanPlatform::first();
 
         $kosList = Kos::with([
             'adminKos',
@@ -118,6 +137,9 @@ class AuthController extends Controller
             'googleData',
             'defaultRole',
             'selectedKamarId',
+            'selectedPaketId',
+            'paketList',
+            'pengaturanPlatform',
             'kosList'
         ));
     }
@@ -160,6 +182,8 @@ class AuthController extends Controller
                 'alamat_kos' => ['required', 'string', 'max:500'],
                 'latitude' => ['nullable', 'numeric', 'between:-90,90'],
                 'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+                'id_paket' => ['nullable', 'exists:tb_paket_langganan,id_paket'],
+                'bukti_pembayaran_paket' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
                 'password' => $passwordRule,
             ], [
                 'nama.required' => 'Nama lengkap pemilik/pengelola wajib diisi.',
@@ -170,6 +194,19 @@ class AuthController extends Controller
                 'password.min' => 'Kata sandi minimal 6 karakter.',
                 'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             ]);
+
+            $selectedPaket = ! empty($validated['id_paket'])
+                ? PaketLangganan::find($validated['id_paket'])
+                : null;
+            $buktiPaketPath = null;
+            if ($selectedPaket && (float) $selectedPaket->harga > 0) {
+                if (! $request->hasFile('bukti_pembayaran_paket')) {
+                    return back()->withErrors([
+                        'bukti_pembayaran_paket' => 'Unggah bukti pembayaran untuk mengaktifkan paket '.$selectedPaket->nama_paket.'.',
+                    ])->withInput();
+                }
+                $buktiPaketPath = $request->file('bukti_pembayaran_paket')->store('bukti-langganan', 'public');
+            }
 
             $plainPassword = ! empty($validated['password']) ? $validated['password'] : Str::random(32);
             $payload = [
@@ -184,6 +221,8 @@ class AuthController extends Controller
                 'alamat_kos' => $validated['alamat_kos'],
                 'latitude' => $validated['latitude'] ?? null,
                 'longitude' => $validated['longitude'] ?? null,
+                'id_paket' => $selectedPaket?->id_paket,
+                'bukti_pembayaran_paket' => $buktiPaketPath,
             ];
 
             if (! $googleData) {
@@ -192,9 +231,13 @@ class AuthController extends Controller
 
             $this->finalizeAdminKosRegistration($payload);
             $request->session()->forget('google_register_data');
+            $request->session()->put('pending_verification_info', [
+                'role' => 'admin_kos',
+                'nama' => $payload['nama'],
+                'email' => $payload['email'],
+            ]);
 
-            return redirect()->route('login')
-                ->with('success', 'Pendaftaran Admin Kos berhasil dikirim! Akun Anda (Uji Coba 1 Bulan) sedang menunggu konfirmasi dari Super Admin sebelum dapat masuk.');
+            return redirect()->route('auth.pending-verification');
         }
 
         // Role: Penghuni (Wajib konfirmasi Admin Kos terlebih dahulu)
@@ -326,9 +369,13 @@ class AuthController extends Controller
 
         $this->finalizePenghuniRegistration($payload);
         $request->session()->forget('google_register_data');
+        $request->session()->put('pending_verification_info', [
+            'role' => 'penghuni',
+            'nama' => $payload['nama'],
+            'email' => $payload['email'],
+        ]);
 
-        return redirect()->route('login')
-            ->with('success', 'Pendaftaran & bukti pembayaran bulan pertama berhasil dikirim! Setelah disetujui Admin Kos, akun Anda aktif dan tagihan bulan pertama otomatis Lunas.');
+        return redirect()->route('auth.pending-verification');
     }
 
     /** Tampilkan halaman verifikasi OTP email pendaftaran. */
@@ -396,17 +443,44 @@ class AuthController extends Controller
                 ->with('error', 'Alamat email tersebut sudah terdaftar. Silakan langsung masuk.');
         }
 
-        if (($payload['role'] ?? '') === 'admin_kos') {
+        $role = ($payload['role'] ?? '') === 'admin_kos' ? 'admin_kos' : 'penghuni';
+        if ($role === 'admin_kos') {
             $this->finalizeAdminKosRegistration($payload);
-            $msg = 'Email terverifikasi! Pendaftaran Admin Kos Anda sedang menunggu konfirmasi Super Admin.';
         } else {
             $this->finalizePenghuniRegistration($payload);
-            $msg = 'Email terverifikasi! Pendaftaran & pembayaran awal Anda sedang menunggu konfirmasi Admin Kos.';
         }
 
         $request->session()->forget('pending_register_otp');
+        $request->session()->put('pending_verification_info', [
+            'role' => $role,
+            'nama' => $payload['nama'] ?? null,
+            'email' => $payload['email'] ?? null,
+        ]);
 
-        return redirect()->route('login')->with('success', $msg);
+        return redirect()->route('auth.pending-verification');
+    }
+
+    /** Tampilkan halaman status menunggu konfirmasi akun (Admin Kos & Penghuni). */
+    public function showPendingVerification(Request $request): View|RedirectResponse
+    {
+        $pendingInfo = $request->session()->get('pending_verification_info', []);
+        $email = strtolower(trim((string) ($pendingInfo['email'] ?? '')));
+        $role = $pendingInfo['role'] ?? 'penghuni';
+
+        if ($email !== '') {
+            $account = $role === 'admin_kos'
+                ? AdminKos::where('email', $email)->first()
+                : Penghuni::where('email', $email)->first();
+
+            if ($account && $account->status_akun === 'aktif') {
+                $request->session()->forget('pending_verification_info');
+
+                return redirect()->route('login')
+                    ->with('success', 'Akun Anda sudah dikonfirmasi dan aktif! Silakan masuk.');
+            }
+        }
+
+        return view('auth.menunggu-konfirmasi', compact('pendingInfo'));
     }
 
     /** Kirim ulang kode OTP baru ke email pendaftaran. */
@@ -488,13 +562,41 @@ class AuthController extends Controller
                 'longitude' => $payload['longitude'] ?? null,
             ]);
 
+            $selectedPaket = ! empty($payload['id_paket'])
+                ? PaketLangganan::find($payload['id_paket'])
+                : null;
+            $isPaidPaket = $selectedPaket && (float) $selectedPaket->harga > 0;
+
+            if ($isPaidPaket) {
+                $durasiHari = max(1, (int) ($selectedPaket->durasi_hari ?? 30));
+                $langganan = Langganan::create([
+                    'id_admin_kos' => $admin->id_admin_kos,
+                    'id_paket' => $selectedPaket->id_paket,
+                    'tanggal_mulai' => today(),
+                    'tanggal_berakhir' => today()->addDays($durasiHari),
+                    'status' => 'pending',
+                ]);
+
+                PembayaranLangganan::create([
+                    'id_langganan' => $langganan->id_langganan,
+                    'id_admin_super' => null,
+                    'tanggal_pembayaran' => now(),
+                    'jumlah_bayar' => $selectedPaket->harga,
+                    'bukti_pembayaran' => $payload['bukti_pembayaran_paket'] ?? null,
+                    'status' => 'menunggu_verifikasi',
+                ]);
+            }
+
             $adminSuper = AdminSuper::first();
             if ($adminSuper) {
+                $paketLabel = $isPaidPaket
+                    ? "Paket {$selectedPaket->nama_paket} (bukti pembayaran terunggah)"
+                    : 'Uji Coba 1 Bulan';
                 Notifikasi::create([
                     'id_admin_super' => $adminSuper->id_admin_super,
                     'id_admin_kos' => $admin->id_admin_kos,
                     'judul' => 'Registrasi Mitra Baru (Menunggu Konfirmasi)',
-                    'pesan' => "Mitra {$admin->nama} mendaftarkan properti {$payload['nama_kos']} (Uji Coba 1 Bulan) dan menunggu konfirmasi dari Super Admin.",
+                    'pesan' => "Mitra {$admin->nama} mendaftarkan properti {$payload['nama_kos']} ({$paketLabel}) dan menunggu konfirmasi dari Super Admin.",
                     'tanggal' => now(),
                     'status' => 'belum_dibaca',
                 ]);

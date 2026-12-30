@@ -46,6 +46,7 @@
 
     @yield('content')
 
+    <script src="{{ asset('js/form-enhancer.js') }}?v=1" defer></script>
     @stack('scripts')
 </body>
 </html>

@@ -264,7 +264,7 @@
                             <div data-room-card data-room-id="{{ $km->id_kamar }}" data-name="{{ $km->nama_kamar }}" data-price="{{ (int) $km->harga }}" class="flex flex-col justify-between gap-4 rounded-2xl {{ $idx === 0 ? 'border-2 border-blue-600 bg-blue-50/20' : 'border border-slate-200 bg-white hover:border-slate-300' }} p-3.5 transition sm:flex-row sm:items-center">
                                 <div class="flex items-center gap-3.5">
                                     <div onclick='openCustomGallery(@json($roomPhotos->isNotEmpty() ? $roomPhotos : [["url" => $roomThumb, "caption" => $km->nama_kamar]]))' class="cursor-pointer relative h-20 w-24 shrink-0 rounded-xl overflow-hidden bg-slate-100">
-                                        <img src="{{ $roomThumb }}" alt="{{ $km->nama_kamar }}" class="h-full w-full object-cover transition hover:scale-105">
+                                        <img src="{{ $roomThumb }}" alt="{{ $km->nama_kamar }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition hover:scale-105">
                                         @if ($roomPhotos->count() > 1)
                                             <span class="absolute bottom-1.5 right-1.5 rounded-md bg-slate-900/80 px-1.5 py-0.5 text-[9.5px] font-bold text-white">
                                                 {{ $roomPhotos->count() }} Foto

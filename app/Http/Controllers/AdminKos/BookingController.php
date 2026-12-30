@@ -51,6 +51,12 @@ class BookingController extends Controller
                 ->with('error', 'Booking ini sudah diproses sebelumnya.');
         }
 
+        $booking->loadMissing('kamar');
+        if ($booking->kamar && $booking->kamar->status !== 'tersedia') {
+            return redirect()->route('admin.booking.index')
+                ->with('error', 'Kamar ini sudah terisi oleh penghuni lain sehingga booking tidak dapat disetujui.');
+        }
+
         $validated = $request->validate([
             'tanggal_mulai' => ['nullable', 'date'],
             'tanggal_berakhir' => ['nullable', 'date', 'after:tanggal_mulai'],
@@ -58,8 +64,14 @@ class BookingController extends Controller
         ]);
 
         $adminKosId = Auth::guard('admin_kos')->id();
+        $otherRejected = 0;
 
-        DB::transaction(function () use ($validated, $booking, $adminKosId) {
+        DB::transaction(function () use ($validated, $booking, $adminKosId, &$otherRejected) {
+            $kamarLocked = \App\Models\Kamar::where('id_kamar', $booking->id_kamar)->lockForUpdate()->firstOrFail();
+            if ($kamarLocked->status !== 'tersedia') {
+                abort(409, 'Kamar ini baru saja terisi oleh penghuni lain.');
+            }
+
             $hasUpfrontPayment = ! empty($booking->bukti_pembayaran);
 
             $booking->update([
@@ -67,7 +79,26 @@ class BookingController extends Controller
                 'status_pembayaran' => $hasUpfrontPayment ? 'lunas' : ($booking->status_pembayaran ?? 'belum_bayar'),
             ]);
             $booking->penghuni->update(['status_akun' => 'aktif']);
-            $booking->kamar->update(['status' => 'terisi']);
+            $kamarLocked->update(['status' => 'terisi']);
+
+            // Otomatis tolak booking lain yang masih menunggu untuk kamar yang sama
+            $otherBookings = Booking::where('id_kamar', $booking->id_kamar)
+                ->where('id_booking', '!=', $booking->id_booking)
+                ->where('status', 'menunggu')
+                ->get();
+
+            foreach ($otherBookings as $other) {
+                $other->update(['status' => 'ditolak']);
+                Notifikasi::create([
+                    'id_admin_kos' => $adminKosId,
+                    'id_penghuni' => $other->id_penghuni,
+                    'judul' => 'Pengajuan Booking Tidak Dapat Diproses',
+                    'pesan' => "Maaf, kamar {$kamarLocked->nama_kamar} sudah terisi oleh penghuni lain. Silakan pilih kamar lain yang tersedia.",
+                    'tanggal' => now(),
+                    'status' => 'belum_dibaca',
+                ]);
+                $otherRejected++;
+            }
 
             $durasiBulan = max(1, (int) ($booking->durasi_bulan ?? 1));
             $tanggalMulai = $validated['tanggal_mulai'] ?? $booking->tanggal_masuk->toDateString();

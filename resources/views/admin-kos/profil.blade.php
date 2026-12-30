@@ -95,7 +95,7 @@
                         <!-- Photo Upload Box -->
                         <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 flex flex-col sm:flex-row sm:items-center gap-4 mb-5">
                             <div id="photoPreviewBox" class="w-[74px] h-[74px] rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 relative flex items-center justify-center">
-                                <img id="kosPhotoImg" src="{{ $initialPhotoUrl }}" alt="Foto Kos" class="w-full h-full object-cover {{ $initialPhotoUrl ? '' : 'hidden' }}">
+                                <img id="kosPhotoImg" src="{{ $initialPhotoUrl }}" alt="Foto Kos" loading="lazy" decoding="async" class="w-full h-full object-cover {{ $initialPhotoUrl ? '' : 'hidden' }}">
                                 <div id="kosPhotoPlaceholder" class="flex flex-col items-center justify-center text-slate-400 {{ $initialPhotoUrl ? 'hidden' : '' }}">
                                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -465,7 +465,7 @@
                                 <label class="block text-[12px] font-semibold text-slate-700 mb-2">Gambar QRIS (Opsional)</label>
                                 <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-3.5 flex items-center gap-3.5">
                                     <div class="w-20 h-20 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0 flex items-center justify-center">
-                                        <img id="qrisPreviewImg" src="{{ $initialQrisUrl }}" alt="QRIS Kos" class="w-full h-full object-contain {{ $initialQrisUrl ? '' : 'hidden' }}">
+                                        <img id="qrisPreviewImg" src="{{ $initialQrisUrl }}" alt="QRIS Kos" loading="lazy" decoding="async" class="w-full h-full object-contain {{ $initialQrisUrl ? '' : 'hidden' }}">
                                         <div id="qrisPlaceholder" class="flex flex-col items-center justify-center text-slate-400 text-center px-1 {{ $initialQrisUrl ? 'hidden' : '' }}">
                                             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                                 <rect x="3" y="3" width="7" height="7"></rect>

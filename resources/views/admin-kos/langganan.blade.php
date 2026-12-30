@@ -156,7 +156,7 @@
 
             <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-center">
                 @if ($qrisUrl)
-                    <img src="{{ $qrisUrl }}" alt="QRIS Resmi" class="mx-auto w-40 h-40 object-contain rounded-lg bg-white p-1.5 border border-slate-200">
+                    <img src="{{ $qrisUrl }}" alt="QRIS Resmi" loading="lazy" decoding="async" class="mx-auto w-40 h-40 object-contain rounded-lg bg-white p-1.5 border border-slate-200">
                 @endif
                 <div class="mt-2 text-xs font-extrabold text-slate-900">{{ $pengaturan->merchant_qris }}</div>
                 @if ($pengaturan->nomor_dana)

@@ -180,8 +180,77 @@
                     </div>
                 </div>
 
-                <!-- Table -->
-                <div class="overflow-x-auto">
+                <!-- Mobile Card List (1 Kamar = 1 Card) -->
+                <div class="md:hidden p-3.5 space-y-3">
+                    @forelse ($kamarCollection as $km)
+                        @php
+                            $photos = $km->fotoKamar;
+                            $firstPhoto = $photos->first();
+                        @endphp
+                        <article data-room-row data-status="{{ $km->status }}" data-search="{{ strtolower($km->nama_kamar . ' ' . ($km->kos->nama_kos ?? '') . ' ' . $km->harga) }}" class="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-3">
+                            <div class="flex items-start gap-3">
+                                <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">
+                                    @if ($firstPhoto)
+                                        <img src="{{ url('media/' . $firstPhoto->path_foto) }}" alt="{{ $km->nama_kamar }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                                        @if ($photos->count() > 1)
+                                            <span class="absolute bottom-1 right-1 rounded bg-slate-900/80 px-1.5 py-0.5 text-[9.5px] font-bold text-white">
+                                                +{{ $photos->count() - 1 }}
+                                            </span>
+                                        @endif
+                                    @else
+                                        <span class="text-[10.5px] font-medium text-slate-400">No Foto</span>
+                                    @endif
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h3 class="text-[14px] font-extrabold text-slate-900 truncate">{{ $km->nama_kamar }}</h3>
+                                        @if ($km->status === 'tersedia')
+                                            <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10.5px] font-bold">
+                                                Tersedia
+                                            </span>
+                                        @elseif ($km->status === 'terisi')
+                                            <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-600 text-[10.5px] font-bold">
+                                                Terisi
+                                            </span>
+                                        @else
+                                            <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-[10.5px] font-bold">
+                                                Perbaikan
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <p class="text-[11.5px] text-slate-500 mt-0.5 truncate">{{ $km->kos->nama_kos ?? '-' }} &bull; {{ $km->kapasitas }} Orang &bull; {{ $photos->count() }} Foto</p>
+                                    <p class="mt-2 text-[15px] font-extrabold text-slate-900 tabular-nums">
+                                        Rp {{ number_format($km->harga, 0, ',', '.') }}
+                                        <span class="text-[11px] font-medium text-slate-400">/ bulan</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-2.5 border-t border-slate-100">
+                                <a href="{{ route('admin.kamar.edit', $km->id_kamar) }}" class="flex-1 inline-flex items-center justify-center rounded-xl bg-[#0B1220] hover:bg-slate-800 text-white text-xs font-bold py-2.5 transition">
+                                    Edit Kamar
+                                </a>
+                                <form action="{{ route('admin.kamar.destroy', $km->id_kamar) }}" method="POST" onsubmit="return confirm('Hapus {{ $km->nama_kamar }} beserta semua fotonya?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" title="Hapus Kamar" class="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    @empty
+                        <div class="py-10 text-center">
+                            <p class="text-[13.5px] font-semibold text-slate-700">Belum ada unit kamar ditambahkan.</p>
+                            <a href="{{ route('admin.kamar.create') }}" class="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1220] text-white text-xs font-semibold">
+                                + Tambah Kamar Pertama
+                            </a>
+                        </div>
+                    @endforelse
+                </div>
+
+                <!-- Table (Desktop) -->
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse min-w-[780px]">
                         <thead>
                             <tr class="bg-slate-50/60 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -203,7 +272,7 @@
                                         <div class="flex items-center gap-3.5">
                                             <div class="relative w-14 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">
                                                 @if ($firstPhoto)
-                                                    <img src="{{ url('media/' . $firstPhoto->path_foto) }}" alt="{{ $km->nama_kamar }}" class="w-full h-full object-cover">
+                                                    <img src="{{ url('media/' . $firstPhoto->path_foto) }}" alt="{{ $km->nama_kamar }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                                     @if ($photos->count() > 1)
                                                         <span class="absolute bottom-1 right-1 rounded bg-slate-900/80 px-1 py-0.2 text-[9px] font-bold text-white">
                                                             +{{ $photos->count() - 1 }}

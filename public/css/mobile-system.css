@@ -197,6 +197,127 @@ a[class*="rounded"]:active,
         font-variant-numeric: tabular-nums;
     }
 
+    /* Universal Mobile Card-View for All Data Tables (Desktop Untouched) */
+    .overflow-x-auto:has(> table.ka-mobile-cards) {
+        overflow-x: visible !important;
+    }
+
+    table.ka-mobile-cards {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        border-collapse: separate !important;
+    }
+
+    table.ka-mobile-cards thead {
+        display: none !important;
+    }
+
+    table.ka-mobile-cards tbody {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+    }
+
+    table.ka-mobile-cards tbody tr {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        column-gap: 14px !important;
+        row-gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        border: 1px solid var(--ka-border) !important;
+        border-radius: 18px !important;
+        padding: 14px !important;
+        box-shadow: var(--ka-shadow-card) !important;
+    }
+
+    table.ka-mobile-cards tbody tr.hidden {
+        display: none !important;
+    }
+
+    table.ka-mobile-cards tbody td {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 3px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        text-align: left !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+
+    table.ka-mobile-cards tbody td:first-child {
+        grid-column: 1 / -1 !important;
+        padding-bottom: 8px !important;
+        border-bottom: 1px dashed #e2e8f0 !important;
+    }
+
+    table.ka-mobile-cards tbody td > * {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        text-align: left !important;
+    }
+
+    table.ka-mobile-cards tbody td > div {
+        width: 100% !important;
+        flex-wrap: wrap !important;
+        justify-content: flex-start !important;
+    }
+
+    table.ka-mobile-cards tbody td > span,
+    table.ka-mobile-cards tbody td > a,
+    table.ka-mobile-cards tbody td > button {
+        width: auto !important;
+    }
+
+    table.ka-mobile-cards tbody td:last-child {
+        grid-column: 1 / -1 !important;
+        border-bottom: none !important;
+        border-top: 1px dashed #e2e8f0 !important;
+        padding-bottom: 0 !important;
+        padding-top: 10px !important;
+    }
+
+    table.ka-mobile-cards tbody td:last-child > div,
+    table.ka-mobile-cards tbody td:last-child > form {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        width: 100% !important;
+        justify-content: flex-start !important;
+    }
+
+    table.ka-mobile-cards tbody td[colspan] {
+        display: block !important;
+        text-align: center !important;
+        border-bottom: none !important;
+        padding: 20px 8px !important;
+    }
+
+    table.ka-mobile-cards tbody td::before {
+        content: attr(data-label);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ka-text-muted);
+        text-align: left;
+        line-height: 1.2;
+    }
+
+    table.ka-mobile-cards tbody td[data-label=""]::before,
+    table.ka-mobile-cards tbody td[colspan]::before {
+        display: none !important;
+    }
+
     /* Crisp Modal Presentation on Mobile (Bottom-Friendly) */
     div[id*="Modal"] > div,
     div[id*="modal"] > div {

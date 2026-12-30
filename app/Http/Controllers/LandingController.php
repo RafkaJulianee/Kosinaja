@@ -180,11 +180,17 @@ class LandingController extends Controller
                 $request->merge(['email' => $googleData['email']]);
             }
 
+            if ($request->filled('no_wa')) {
+                $request->merge([
+                    'no_wa' => preg_replace('/[\s\-]+/', '', (string) $request->input('no_wa')),
+                ]);
+            }
+
             $rules = array_merge($rules, [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:100', 'unique:tb_penghuni,email'],
                 'password' => $googleData ? ['nullable', 'string', 'min:6'] : ['required', 'string', 'min:6'],
-                'no_wa' => ['required', 'regex:/^(\+62|62|0)8[1-9][0-9]{7,11}$/'],
+                'no_wa' => ['required', 'regex:/^(\+62|62|0)?8[1-9][0-9]{7,11}$/'],
                 'jenis_kelamin' => ['nullable', 'in:L,P'],
                 'pekerjaan' => ['nullable', 'string', 'max:50'],
                 'instansi' => ['nullable', 'string', 'max:150'],
@@ -198,6 +204,7 @@ class LandingController extends Controller
             'email.unique' => 'Email tersebut sudah terdaftar. Silakan login atau gunakan email lain.',
             'password.min' => 'Kata sandi minimal 6 karakter.',
             'no_wa.required' => 'Nomor WhatsApp aktif wajib diisi.',
+            'no_wa.regex' => 'Format nomor WhatsApp tidak valid. Contoh: 81234567890 atau 081234567890.',
             'tanggal_masuk.after_or_equal' => 'Tanggal mulai masuk minimal hari ini.',
             'bukti_pembayaran.required_without' => 'Selesaikan pembayaran via Midtrans Gateway atau unggah bukti pembayaran.',
             'bukti_pembayaran.mimes' => 'Bukti pembayaran harus berupa JPG, PNG, atau PDF.',
@@ -303,6 +310,16 @@ class LandingController extends Controller
             ]);
         });
 
-        return back()->with('success', 'Pengajuan sewa & bukti pembayaran bulan pertama berhasil dikirim! Akun portal penghuni Anda sedang menunggu verifikasi Admin Kos. Setelah disetujui, tagihan bulan pertama otomatis Lunas.');
+        if (! $penghuniAuth) {
+            $request->session()->put('pending_verification_info', [
+                'role' => 'penghuni',
+                'nama' => $validated['nama'] ?? null,
+                'email' => $validated['email'] ?? null,
+            ]);
+
+            return redirect()->route('auth.pending-verification');
+        }
+
+        return back()->with('success', 'Pengajuan sewa & bukti pembayaran bulan pertama berhasil dikirim! Menunggu verifikasi Admin Kos.');
     }
 }

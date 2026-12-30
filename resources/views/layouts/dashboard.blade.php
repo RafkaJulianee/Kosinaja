@@ -17,7 +17,7 @@
     {{-- Style khusus halaman: @push('styles') ... @endpush --}}
     @stack('styles')
 
-    <link rel="stylesheet" href="{{ asset('css/mobile-system.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/mobile-system.css') }}?v=4">
 
     <style>
         html, body {
@@ -48,6 +48,8 @@
 
     {{-- Browser Notification (Pop-up Notifikasi Perangkat) --}}
     <x-ui.browser-notify />
+
+    <script src="{{ asset('js/form-enhancer.js') }}?v=1" defer></script>
 
     {{-- Live Auto-Sync: perbarui data & badge sidebar otomatis tanpa refresh --}}
     <script>

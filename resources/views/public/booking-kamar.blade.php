@@ -329,7 +329,7 @@
                         @if ($kosBooking?->adminKos?->qris_image)
                             <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row items-center gap-4">
                                 <a href="{{ url('media/' . $kosBooking->adminKos->qris_image) }}" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-white rounded-xl border border-slate-200 p-2 shadow-2xs hover:border-blue-400 transition">
-                                    <img src="{{ url('media/' . $kosBooking->adminKos->qris_image) }}" alt="QRIS Pemilik Kos" class="w-36 h-36 object-contain">
+                                    <img src="{{ url('media/' . $kosBooking->adminKos->qris_image) }}" alt="QRIS Pemilik Kos" loading="lazy" decoding="async" class="w-36 h-36 object-contain">
                                 </a>
                                 <div class="text-center sm:text-left">
                                     <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">Scan QRIS</span>
@@ -394,7 +394,7 @@
             <aside class="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
                 <div class="rounded-2xl bg-[#0B1220] p-5 text-white shadow-xl">
                     <div class="flex items-center gap-3.5 border-b border-white/10 pb-4">
-                        <img src="{{ $kamarFoto }}" alt="{{ $kosNama }}" class="h-14 w-14 shrink-0 rounded-xl object-cover">
+                        <img src="{{ $kamarFoto }}" alt="{{ $kosNama }}" loading="lazy" decoding="async" class="h-14 w-14 shrink-0 rounded-xl object-cover">
                         <div>
                             <span class="inline-block rounded-md bg-blue-600/20 px-2 py-0.5 text-[10px] font-bold text-blue-300">
                                 {{ $kamarNama }}
